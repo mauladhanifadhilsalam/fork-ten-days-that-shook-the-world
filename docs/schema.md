@@ -226,6 +226,40 @@ Reed warns that "the multiplicity of Russian organisations—political groups, C
 
 `tools/build_story.py` gives the page only the scenes Reed sets in Petrograd (zone `city`). The front, Moscow and the off-map scenes stay in the data, and in every check, but are not toured. A move that leaves the city is still drawn, as an arc.
 
+## What the page itself holds
+
+Light, weather and the look of the city are not in `data/`; they are in the page's source, because nothing is claimed or checked on them but what is said here.
+
+**Tables with Reed's words** (`src/app.html`). Each entry ends with, or is, a quotation. `tests/test_page.py` checks how many each table has and looks each one up in the book (when `cache/sections.json` is there).
+
+| Table | An entry | What it does |
+|---|---|---|
+| `LIT` | place, from, until, share of windows, his words | a building he saw lit, or dark, that night |
+| `UNLIT` | x, y, metres round, from, until, his words | streets where no lamp burns |
+| `FLICKER` | x, y, from, until, his words | the one lamp that burns among them |
+| `SNOWS` | from, how much (0 to 1), his words | snow lying on roofs and streets |
+| `SNOWFALL` | from, until, his words | snow falling |
+| `HAZE` | from, until, his words | smoke in Smolny's great hall |
+| `FIREWOOD` | place: his words | a barricade there is stacked firewood; elsewhere barrels, boxes and tin sheets |
+
+The words are his; the hours, the shares and the outlines in metres are the map's reading of them.
+
+**Landmark heights** (`src/city.js`, `LAND`), in metres:
+
+| Landmark | Height | Source |
+|---|---|---|
+| Peter and Paul Cathedral | 122.5 | [Skyscraper Center](https://www.skyscrapercenter.com/building/id/17297) |
+| St Isaac's Cathedral | 101.5 (333 ft) | [Skyscraper Center](https://www.skyscrapercenter.com/building/id/20220) |
+| Smolny Cathedral | "almost 94" | [Delovoy Peterburg](https://www.dp.ru/a/2025/05/22/grandioznie-i-vdohnovljajushhie) |
+| Saviour on the Blood | 81 | none found: the map's |
+| Admiralty spire | 72.5 | [Sputnik8](https://www.sputnik8.com/ru/st-petersburg/sights/admiralteystvo/info) |
+| Kazan Cathedral | 71.5 | [Delovoy Peterburg](https://www.dp.ru/a/2025/05/22/grandioznie-i-vdohnovljajushhie) |
+| Alexander Column | 47.5 | [Wikipedia](https://en.wikipedia.org/wiki/Alexander_Column) |
+| The Duma's tower | about 47.5 | [Delovoy Peterburg](https://www.dp.ru/a/2026/05/26/na-restavraciju-dumskoj-bashni) |
+| Arch of the General Staff | 27 | none found: the map's |
+
+These are heights as published today, of buildings since restored; none is a survey of 1917. Every other building has the height `tools/build_map.py` gives it.
+
 ## What the checker measures (`--report`)
 
 - **Feasible speed** of every tracked move: straight-line distance through its points, over the widest window the times allow. More than 3× the mode's limit is an error unless the move has `ack`.

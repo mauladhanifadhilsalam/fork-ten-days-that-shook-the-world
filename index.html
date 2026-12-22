@@ -1737,12 +1737,9 @@ var CITY = (function (THREE, Model) {
   }
 
   // ---------- landmarks ----------
-  // Built at their real heights (docs/schema.md gives the sources) over the footprints the map has, so that
+  // Built at their published heights (docs/schema.md gives the sources, and the two that have none) over the footprints the map has, so that
   // the skyline Reed knew is there to steer by. Each model's origin is on the ground.
   var GOLD = '#c79a34', STONE = '#8d8a82', WHITE = '#e2dccb';
-  function lathe(m, col, rows, seg, x, z) {   // [y0, d0, y1, d1] drums and cones, one on another
-    rows.forEach(function (r) { m.frustum(r[4] || col, x || 0, r[0], z || 0, r[1], r[3], r[2] - r[0], seg || 16); });
-  }
   function dome(m, col, x, y, z, d, h, seg) {   // a dome from its rim up, in rings
     var n = 6, prev = d; for (var i = 1; i <= n; i++) { var a = i / n * Math.PI / 2, nd = d * Math.cos(a) + 0.04; m.frustum(col, x, y + h * Math.sin((i - 1) / n * Math.PI / 2), z, prev, nd, h * (Math.sin(a) - Math.sin((i - 1) / n * Math.PI / 2)), seg || 18); prev = nd; }
   }
@@ -4109,7 +4106,7 @@ function drawMover(mv, FS, t) {
     mv.px = v[0]; mv.py = v[1]; if (mv.vyaw != null && mv.side) v[2] = mv.vyaw;
     mv.yawNow = v[2];
     if (mv.f > 0 && (mv.f < 1 || mv.lag > 0.5)) clearAround(v[0], v[1], Math.sin(v[2]), -Math.cos(v[2]), vk, FS, t);
-    base(v[0], v[1], FS, mv.bloc, 2.6);
+    var bk = vk === 'cab' ? 0.9 * FS : 0; base(v[0] - Math.sin(v[2]) * bk, v[1] + Math.cos(v[2]) * bk, FS, mv.bloc, 2.6);   // a cab's middle is behind its horse
     put(vk, v[0], 0, -v[1], v[2], FS, 0, vk === 'cab' && walking && !(mv.held > 0) ? 1 : 0, 0); motorFx(mv, vk, v[0], -v[1], v[2], FS, t);
     if (mv.redcross) put('redcross', v[0] - Math.sin(v[2]) * 1.1 * FS, 0.7 * FS, -v[1] - Math.cos(v[2]) * 1.1 * FS, v[2] + Math.PI / 2, FS * 0.7, 1, walking, 0);   // at the back, flying
     // who rides: in the truck's bed, in the car, on the cab, on the tram's platform

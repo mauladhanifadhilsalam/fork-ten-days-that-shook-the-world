@@ -2761,7 +2761,7 @@ function drawMover(mv, FS, t) {
     mv.px = v[0]; mv.py = v[1]; if (mv.vyaw != null && mv.side) v[2] = mv.vyaw;
     mv.yawNow = v[2];
     if (mv.f > 0 && (mv.f < 1 || mv.lag > 0.5)) clearAround(v[0], v[1], Math.sin(v[2]), -Math.cos(v[2]), vk, FS, t);
-    base(v[0], v[1], FS, mv.bloc, 2.6);
+    var bk = vk === 'cab' ? 0.9 * FS : 0; base(v[0] - Math.sin(v[2]) * bk, v[1] + Math.cos(v[2]) * bk, FS, mv.bloc, 2.6);   // a cab's middle is behind its horse
     put(vk, v[0], 0, -v[1], v[2], FS, 0, vk === 'cab' && walking && !(mv.held > 0) ? 1 : 0, 0); motorFx(mv, vk, v[0], -v[1], v[2], FS, t);
     if (mv.redcross) put('redcross', v[0] - Math.sin(v[2]) * 1.1 * FS, 0.7 * FS, -v[1] - Math.cos(v[2]) * 1.1 * FS, v[2] + Math.PI / 2, FS * 0.7, 1, walking, 0);   // at the back, flying
     // who rides: in the truck's bed, in the car, on the cab, on the tram's platform

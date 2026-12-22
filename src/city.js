@@ -260,12 +260,9 @@ var CITY = (function (THREE, Model) {
   }
 
   // ---------- landmarks ----------
-  // Built at their real heights (docs/schema.md gives the sources) over the footprints the map has, so that
+  // Built at their published heights (docs/schema.md gives the sources, and the two that have none) over the footprints the map has, so that
   // the skyline Reed knew is there to steer by. Each model's origin is on the ground.
   var GOLD = '#c79a34', STONE = '#8d8a82', WHITE = '#e2dccb';
-  function lathe(m, col, rows, seg, x, z) {   // [y0, d0, y1, d1] drums and cones, one on another
-    rows.forEach(function (r) { m.frustum(r[4] || col, x || 0, r[0], z || 0, r[1], r[3], r[2] - r[0], seg || 16); });
-  }
   function dome(m, col, x, y, z, d, h, seg) {   // a dome from its rim up, in rings
     var n = 6, prev = d; for (var i = 1; i <= n; i++) { var a = i / n * Math.PI / 2, nd = d * Math.cos(a) + 0.04; m.frustum(col, x, y + h * Math.sin((i - 1) / n * Math.PI / 2), z, prev, nd, h * (Math.sin(a) - Math.sin((i - 1) / n * Math.PI / 2)), seg || 18); prev = nd; }
   }
