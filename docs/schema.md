@@ -257,8 +257,12 @@ The words are his; the hours, the shares and the outlines in metres are the map'
 | Alexander Column | 47.5 | [Wikipedia](https://en.wikipedia.org/wiki/Alexander_Column) |
 | The Duma's tower | about 47.5 | [Delovoy Peterburg](https://www.dp.ru/a/2026/05/26/na-restavraciju-dumskoj-bashni) |
 | Arch of the General Staff | 27 | none found: the map's |
+| Moscow Triumphal Gate | 24, and 36 wide | [TravelAsk](https://travelask.ru/russia/saint-petersburg/moskovskie-triumfalnye-vorota) |
+| Narva Triumphal Gate | about 30 with its chariot | Cyclowiki's "31 m with the sculpture", seen only in a search result: the page could not be opened. Its width (28) and arch (8 by 15) are the map's |
 
 These are heights as published today, of buildings since restored; none is a survey of 1917. Every other building has the height `tools/build_map.py` gives it.
+
+**Places past the edge of the drawn city** (`src/app.html`, `OUTPOSTS`; `src/city.js`, `patch`). Five of the tour's places lie outside the ground that has houses: the Obukhov Works, the Moscow and Narva gates, the Baltic and Warsaw stations. No houses are made up for them. Each has a patch of bare ground that thins out to the plain, and is looked at from a side chosen for it by hand. The two gates stand there, with a straight stretch of road through each (the map's). The building at Obukhov is Reed's: "the gaunt brick walls of a huge unfinished building", "a scaffolding draped in red", "piles of lumber and bricks", "shadowy girders", "skeleton windows"; its size and plan are the map's. The stations are a pin: Reed says nothing of how they looked. The Narva Gate's position is from general knowledge (59.901 N, 30.274 E), not from the map's data.
 
 ## What the checker measures (`--report`)
 

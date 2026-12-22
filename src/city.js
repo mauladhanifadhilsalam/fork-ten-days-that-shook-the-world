@@ -355,8 +355,70 @@ var CITY = (function (THREE, Model) {
         m.box('#1c1b1a', c * 3.17 + s * 0.18, 36.26, s * 3.17 - c * 0.18, 0.13, 0.75, 0.04, 0, a, 0.6); m.box('#1c1b1a', c * 3.17 - s * 0.3, 36.12, s * 3.17 + c * 0.3, 0.10, 0.95, 0.04, 0, a, -1.2); }
       m.cyl('#3a3f3e', 0, 41.6, 0, 6.4, 1.8, 5); m.cyl('#2b2e2d', 0, 45, 0, 0.35, 5, 6); m.box('#2b2e2d', 0, 45.6, 0, 3, 0.16, 0.16);
       return m;
+    },
+    // 24 m high and 36 wide: twelve cast-iron columns in two rows, and the road between them
+    'moscow-gate': function () {
+      var m = new Model(), c = '#46534a', d = '#38443c', l = '#55645a';
+      [-1, 1].forEach(function (f) { [3.7, 9.6, 15.4].forEach(function (x) { [-1, 1].forEach(function (s) {
+        m.box(d, s * x, 0.45, f * 4.2, 3, 0.9, 3); m.frustum(c, s * x, 0.9, f * 4.2, 2.15, 1.7, 13.2, 16); m.frustum(l, s * x, 14.1, f * 4.2, 1.75, 2.5, 0.7, 16); m.box(l, s * x, 15.05, f * 4.2, 2.7, 0.5, 2.7);
+      }); }); });
+      m.box(c, 0, 16.2, 0, 34.4, 1.8, 11.4); m.box(l, 0, 17.3, 0, 35.2, 0.4, 12.2); m.box(c, 0, 18.7, 0, 34.0, 2.4, 11.0); m.box(l, 0, 20.2, 0, 36, 0.7, 13);
+      for (var i = 0; i < 15; i++) [-1, 1].forEach(function (f) { var x = (i - 7) * 2.25; m.box(l, x, 18.6, f * 5.6, 0.55, 1.9, 0.3); m.ball(l, x, 19.6, f * 5.65, 0.4); m.box(l, x, 18.9, f * 5.6, 1.5, 0.5, 0.16); });   // the genii along the frieze
+      m.box(c, 0, 21.6, 0, 19, 2.1, 9.4); m.box(l, 0, 22.8, 0, 19.8, 0.4, 10.2);
+      [-1, 1].forEach(function (f) { m.box(d, 0, 21.6, f * 4.75, 15, 1.3, 0.1); [-15.4, -11.6, 11.6, 15.4].forEach(function (x) { m.frustum(d, x, 20.5, f * 4.6, 1.7, 0.7, 2.2, 8); m.ball(d, x, 23.1, f * 4.6, 0.8); m.box(d, x, 21.8, f * 4.6, 2.6, 0.22, 0.22, 0, 0, 0.8); m.box(d, x, 21.8, f * 4.6, 2.6, 0.22, 0.22, 0, 0, -0.8); }); });   // and the trophies of arms
+      return m;
+    },
+    // some 30 m with its chariot; the width and the arch are the map's (docs/schema.md)
+    'narva-gate': function () {
+      var m = new Model(), c = '#4f665a', d = '#3c4f46', l = '#647b6e', H = 21.5, D = 11, hw = 11.6, a = 4, sp = 11, sh = new THREE.Shape();
+      sh.moveTo(-hw, 0); sh.lineTo(-a, 0); sh.lineTo(-a, sp); sh.absarc(0, sp, a, Math.PI, 0, true); sh.lineTo(a, 0); sh.lineTo(hw, 0); sh.lineTo(hw, H); sh.lineTo(-hw, H); sh.lineTo(-hw, 0);
+      var g = new THREE.ExtrudeGeometry(sh, { depth: D, bevelEnabled: false, curveSegments: 14 }); g.translate(0, 0, -D / 2); m.geo(g, c);
+      m.box(l, 0, 16.4, 0, 2 * hw + 3.6, 0.9, D + 4.4); m.box(l, 0, H + 0.2, 0, 2 * hw + 1.2, 0.7, D + 1.4);
+      [-1, 1].forEach(function (f) { [5.4, 9.4, 12.6].forEach(function (x, k) { [-1, 1].forEach(function (s) {
+        var z = f * (D / 2 + (k === 2 ? -1.6 : 1.1)); m.box(d, s * x, 0.9, z, 2, 1.8, 2); m.frustum(l, s * x, 1.8, z, 1.25, 1.05, 13.2, 12); m.frustum(l, s * x, 15, z, 1.1, 1.8, 1.0, 12);
+        if (k < 2) { m.frustum(d, s * x, 16.9, f * (D / 2 + 1), 1.3, 0.8, 2.6, 8); m.ball(d, s * x, 20.0, f * (D / 2 + 1), 0.7); }
+      }); }); m.box(d, 0, 19.2, f * (D / 2 + 0.08), 13, 2.2, 0.16); [-1, 1].forEach(function (s) { m.frustum(d, s * 7.4, 1, f * (D / 2 + 0.7), 1.2, 0.8, 2.8, 8); m.ball(d, s * 7.4, 4.1, f * (D / 2 + 0.7), 0.6); }); });
+      m.box(d, 0, H + 1.4, 0, 11, 1.9, 6); var y = H + 2.3;   // Victory's chariot and its six horses
+      m.box(d, 0, y + 1.4, -1.4, 2.6, 1.8, 2.4);
+      for (var i = 0; i < 6; i++) { var x = (i - 2.5) * 1.6; m.box(d, x, y + 2.0, 1.2, 0.75, 1.1, 2.6, -0.25); m.box(d, x, y + 3.3, 2.6, 0.48, 1.6, 0.6, -0.5); m.box(d, x, y + 0.8, 2.0, 0.3, 1.7, 0.3, 0.3); m.box(d, x, y + 0.7, 0.2, 0.3, 1.6, 0.3); }
+      m.frustum(d, 0, y + 2.2, -1.4, 1.3, 0.7, 2.6, 8); m.ball(d, 0, y + 5.2, -1.4, 0.7); m.box(d, -1.3, y + 4.2, -2.0, 2.0, 2.2, 0.16, 0.2, 0.5, 0.3); m.box(d, 1.3, y + 4.2, -2.0, 2.0, 2.2, 0.16, 0.2, -0.5, -0.3); m.box(d, 0.9, y + 4.6, -1.0, 0.14, 4.0, 0.14);
+      return m;
+    },
+    // the meeting at Obukhov, as Reed has it: "between the gaunt brick walls of a huge unfinished building", "around a
+    // scaffolding draped in red", "piles of lumber and bricks", "shadowy girders", "skeleton windows". Its size and plan
+    // are the map's; the end towards +z is left open, to see in by
+    'obukhov-hall': function () {
+      var m = new Model(), b = ['#8a4d3a', '#7e4636', '#935642'], iron = '#33302d', wood = ['#a98658', '#96764c', '#b7966a'], W = 33, z0 = -46, n = 11, st = 8.4, i, k;
+      function bay(x, z, along, h, j) {   // a pier, the sill and the lintel of the bay after it, and the iron of its window
+        var bx = function (c, u, y, w, hh, t) { along ? m.box(c, x, y, z + u, t, hh, w) : m.box(c, x + u, y, z, w, hh, t); };
+        bx(b[j % 3], 0, h / 2, 2.6, h, 1.5); bx(b[(j + 1) % 3], st / 2, 1.5, st - 2.6, 3, 1.1); if (h > 14) bx(b[(j + 2) % 3], st / 2, h - 1.4, st - 2.6, 2.8, 1.1);
+        bx(iron, st / 2, 7.6, 0.16, 9.4, 0.16); [5.4, 8.4].forEach(function (y) { bx(iron, st / 2, y, st - 2.6, 0.14, 0.14); });
+      }
+      [-1, 1].forEach(function (s) { for (i = 0; i < n; i++) bay(s * W, z0 + i * st, true, i < 6 ? 16.5 : [13.2, 15.6, 11.8, 9.0, 6.4][i - 6], i + (s > 0 ? 1 : 0)); });
+      for (i = 0; i < 7; i++) bay(-W + 2.6 + i * 8.9, z0 - 1, false, [16.5, 16.5, 17.8, 18.6, 17.8, 16.5, 16.5][i], i);
+      for (i = 0; i < 5; i++) { var z = z0 + 6 + i * st * 1.5; m.box(iron, 0, 13.0, z, 2 * W, 0.14, 0.5); m.box(iron, 0, 12.4, z, 2 * W, 1.1, 0.14); m.box(iron, 0, 11.8, z, 2 * W, 0.14, 0.5); }   // the girders
+      m.box(iron, -14, 13.3, z0 + 30, 0.4, 0.5, 56); m.box(iron, 14, 13.3, z0 + 30, 0.4, 0.5, 56);
+      for (i = 0; i < 3; i++) for (k = 0; k < 2; k++) { m.box(wood[1], -5 + i * 5, 3.6, -31 + k * 5, 0.34, 7.2, 0.34); }   // the scaffolding, draped in red
+      for (i = 0; i < 6; i++) m.box(wood[i % 3], 0, 3.6, -30.6 + i * 0.95, 12, 0.18, 0.86);
+      m.box('#a3221b', 0, 2.6, -25.5, 12.2, 2.0, 0.12); m.box('#b32a21', 0, 5.1, -25.6, 12.2, 0.9, 0.1); [-1, 1].forEach(function (s) { m.box('#a3221b', s * 6.1, 2.6, -28.4, 0.12, 2.0, 5.6); }); m.box('#b32a21', 0, 6.6, -31.1, 11, 1.4, 0.1);
+      [[-26, -20, 0.1], [27, -8, -0.06], [-27, 8, 0.05], [26, 16, 0.12]].forEach(function (q, j) { for (i = 0; i < 4; i++) for (k = 0; k < 4 - (i > 2 ? 2 : 0); k++) m.box(wood[(i + k + j) % 3], q[0] + (k - 1.5) * 0.95, 0.24 + i * 0.44, q[1], 0.86, 0.38, 9 - i * 0.5, 0, q[2]); });   // lumber
+      [[26, -24], [-26.5, -5], [28, 5], [-25.5, 21]].forEach(function (q, j) { m.box(b[j % 3], q[0], 0.8, q[1], 3.2, 1.6, 2.2); m.box(b[(j + 1) % 3], q[0] + 0.3, 1.9, q[1], 2.2, 0.6, 1.6, 0, 0.2); m.box(b[(j + 2) % 3], q[0] - 2.6, 0.4, q[1] + 1.4, 1.6, 0.8, 1.2, 0, 0.5); });   // bricks
+      return m;
     }
   };
+  // Where the map has no houses: a patch of bare ground round a place, thinning out to the plain, and, where one ran
+  // there, a road through it. r: metres of ground; road: the way it runs (radians), or null
+  function patch(r, road) {
+    var P = [], A = [], I = [], n = 48, i, k, R = [0, 0.4, 0.62, 0.82, 1], al = [1, 1, 0.72, 0.3, 0];
+    R.forEach(function (q, j) { for (i = 0; i < n; i++) { var a = i / n * Math.PI * 2, w = j < 2 ? 1 : 1 + 0.10 * Math.sin(3 * a + 1) + 0.07 * Math.sin(7 * a + j); P.push(Math.cos(a) * r * q * w, 0, Math.sin(a) * r * q * w); A.push(1, 1, 1, al[j]); if (j) { k = (i + 1) % n; var b = j * n; I.push(b - n + i, b - n + k, b + i, b + i, b - n + k, b + k); } } });
+    function geo(p, a, ix) { var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(p.map(function (q, j) { return j % 3 === 1 ? 1 : 0; }), 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(a, 4)); g.setAttribute('aOut', new THREE.Float32BufferAttribute(new Array(p.length / 3 * 2).fill(0), 2)); g.setIndex(ix); return g; }
+    var out = { ground: geo(P, A, I), road: null };
+    if (road != null) {
+      var p = [], c = [], x = [], s = Math.sin(road), t = Math.cos(road); [-1, -0.7, 0, 0.7, 1].forEach(function (q, j) { [-7.5, 7.5].forEach(function (h) { p.push(s * q * r * 0.95 + t * h, 0, t * q * r * 0.95 - s * h); c.push(1, 1, 1, [0, 0.8, 1, 0.8, 0][j]); }); if (j) { var b = j * 2; x.push(b - 2, b, b - 1, b, b + 1, b - 1); } });
+      out.road = geo(p, c, x);
+    }
+    return out;
+  }
   // the arch of the General Staff, "the Red Arch": a vault through the building, and the chariot over it. w: the
   // gap it spans; its height is not from a source found (docs/schema.md)
   function staffArch(w) {
@@ -373,5 +435,5 @@ var CITY = (function (THREE, Model) {
     return m;
   }
 
-  return { U: U, NOISE: NOISE, wallMaterial: wallMaterial, roofMaterial: roofMaterial, raise: raise, chimneys: chimneys, groundMaterial: groundMaterial, streetGeometry: streetGeometry, lamp: lampModel, LAND: LAND, staffArch: staffArch };
+  return { U: U, NOISE: NOISE, wallMaterial: wallMaterial, roofMaterial: roofMaterial, raise: raise, chimneys: chimneys, groundMaterial: groundMaterial, streetGeometry: streetGeometry, lamp: lampModel, LAND: LAND, staffArch: staffArch, patch: patch };
 })(THREE, PEOPLE.Model);

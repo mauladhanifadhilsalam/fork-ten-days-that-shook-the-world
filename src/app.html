@@ -405,6 +405,7 @@ body.intro-on .mast .readout, body.intro-on #panel, body.intro-on #tools, body.i
       <h3>The city and its light</h3>
       <ul>
         <li>The streets and the houses’ outlines are today’s, from OpenStreetMap, less the bridges built since. The houses’ height comes from their number of floors where the map data has it. Their windows, cornices, colours, roofs and chimneys, and the paving and the street-lamps, are the map’s own, drawn for the look of the city and not house by house from any record. The great landmarks have their published heights, but for the Saviour on the Blood and the arch of the General Staff, whose heights are ours: no source we found gives them.</li>
+        <li>Five of Reed’s places lie past the edge of the mapped houses. No streets are made up for them: the Moscow and Narva gates stand on bare ground, and at the Obukhov Works “the gaunt brick walls of a huge unfinished building”, its girders, its lumber and bricks and the “scaffolding draped in red” are Reed’s, their size and plan the map’s. The Baltic and Warsaw stations are a pin.</li>
         <li>After dark the city is lit as Reed lit it. “The street-lights were few and far between; in private dwellings and apartment-houses the electricity was turned on from six o’clock until midnight, with candles forty cents apiece”: so few lamps, and lit windows in the evening and a rare candle after. On the nights he says so Smolny is “bright with lights”, light streams “out of all the Winter Palace windows”, the Duma is “brilliantly illuminated”, there are no lights in most of Peter-Paul’s windows, and round the Palace it is “absolutely dark”, but for “one flickering street-light on the corner of the Nevsky”. Which windows are lit, the lamps’ places and the lamps of the cars are the map’s.</li>
       </ul>
 
@@ -686,11 +687,26 @@ var LANDMARKS = [
   ['alexander-column', -1488, -51, 0.93], ['peter-paul-cathedral', -1452, 1190, -2.02], ['admiralty-spire', -1893, -217, 2.48], ['st-isaacs-cathedral', -2027, -603, 0.62],
   ['kazan-dome', -1011, -592, 0.27], ['smolny-cathedral', 2948, 1046, 0], ['savior-on-blood', -763, 64, -0.2], ['duma-tower', -719, -533, 0.4]
 ];
+// Reed's scenes past the edge of the drawn city. There are no houses for them here, and the map makes none up: each
+// has a patch of ground, and what Reed says stood there or what still does, and is seen from the side that has the
+// city behind it, or its gate. [place, x, y, the side it is seen from (as a camera's heading), the way its road runs, model, its x, y, yaw]
+var OUTPOSTS = [
+  ['obukhov-works', 6330, -8182, 0.12, null, 'obukhov-hall', 6330, -8182, 0], ['moskovsky-gate', -1290, -5353, -1.0, 0, 'moscow-gate', -1290, -5353, 0],
+  ['narvskaya-zastava', -3792, -4230, 1.9, -0.42, 'narva-gate', -3842, -4312, -0.42], ['baltic-station', -2453, -3596, 0.1, null], ['warsaw-station', -1960, -3608, 0.1, null]
+];
+function outpostAt(x, y) { return OUTPOSTS.filter(function (q) { return Math.hypot(q[1] - x, q[2] - y) < 190; })[0] || null; }
 var landMat2 = null;
 function buildLandmarks() {
   landMat2 = new THREE.MeshLambertMaterial({ vertexColors: true });
   function place(g, x, y, yaw) { var m = new THREE.Mesh(g, landMat2); m.position.set(x, 0, -y); m.rotation.y = yaw; m.castShadow = true; m.receiveShadow = true; scene.add(m); return m; }
   LANDMARKS.forEach(function (q) { place(CITY.LAND[q[0]]().geometry(), q[1], q[2], q[3]); });
+  var gm = CITY.groundMaterial(C.land, 5), rm = CITY.groundMaterial(C.road, 1);
+  [gm, rm].forEach(function (mt) { mt.vertexColors = true; mt.transparent = true; mt.depthWrite = false; });
+  OUTPOSTS.forEach(function (q) {
+    var pt = CITY.patch(q[5] ? 330 : 420, q[4]);
+    [[pt.ground, gm, 0.12], [pt.road, rm, 0.13]].forEach(function (w) { if (!w[0]) return; var m = new THREE.Mesh(w[0], w[1]); m.position.set(q[1], 0.02, -q[2]); m.renderOrder = w[2]; m.receiveShadow = true; scene.add(m); });
+    if (q[5]) place(CITY.LAND[q[5]]().geometry(), q[6], q[7], q[8]);
+  });
   // the arch stands where the street leaves the Staff's building for the square, between its two wings
   place(CITY.staffArch(21.4).geometry(), -1408, -159, Math.atan2(-0.6, -0.8));
 }
@@ -2721,13 +2737,15 @@ function drawMover(mv, FS, t) {
   if (mv.m.who === 'reed' && mv.f >= 1 && cur && (PL[cur.loc] || {}).kind === 'room' && rootOf(mv.m.to) === rootOf(cur.loc)) return;   // he has gone in, to the hall
   var o = mv.o, gap = 1.25 * FS, walking = mv.f > 0 && mv.f < 1 ? 1 : 0, lead = mv.f * (mv.endD != null ? mv.endD : o.total);
   if (mv.arc) {   // no route: a pennant rides the arc; the body waits at the end
-    if (mv.f < 1) {
+    var fin = mv.endD != null ? mv.endD : o.total;
+    if (mv.op == null) { var pe = o.pts[o.pts.length - 1], q4 = outpostAt(pe.x, -pe.z); mv.op = !!(q4 && q4[4] != null && !mv.veh && mv.list.length > 3); }
+    if (mv.f < 1 && mv.op && mv.f > 0.3) lead = Math.max(0, fin - 150 * (1 - (mv.f - 0.3) / 0.7));   // to a gate on the edge of the plain: they come the last of the way on foot
+    else if (mv.f < 1) {
       var p = pointAt(o, lead), x = p.a.x + (p.b.x - p.a.x) * p.t, y = p.a.y + (p.b.y - p.a.y) * p.t, z = p.a.z + (p.b.z - p.a.z) * p.t;
       put('flag', x, y - 3 * FS, z, 0, FS * 1.4, mv.o.e.id.length, 0, 0); mv.lx = x; mv.ly = -z;
       if (mv.list[0] && mv.list[0].k === 'reed') { reedGlow.position.set(x, 0.8, z); reedGlow.scale.setScalar(3.4 * FS); reedGlow.visible = true; }
       return;
-    }
-    lead = mv.endD != null ? mv.endD : o.total;
+    } else lead = fin;
   }
   var head = lead, cols = mv.cols, gunRows = mv.cav && mv.guns ? Math.max(0, (mv.guns * 9 - 2) / 2.75) : 0;
   if (mv.fileOn) head = mv.f * (o.total + (Math.ceil(mv.list.length / cols) + gunRows) * gap * (mv.cav ? 2.2 : 1));   // on through its end, and gone
@@ -3568,12 +3586,14 @@ function sitePref(site) {
     var press = g.assault || (g.fire && g.members.some(function (m) { return m.T; })), w = press ? 4 : g.reed ? 0 : 1; if (press) war = true;
     g.members.forEach(function (m) { if (m.pose === 'fallen' || m.gone) return; fx += Math.sin(m.yaw) * w; fy -= Math.cos(m.yaw) * w; n += w; });
   });
+  var op = outpostAt(site.x, site.y); if (op) return { th: op[3], off: 0.18, w: 0.6 };   // with the city behind it
   if (!n || Math.hypot(fx, fy) < 0.35 * n) return null;   // facing every way: no side is the front
   return { th: Math.atan2(fx, -fy) + (war ? Math.PI : 0), off: war ? 0.42 : 0.55, w: war ? 0.22 : 0.16 };
 }
 function siteFrame(site) {
   // close enough to see what they are doing; a site wider than about 70 m is seen in part on a phone, for further back it would not be close
   var d = PHONE ? Math.max(120, Math.min(350, site.r * 3.6 + 80)) : Math.max(site.tight ? 40 : 58, Math.min(200, site.r * 2.1 + (site.tight ? 28 : 42)));
+  if (site.r < 8 && !site.tight && outpostAt(site.x, site.y)) d = Math.max(d, PHONE ? 260 : 170);   // nobody there yet: the gate, and the road they come by
   var cur3 = camera.position.clone().sub(controls.target), base0 = Math.atan2(cur3.x, cur3.z), best = null, pf = sitePref(site), n = site.pts.length, step = Math.max(1, Math.floor(n / 26));
   var ths = pf ? [pf.th + pf.off, pf.th - pf.off, pf.th + 1.1, pf.th - 1.1, pf.th + 1.9, pf.th - 1.9, pf.th + 2.7, pf.th - 2.7, pf.th] : [0, 1, -1, 2, -2, 3, -3, 4].map(function (k) { return base0 + k * Math.PI / 4; });
   ths.forEach(function (th) {
@@ -3617,7 +3637,8 @@ function sceneSites(e, extra) {
     add(pts, g.eng ? g.eng.dur : 0, atPlace || !!g.reed);
   });
   (extra || []).forEach(function (q) { add([q], 0, true); });
-  if (!sites.length && here && here.p) add([here.p], 0, true);   // nobody drawn there: the place itself
+  var op = here && here.p && outpostAt(here.p[0], here.p[1]);
+  if (!sites.length && here && here.p && !(op && !op[5])) add([here.p], 0, true);   // nobody drawn there: the place itself
   sites.forEach(function (st) {
     var cx = 0, cy = 0; st.pts.forEach(function (q) { cx += q[0]; cy += q[1]; }); st.x = cx / st.pts.length; st.y = cy / st.pts.length;
     // and whoever else stands close by is in the shot whole, not cut in half at its edge
@@ -4794,7 +4815,8 @@ function closeFrame(e) {
     }
   });
   // the bodies that arrive in the scene count where they end up
-  var ends = [];
+  var ends = [], op = outpostAt(l.p[0], l.p[1]);
+  if (op && op[5] && Math.hypot(op[6] - tx, op[7] - ty) > 40) { var od2 = [op[6] - tx, op[7] - ty]; must.push([op[6] + od2[0] * 0.15, op[7] + od2[1] * 0.15, 'its gate', true]); }   // and room above it for its height
   movers.forEach(function (mv) {
     if (!mv.o.pts || !mv.o.pts.length) return;
     if (mv.m.who === 'reed') {   // where Reed watches from, when he saw it
@@ -4810,7 +4832,10 @@ function closeFrame(e) {
   });
   // the trains pulling out ("hurled trainload after trainload"): the first stretch of the line they leave by
   trains.forEach(function (T) { [120, 330].forEach(function (d) { var q = railAt(T.r, d); ends.push([q[0], q[1]]); must.push([q[0], q[1], 'train', true]); sx += q[0] * 20; sy += q[1] * 20; sw += 20; }); });
-  if (!sw && e.witness !== 'seen') return null;
+  if (!sw && e.witness !== 'seen') {   // nobody drawn there: a place past the city's edge is seen low, with the city beyond it
+    if (!op) return null;
+    var od = new THREE.Vector3(Math.sin(op[3]), 0, Math.cos(op[3])), ot = new THREE.Vector3(op[1], 0, -op[2]); return { target: ot.clone().addScaledVector(od, -420), pos: ot.addScaledVector(od, 620).setY(230) };
+  }
   if (sw) { tx = tx * 0.2 + sx / sw * 0.8; ty = ty * 0.2 + sy / sw * 0.8; }   // mostly on the people, a little on the place
   // far enough back to take in every body of the scene's place
   var spread = 0;
@@ -4894,6 +4919,7 @@ function closeFrame(e) {
     if (along.dot(dir) < 0) along.negate();
     dir.copy(along); pol = 0.78; dist *= 1.1;
   } else if (lie && lie.open < 0.4) { pol = 0.8; }
+  if (op && !shots.length) { dir.set(Math.sin(op[3]), 0, Math.cos(op[3])); pol = op[6] === op[1] ? 1.12 : 0.98; }
   // look from where the people show: the first heading (and, if need be, the steeper angle) from which
   // most of them are not hidden behind buildings, turning as little as will do
   // (each body counts the same, however many it is, and the scene's own twice: a street of sailors hidden
@@ -5294,7 +5320,8 @@ function select(id, opts) {
     var a0 = act.o.pts[0], a1 = act.o.pts[act.o.pts.length - 1];
     follow = { mv: act, d: PHONE ? 190 : act.veh ? 88 : 96, pol: act.veh ? 1.0 : 1.08 };   // before a march, so that it comes on; behind and beside a vehicle
     var hx = (a1.x - a0.x) * (act.veh ? 1 : -1), hy = -(a1.z - a0.z) * (act.veh ? 1 : -1);
-    flyTo(frameAt(a0.x, -a0.z, follow.d, follow.pol, hx, hy), opts.instant ? 0 : 1800);
+    var f0 = frameAt(a0.x, -a0.z, follow.d, follow.pol, hx, hy); if (hiddenBy(f0.pos.x, -f0.pos.z, f0.pos.y, a0.x, -a0.z, 3)) { follow.steep = true; f0 = frameAt(a0.x, -a0.z, follow.d, 0.42, hx, hy); }   // out of a courtyard: from above
+    flyTo(f0, opts.instant ? 0 : 1800);
     // then down to the scene, if that is where it ends, or it has gone on out of it, or Reed watched it from
     // there; else it stays with the body where it got to
     closeAfter = close && (act.fileOn || e.witness === 'seen' || Math.hypot(close.target.x - a1.x, close.target.z - a1.z) < 150) ? close : null;
@@ -5604,17 +5631,19 @@ function frame(now) {
     var flat = new THREE.Vector3(off.x, 0, off.z); if (flat.lengthSq() < 1) flat.set(0, 0, 1);
     flat.normalize();
     var dd = off.length() + (follow.d - off.length()) * kf, pp = Math.acos(Math.max(-1, Math.min(1, off.y / off.length())));
-    pp += (follow.pol - pp) * kf;
+    pp += ((follow.steep ? Math.min(follow.pol, 0.42) : follow.pol) - pp) * kf;
     follow.chk = (follow.chk || 0) - real;
     if (follow.chk <= 0) {   // twice a second: hidden behind the houses? then round to a side it can be seen from
       follow.chk = 0.5;
       var fx0 = follow.mv.lx, fy0 = follow.mv.ly, ha = Math.atan2(flat.x, flat.z);
       if (hiddenBy(camera.position.x, -camera.position.z, camera.position.y, fx0, fy0, 3)) {
-        [1, -1, 2, -2, 3, -3, 4].some(function (k) {
+        follow.steep = ![1, -1, 2, -2, 3, -3, 4].some(function (k) {
           var th = ha + k * Math.PI / 4, rr = Math.sin(pp) * dd;
           if (hiddenBy(fx0 + Math.sin(th) * rr, fy0 - Math.cos(th) * rr, Math.cos(pp) * dd, fx0, fy0, 3)) return false;
           follow.hd = th; return true;
-        });
+        });   // from none (in a courtyard, say): then from above
+      } else if (follow.steep) {   // and down again where it shows from there
+        var r1 = Math.sin(follow.pol) * dd; if (!hiddenBy(fx0 + Math.sin(ha) * r1, fy0 - Math.cos(ha) * r1, Math.cos(follow.pol) * dd, fx0, fy0, 3)) follow.steep = false;
       }
     }
     if (follow.hd != null) { var ha2 = Math.atan2(flat.x, flat.z); ha2 += wrapAngle(follow.hd - ha2) * kf; flat.set(Math.sin(ha2), 0, Math.cos(ha2)); }
@@ -5661,6 +5690,7 @@ function frame(now) {
   stageLight.color.lerp(unlit ? STAGE_COLD : STAGE_WARM, Math.min(1, dt * 2.5));
   var sh = hallOn ? 30 : Math.max(22, Math.min(90, camD * 0.26)); stageLight.distance = hallOn ? 95 : Math.max(90, Math.min(460, camD * 1.0));
   stageLight.position.set(controls.target.x, sh, controls.target.z);
+  var opl = darkNow && cur && PL[cur.loc] && PL[cur.loc].p && outpostAt(PL[cur.loc].p[0], PL[cur.loc].p[1]); if (opl && !opl[5]) stageLight.position.set(opl[1], 60, -opl[2]);   // a station out on the plain: the light is at the station, not where the camera looks past it
   var lift = darkNow ? 0.05 : 0; figMat.emissive.setRGB(lift, lift * 0.95, lift * 0.9); kitMat.emissive.copy(figMat.emissive); if (hallOn) figUni.uRim.value.setRGB(0.16, 0.12, 0.08); else figUni.uRim.value.setRGB(0.20, 0.27, 0.42).multiplyScalar(CITY.U.uNight.value).addScalar(0.03);
   var pulse = 0.5 + 0.5 * Math.sin(now / 420);
   pulseList.forEach(function (p) {
