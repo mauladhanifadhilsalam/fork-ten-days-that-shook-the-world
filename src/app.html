@@ -149,6 +149,13 @@ blockquote.doc::before, blockquote.doc::after { content: none; }
 .lbl.grp.night .n { background: rgba(20,22,32,.82); color: #efe8d6; border-color: rgba(239,232,214,.22); border-left-color: var(--bc, #efe8d6); }
 
 /* ---------- off the map ---------- */
+#vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 46%, rgba(10,10,14,0) 52%, rgba(10,10,14,.30) 100%); }
+#daycard { position: absolute; left: calc(var(--gutter-l) - 4px); bottom: 34%; right: calc(var(--panel-w) + 40px); pointer-events: none; opacity: 0; transform: translateY(8px); transition: opacity .7s ease, transform .9s ease; color: #f6efe0; text-shadow: 0 1px 2px rgba(10,8,6,.75), 0 0 34px rgba(10,8,6,.85); }
+#daycard.on { opacity: 1; transform: none; }
+#daycard b { display: block; font-family: var(--display); font-weight: 400; font-size: clamp(34px, 5.4vw, 74px); line-height: 1; letter-spacing: -.015em; text-wrap: balance; }
+#daycard i { display: block; margin-top: 10px; font-family: var(--body); font-size: clamp(14px, 1.3vw, 18px); }
+@media (max-width: 760px) { #daycard { right: 16px; bottom: auto; top: 26%; } }
+@media (prefers-reduced-motion: reduce) { #daycard { transition: none; transform: none; } }
 #offmap { position: absolute; right: calc(var(--panel-w) + 32px + env(safe-area-inset-right, 0px)); top: 40%; max-width: 300px; background: var(--paper-glass); border: 1px solid var(--ink); padding: 14px 16px; font-size: 14px; }
 #offmap h2 { margin: 0 0 4px; font: 400 26px/1.05 var(--display); }
 #offmap .arrow { font: 12px var(--mono); color: var(--red); letter-spacing: .08em; text-transform: uppercase; }
@@ -283,6 +290,9 @@ body.intro-on .mast .readout, body.intro-on #panel, body.intro-on #tools, body.i
   <canvas id="scene" tabindex="0" aria-label="3D map of Petrograd in November 1917. Drag to pan, right-drag or two fingers to rotate, scroll or pinch to zoom."></canvas>
   <div id="labels" aria-hidden="true"></div>
 
+  <div id="vig" aria-hidden="true"></div>
+  <div id="daycard" aria-hidden="true"><b id="daycard-d"></b><i id="daycard-s"></i></div>
+
   <header class="mast">
     <h1>Ten Days That <i>Shook</i> the World</h1>
     <div class="sub">John Reed’s Petrograd, as he wrote it · November 1917</div>
@@ -374,11 +384,12 @@ body.intro-on .mast .readout, body.intro-on #panel, body.intro-on #tools, body.i
       <h3>The people</h3>
       <ul>
         <li>Every body of people on the map is one that Reed puts there: the scene’s quotation, or another passage of his, names it. It stays until his text removes it: it marches off, it is disarmed, or the building it holds falls to the other side. A passing crowd stands only for its scene. The card lists who is on the scene, in Reed’s words.</li>
-        <li>Each body stands on a patch of its side’s colour. Defenders of a building face out from its walls, and everybody else faces it, or whatever Reed has them look at (“staring at the hotel roof”). A body Reed puts indoors (“they are in the back rooms”) is a label on its building.</li>
+        <li>Each person of a body stands in a ring of its side’s colour, like the base of a painted figure. Defenders of a building face out from its walls, and everybody else faces it, or whatever Reed has them look at (“staring at the hotel roof”). A body Reed puts indoors (“they are in the back rooms”) is a label on its building.</li>
         <li>Where Reed says how a body stands, it stands so in that scene (a cordon stays a line until his text removes it): “an interminable column of soldiers” up the Nevsky, “a long double file of cyclists”, “a line of soldiers, rifles ready”, “three companies of long-coated <i>yunkers</i>” drawn up in ranks. A column he sees marching past walks down the street while the scene lasts, in step or, if he says “irregular” or “out of step”, not. Which way it walks is ours unless he gives it (“up the Nevsky”, read as he uses it, away from the Admiralty).</li>
         <li>The figures are not a head count: Reed’s “two thousand Red Guards” are drawn as about 140, a crowd as 60. Shapes follow photographs of Petrograd in 1917: the soldier’s long belted greatcoat and fur papakha, the Women’s Battalion’s light fur hats, the sailors’ peakless caps, the peasants’ foot-cloths. Colours follow Reed where he gives them (“the red shoulder-straps of the <i>yunker</i>-schools”, the “elephant-coloured” armoured cars); the photographs are black and white, so the rest are conventional. One body is ours too: who “bloodily recaptured” the Military Hotel and the Telegraph Agency Reed does not say, and the map draws sailors, who had held the hotel. Two touches are ours, not the record’s: the red arm-band that tells a Red Guard from the crowd, and the machine-gun belts some sailors wear crossed on the chest.</li>
         <li>The fighting is drawn only where Reed has a body fire, and as he has it. Riflemen kneel or stand to fire at the part of the enemy nearest them; machine guns and armoured cars fire bursts; field-guns recoil and burst their shells on the walls, and the holes stay there in every later scene. A garrison under siege fires from its windows. Troops that “surrounded the building” stand all round it; an assault comes in waves that “crumpled” and fall back, or that “poured through” the doors; armoured cars cruise “back and forth”; the dead and the wounded lie where he puts them, and people who throw themselves flat lie on their faces. A shot he only hears (“a burst of rifle-fire not far off”) is not drawn, and neither is a shooter he does not see.</li>
-          <li>The camera opens each scene on a frame that takes in everything it names, then comes in close, where the people are drawn at twice life size, to each place where the scene’s own are, and ends close on the first; a walk or a ride it follows first, close behind, and comes down where it ends. A touch on the map hands it back to you.</li>
+          <li>The camera opens each scene on a frame that takes in everything it names, then flies down close, where the people are drawn at twice life size, to each place where the scene’s own are: over the shoulders of those who press an attack, else from in front of those who stand. Where it stays long enough it goes in once more, closer, from another side. A march it leads, looking back at the faces; a ride it follows from behind. When the day changes the date comes up over the map. A touch on the map hands the camera back to you. All of it is the map’s staging, not Reed’s.</li>
+          <li>How they move is the map’s too: how each stands about, warms their hands, shoulders a rifle, works its bolt, runs or falls. Reed’s are the things he says they do: “running and stooping”, “guns slung on their shoulders”, “squatting around fires”, the vote, the cheering, the hooting.</li>
           <li>A fight plays out. Troops who come into it to fire or to storm come up from behind their places in rushes, running, dropping to fire and running on, their guns hauled up by the crews and their armoured cars driving up with them; guns and cars Reed has arrive (“three field-pieces arrived”, “a Bolshevik armoured car appeared”) come up, and the storming waits for the car; men who take a building march up to it, and the other side’s people there run off; the relief at the Telephone Exchange walks into the “blast of rifle-fire” and falls; the patrol with the ultimatum sends three to the Vladimir school’s door and back; the yunkers “driven back” come out of their door toward the fire and run back in; the sailors who “rushed” the stalled car close round it.  Cars, trucks, cabs, trams and armoured cars stop for the people in their way: those standing about step aside and back, marchers are waited for, and a crowd that throws itself flat as a car comes lies in the gutters, as Reed has it. They steer round guns, barricades and other vehicles; where there is no way round, a machine gun is wheeled aside and a barricade pulled open for them, and put back after. Who is there, whom they fire at and what becomes of them are Reed’s; the way they come and the timing are the map’s.</li>
         <li>The Congress and its walk-outs are drawn inside Smolny’s great hall. In a scene there Smolny is cut away over the hall, as in an architect’s section, and the hall is laid out inside: benches in three blocks with aisles, the platform with the presidium table and the reading stand, the door at the back, and the “white chandeliers” Reed names. He does not say where the hall is in the building or how big it is: its place, its size and the platform at its south end are the map’s, and it is drawn at street level. So is who sits where: the factions in blocks, those for the rising on the chair’s left and those against on its right. Their numbers follow the presidium Reed says was chosen “upon proportionality” (“14 Bolsheviki, 7 Socialist Revolutionaries, 3 Mensheviki and 1 Internationalist”), four figures to a seat; the split of the seven between the Left Socialist Revolutionaries and the rest, and the Mensheviki Internationalists and the <i>Bund</i>, are the map’s. By those proportions more walk out than Reed’s “fifty delegates got up and pushed their way out”: his two counts do not agree, and the map keeps the factions whole. A faction that walks out rises, goes down an aisle and out at the back, while the hall hoots or cheers as Reed has it; one that comes in walks up onto the platform. The card names the speaker at the reading stand and who walks out or in. The other Smolny sessions are drawn there too: the Petrograd Soviet, with “the ‘moderate’ Socialist intellectuals, officers, members of Army Committees, the <i>Tsay-ee-kah</i>” “there in force” (drawn as one body under the old <i>Tsay-ee-kah</i>’s name); the hall filling with “soldiers and workmen, a monstrous dun mass” for the old <i>Tsay-ee-kah</i>’s last session; Trotzky leaving the platform (“I’m going now!”) down the side of the room; the press decree’s vote, drawn one figure to a vote (“34 to 24”), with the two Bolsheviki Reed names in the minority (“Riazanov and Lozovsky”) among the Bolsheviki and the rest of it as Left Socialist Revolutionaries, and “a part of the Bolsheviki” applauding Larin with the Left Socialist Revolutionaries while the rest hoot him (the map draws the part as those two); and the Peasants’ Congress coming in, its presidium and the <i>Tsay-ee-kah</i>’s embracing on the platform, the two banners hung crossed on the white wall over the empty frame “from which the Tsar’s picture had been torn”, once both presidiums are up. A speaker who comes in with those walking in comes in last of them: the map’s. Who sits where in these is the map’s too, and so is the frame’s being there from the first of them: Reed mentions it only at the last.</li>
         <li>The City Duma’s two halls are drawn the same way. Reed’s are “the galleried Alexander Hall, hung with its great, gold-framed, red-shrouded Imperial portraits” and “the high, amphitheatrical Nicolai Hall”; the Committee for Salvation formed as “about a hundred people were grouped around the platform, where Skobeliev was speaking”; the Bolsheviki leaving the chamber, “followed by cries of ‘German agents! Down with the traitors!’”; the “imprecations from the right” at Schreider; and at the Peasants’ Congress the soldiers on the left, “a sprinkling of officers’ epaulettes” on the right, “a few peasants, non-commissioned officers, and some soldiers” in the centre, “the galleries … thronged with workers”, the old Executive Committee leaving the hall and then, “Almost immediately”, Zinoviev hooted down (the hall waits until the last of them is through the door). The map’s: where the halls are in the building, their sizes and the end their platforms are at; two blocks of benches, the halls being narrow, the centre’s seated first by the centre aisle and each side then filled file by file from its wall, so that the hall reads from left to right (the Left Socialist Revolutionaries, “more than half”, fill the left and spill over the aisle); one gallery, along the far wall, and its height and depth; two portraits, either side of the platform; the height of the Nicolai Hall’s steps; the Duma’s numbers and the Bolsheviki’s (30 and 10, the Duma as many as its side’s benches hold), and their sides; the Committee and the Peasants’ Congress drawn about one figure to six people (Reed’s “about four hundred” and “more than half”, “a bare fifth”, “a quarter”); that all but the Bolsheviki hoot Zinoviev (Reed’s “most of the delegates were hostile”), and that the workers in the gallery do not; the dress of the others on the right and in the centre beyond Reed’s officers, peasants and soldiers. The Bolshevik benches laugh (“ironic laughter”), leaning back and shaking; Zinoviev’s hooting is drawn, the laughter as he leaves is not. Tchernov’s return is drawn too: the Bolsheviki “on their feet all at once, shaking their fists and yelling”, and Tchernov leaving (“This is an outrage, not a session!”). Reed dates his arrival “the afternoon of November 25th” and says only “Tchernov entered the hall”: the session’s day and that it was in the Alexander Hall are the map’s, and so is the seating, carried over from the first session. “Some of the Left Socialist Revolutionaries” are on their feet with the Bolsheviki (six of the thirty, the map’s number). “The rest of the assembly tried to yell them down”: the Socialist Revolutionaries, the centre and the rest of the Left Socialist Revolutionaries shake their fists too, dressed as at the first session (the map’s). Not drawn: Zinoviev’s heckling, the “Laughter, and shouts of ‘Bravo!’” at Tchernov’s “this army”, and the old Executive Committee he brought back (“They agreed to return”).</li>
@@ -387,7 +398,14 @@ body.intro-on .mast .readout, body.intro-on #panel, body.intro-on #tools, body.i
         <li>The Mikhailovsky Riding School is drawn as a hall with no benches. Reed’s: the “enormous hall” lit by “a single arc-light … high up near the roof”, the armoured cars squatting round it, one in the middle “under the light” with “a dozen men … perched on top”, “some two thousand dun-colored soldiers” round it, Krylenko speaking from its bonnet (“walked out on the radiator”), the vote (“those opposed, to the left … the crowd began to surge … to the left”), the “victorious roaring”, and the “about fifty men … left stranded” who “turned and rapidly walked out of the building”. The map’s: how many cars stood round the walls, the hall’s height, the crowd drawn one figure to twenty and the “dozen” on the car as six, “left” as the men on the car saw it, and how they cross (in about ten seconds, round the ends of the car where it is in their way). Not drawn: Khanjunov and the other speakers (only Krylenko is in the Faction Map), the claque and its breaking up.</li>
         <li>The Cirque Moderne is not drawn inside. Reed’s “bare, gloomy amphitheatre … packed from the ring up the steep sweep of grimy benches to the very roof” would need a circus of its own, and the map does not know where it stood: its pin on the Petrograd Side is a guess within 300 m, and no source found gives the site. A round hall drawn there would be an invention on an unverified spot.</li>
         <li>Rifles and guns burnt smokeless powder in 1917, so what hangs over a fight is dust and plaster and the smoke of bursting shells, not clouds of gunsmoke. Fires burn after dark.</li>
+        <li>Reed gives the first snow (“the first thin, hesitating snow-flakes”, the morning of 13 November), the “first light fall” lying grey on the road that day, and the snow that came on the 18th and stayed; the ground is white by his dates. The smoke in Smolny’s great hall hangs there on the three nights he speaks of it.</li>
         <li>Figures grow as you zoom out, so a crowd still reads from across the city; zoom in to see them at closer to life size.</li>
+      </ul>
+
+      <h3>The city and its light</h3>
+      <ul>
+        <li>The streets and the houses’ outlines are today’s, from OpenStreetMap, less the bridges built since. The houses’ height comes from their number of floors where the map data has it. Their windows, cornices, colours, roofs and chimneys, and the paving and the street-lamps, are the map’s own, drawn for the look of the city and not house by house from any record. The great landmarks have their published heights, but for the Saviour on the Blood and the arch of the General Staff, whose heights are ours: no source we found gives them.</li>
+        <li>After dark the city is lit as Reed lit it. “The street-lights were few and far between; in private dwellings and apartment-houses the electricity was turned on from six o’clock until midnight, with candles forty cents apiece”: so few lamps, and lit windows in the evening and a rare candle after. On the nights he says so Smolny is “bright with lights”, light streams “out of all the Winter Palace windows”, the Duma is “brilliantly illuminated”, there are no lights in most of Peter-Paul’s windows, and round the Palace it is “absolutely dark”, but for “one flickering street-light on the corner of the Nevsky”. Which windows are lit, the lamps’ places and the lamps of the cars are the map’s.</li>
       </ul>
 
       <h3>Pictures</h3>
@@ -489,6 +507,7 @@ if (!window.THREE || !THREE.MapControls || !THREE.Line2) {
   return;
 }
 /*__PEOPLE__*/
+/*__CITY__*/
 var DATA = JSON.parse($('data').textContent);
 var M = DATA.map, S = DATA.story;
 var PL = S.places, AC = S.actors, EV = S.events, CTL = S.control, DAYS = S.days;
@@ -517,14 +536,16 @@ function reverseRing(r) { var o = []; for (var i = r.length - 2; i >= 0; i -= 2)
 // ---------- palette ----------
 var C = {
   land: new THREE.Color('#cdc6b2'), snow: new THREE.Color('#e9e8e3'), granite: new THREE.Color('#7e7770'), water: new THREE.Color('#4c606a'),
-  park: new THREE.Color('#9b9a80'), bridge: new THREE.Color('#5f5a54'), street: new THREE.Color('#ece6d6'), rail: new THREE.Color('#3b3631'),
+  park: new THREE.Color('#9b9a80'), bridge: new THREE.Color('#5f5a54'), road: new THREE.Color('#8f897b'), kerb: new THREE.Color('#b7afa0'), rail: new THREE.Color('#3b3631'),
   ink: new THREE.Color('#1a1714'), red: new THREE.Color('#b3261e'), surround: new THREE.Color('#bdb6a3')
 };
 var BLOC = { soviet: '#b3261e', government: '#2f4a6b', opposition: '#b7791f', neutral: '#7d7d74', foreign: '#3f6e55', observer: '#1a1714', public: '#8a6e4b' };
 var BLOCC = {}; Object.keys(BLOC).forEach(function (k) { BLOCC[k] = new THREE.Color(BLOC[k]); });
 var FACADES = ['#c9b27a', '#d2bf8e', '#bfa679', '#d8c9a2', '#b9a990', '#c7a98a', '#b3ab98', '#a6a594', '#cdb688', '#d1c3a3', '#bba37f', '#a99f89'].map(function (h) { return new THREE.Color(h); });
 var ROOF = new THREE.Color('#5b5a55'), ROOF_SNOW = new THREE.Color('#e4e4df');
-var SNOW_FROM = '1917-11-13T08:00';   // Reed's first snow, the morning of the 13th
+// Reed's snow: how much lies, from when; and when it is falling. Each has his words, which tests/test_page.py finds in the book
+var SNOWS = [['1917-11-13T08:00', 0.5, 'grey with the first light fall of snow'], ['1917-11-18T06:00', 1, 'window-ledges heaped white']];
+var SNOWFALL = [['1917-11-13T08:00', '1917-11-13T10:00', 'the first thin, hesitating snow-flakes fluttering down from the grey, windless sky'], ['1917-11-18T06:00', '1917-11-18T12:00', 'snowflakes falling so whirling thick']];
 
 // ---------- renderer ----------
 var canvas = $('scene');
@@ -547,16 +568,18 @@ controls.zoomSpeed = 0.9;
 function W(x, y, h) { return new THREE.Vector3(x, h || 0, -y); }
 
 // ---------- sky ----------
-var skyUni = { top: { value: new THREE.Color('#8f9bab') }, horizon: { value: new THREE.Color('#d9d4c6') }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, sunCol: { value: new THREE.Color('#fff2cc') } };
+var skyUni = { uNoise: CITY.U.uNoise, top: { value: new THREE.Color('#8f9bab') }, horizon: { value: new THREE.Color('#d9d4c6') }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, sunCol: { value: new THREE.Color('#fff2cc') } };
 var sky = new THREE.Mesh(new THREE.SphereGeometry(300000, 32, 16), new THREE.ShaderMaterial({
   uniforms: skyUni, side: THREE.BackSide, depthWrite: false, fog: false,
   vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-  fragmentShader: 'uniform vec3 top; uniform vec3 horizon; uniform vec3 sunDir; uniform vec3 sunCol; varying vec3 vP;' +
+  fragmentShader: CITY.NOISE + '\nuniform vec3 top; uniform vec3 horizon; uniform vec3 sunDir; uniform vec3 sunCol; varying vec3 vP;' +
     'void main(){ float h = clamp(vP.y, -0.2, 1.0); float t = pow(clamp(h,0.0,1.0), 0.55); vec3 c = mix(horizon, top, t);' +
     ' float s = max(dot(normalize(vP), normalize(sunDir)), 0.0); c += sunCol * (pow(s, 900.0) * 1.0 + pow(s, 12.0) * 0.14);' +
+    // "dull grey skies": a deck of cloud, thinner overhead, lost in the haze at the horizon
+    ' if (h > 0.0) { vec2 q = vP.xz / (vP.y + 0.16); float n = cNoise(q * 1.7) * 0.55 + cNoise(q * 4.3 + 5.0) * 0.3 + cNoise(q * 9.0) * 0.15; float k = smoothstep(0.0, 0.22, h); c = mix(c, mix(c * 0.80, horizon * 0.96, n), 0.62 * k); }' +
     ' if (h < 0.0) c = horizon * 0.92; gl_FragColor = vec4(c, 1.0); }'
 }));
-sky.renderOrder = -10; scene.add(sky);
+sky.renderOrder = -20; scene.add(sky);
 var hemi = new THREE.HemisphereLight(0xf2efe6, 0x7a7466, 0.8); scene.add(hemi);
 var sun = new THREE.DirectionalLight(0xfff2d0, 1.0);
 sun.castShadow = !PHONE;
@@ -585,21 +608,25 @@ function flatMesh(shapes, color, y, depth, opts) {
   var m = new THREE.Mesh(geo, mat); m.position.y = y; m.receiveShadow = true; return m;
 }
 var EMB = 3.2;
-var waterMat = new THREE.MeshPhongMaterial({ color: C.water, shininess: 50, specular: 0x6d7a80 });
-var landMat, surroundMat, parkMesh, streetLines, railLines, roofMat;
+var waterMat = CITY.groundMaterial(C.water, 4);
+var landMat, surroundMat, parkMesh, roadMat, kerbMat, railLines, roofMat, stackMat;
+var STREET_W = { 1: 15, 2: 10, 3: 6.5 };   // metres of carriageway by the street's class in OpenStreetMap: the map's own round figures
 function buildGround() {
+  // the flat layers are drawn after what stands on them, so that nothing is spent on ground no one sees, and in
+  // order, each over the last; they take no depth of their own, so none of it flickers from far off
+  function flat(mat) { mat.depthWrite = false; return mat; }
   var land = flatMesh(shapesFrom(M.land), C.land, -EMB, EMB, {});
-  landMat = new THREE.MeshLambertMaterial({ color: C.land });
+  landMat = CITY.groundMaterial(C.land, 0);
   land.material = [landMat, new THREE.MeshLambertMaterial({ color: C.granite })];
-  scene.add(land);
+  land.material.forEach(flat); land.renderOrder = 0.2; scene.add(land);
   var wm = new THREE.Mesh(new THREE.ShapeGeometry(shapesFrom(M.water), 1), waterMat);
-  wm.geometry.rotateX(-Math.PI / 2); wm.position.y = -EMB + 0.6; wm.receiveShadow = true; scene.add(wm);
+  wm.geometry.rotateX(-Math.PI / 2); wm.position.y = -EMB + 0.6; wm.receiveShadow = true; flat(waterMat); wm.renderOrder = 0.15; scene.add(wm);
   // beyond the detailed city: a plain, schematic surround on which the far places are pins
   var B = 120000, outer = new THREE.Shape([new THREE.Vector2(EXT[0] - B, EXT[1] - B), new THREE.Vector2(EXT[2] + B, EXT[1] - B), new THREE.Vector2(EXT[2] + B, EXT[3] + B), new THREE.Vector2(EXT[0] - B, EXT[3] + B)]);
   outer.holes.push(new THREE.Path([new THREE.Vector2(EXT[0], EXT[1]), new THREE.Vector2(EXT[0], EXT[3]), new THREE.Vector2(EXT[2], EXT[3]), new THREE.Vector2(EXT[2], EXT[1])]));
   var og = new THREE.ShapeGeometry(outer, 1); og.rotateX(-Math.PI / 2);
   surroundMat = new THREE.MeshLambertMaterial({ color: C.surround });
-  var surround = new THREE.Mesh(og, surroundMat); surround.position.y = -0.05; surround.receiveShadow = true; scene.add(surround);
+  var surround = new THREE.Mesh(og, surroundMat); surround.position.y = -0.05; surround.receiveShadow = true; flat(surroundMat); surround.renderOrder = 0.1; scene.add(surround);
   // a faint kilometre grid on the plain, so it reads as a diagram, not as empty land
   var gp = [];
   for (var gx = Math.floor((EXT[0] - 50000) / 5000) * 5000; gx <= EXT[2] + 50000; gx += 5000) { gp.push(gx, 0.1, -(EXT[1] - 60000), gx, 0.1, -(EXT[3] + 40000)); }
@@ -607,17 +634,22 @@ function buildGround() {
   var gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(gp, 3));
   scene.add(new THREE.LineSegments(gg, new THREE.LineBasicMaterial({ color: 0x8f887a, transparent: true, opacity: 0.35 })));
   parkMesh = flatMesh(shapesFrom(M.parks), C.park, 0.08, 0, { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
-  scene.add(parkMesh);
-  var br = flatMesh(shapesFrom(M.br), C.bridge, -0.9, 1.25, {}); br.castShadow = true; scene.add(br);
-  var pos = [];
-  M.s.forEach(function (s) { var r = ring(s[1]); for (var i = 0; i + 3 < r.length; i += 2) pos.push(r[i], 0.25, -r[i + 1], r[i + 2], 0.25, -r[i + 3]); });
-  var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  streetLines = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: C.street, transparent: true, opacity: 0.6 }));
-  scene.add(streetLines);
+  parkMesh.material.dispose(); parkMesh.material = CITY.groundMaterial(C.park, 2);
+  parkMesh.material.polygonOffset = true; parkMesh.material.polygonOffsetFactor = -1; parkMesh.material.polygonOffsetUnits = -1;
+  flat(parkMesh.material); parkMesh.renderOrder = 0.3; scene.add(parkMesh);
+  var br = flatMesh(shapesFrom(M.br), C.bridge, -1.2, 1.25, {}); br.castShadow = true; scene.add(br);
+  // the streets: a carriageway of its class's width between granite kerbs, the pavements the ground beside it
+  var stg = CITY.streetGeometry(M.s.map(function (s) { return { w: STREET_W[s[0]] || 7, p: ring(s[1]) }; }));
+  [[C.kerb, 3, 0.55, 0.4, 0.10], [C.road, 1, 0, 0.5, 0.12]].forEach(function (q, i) {
+    var mt = CITY.groundMaterial(q[0], q[1], q[2]); flat(mt); mt.polygonOffset = true; mt.polygonOffsetFactor = -2; mt.polygonOffsetUnits = -8;   // over the bridges' decks
+   
+    var sm = new THREE.Mesh(stg, mt); sm.position.y = q[4]; sm.renderOrder = q[3]; sm.receiveShadow = true; scene.add(sm);
+    if (i) roadMat = mt; else kerbMat = mt;
+  });
   var rp = [];
   M.rail.forEach(function (s) { var r = ring(s); for (var i = 0; i + 3 < r.length; i += 2) rp.push(r[i], 0.3, -r[i + 1], r[i + 2], 0.3, -r[i + 3]); });
   var rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(rp, 3));
-  railLines = new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color: C.rail, transparent: true, opacity: 0.55 }));
+  railLines = new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color: C.rail, transparent: true, opacity: 0.55 })); railLines.renderOrder = 0;
   scene.add(railLines);
 }
 
@@ -630,62 +662,43 @@ function keySeed(s) {
   h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16;
   return 1 + (h >>> 0) / 4294967296 * 2000;
 }
-// walls with baked colours in one mesh; roofs in another, whose colour turns white after the first snow
-function extrude(list, wallsOut, roofsOut, colourOf, heightOf) {
-  var tA = new THREE.Vector3(), tB = new THREE.Vector3(), nr = new THREE.Vector3();
-  function tri(P, N, Cl, ax, ay, az, bx, by, bz, cx, cy, cz, nx, ny, nz, col) {
-    tA.set(bx - ax, by - ay, bz - az); tB.set(cx - ax, cy - ay, cz - az); nr.crossVectors(tA, tB);
-    if (nr.x * nx + nr.y * ny + nr.z * nz < 0) { var t; t = bx; bx = cx; cx = t; t = by; by = cy; cy = t; t = bz; bz = cz; cz = t; }
-    P.push(ax, ay, az, bx, by, bz, cx, cy, cz); N.push(nx, ny, nz, nx, ny, nz, nx, ny, nz);
-    if (Cl) Cl.push(col[0], col[1], col[2], col[3], col[4], col[5], col[6], col[7], col[8]);
-  }
-  list.forEach(function (b, bi) {
-    var outer = ring(b.o); if (outer.length < 6) return;
-    if (area2(outer) < 0) outer = reverseRing(outer);
-    var holes = [];
-    b.h.forEach(function (hh) { var h = ring(hh); if (h.length < 6) return; if (area2(h) > 0) h = reverseRing(h); holes.push(h); });
-    var hgt = heightOf(b, bi), fc = colourOf(b, bi), lo = fc.clone().multiplyScalar(0.7), hi = fc;
-    [outer].concat(holes).forEach(function (r) {
-      var n = r.length / 2;
-      for (var i = 0; i < n; i++) {
-        var j = (i + 1) % n;
-        var ax = r[2 * i], ay = -r[2 * i + 1], bx = r[2 * j], by = -r[2 * j + 1];
-        var L = Math.hypot(bx - ax, by - ay) || 1;
-        var nx = (r[2 * j + 1] - r[2 * i + 1]) / L, nz = (r[2 * j] - r[2 * i]) / L;
-        tri(wallsOut.P, wallsOut.N, wallsOut.C, ax, 0, ay, bx, 0, by, bx, hgt, by, nx, 0, nz, [lo.r, lo.g, lo.b, lo.r, lo.g, lo.b, hi.r, hi.g, hi.b]);
-        tri(wallsOut.P, wallsOut.N, wallsOut.C, ax, 0, ay, bx, hgt, by, ax, hgt, ay, nx, 0, nz, [lo.r, lo.g, lo.b, hi.r, hi.g, hi.b, hi.r, hi.g, hi.b]);
-      }
-    });
-    var contour = toV2(outer), hv = holes.map(toV2);
-    var tris = THREE.ShapeUtils.triangulateShape(contour, hv);
-    var all = contour.concat.apply(contour, hv);
-    tris.forEach(function (t) {
-      var a = all[t[0]], bb = all[t[1]], c = all[t[2]];
-      tri(roofsOut.P, roofsOut.N, null, a.x, hgt, -a.y, bb.x, hgt, -bb.y, c.x, hgt, -c.y, 0, 1, 0, null);
-    });
+function heightOf(b, bi) { var h = b.l * 3.7 + 1.2 + hash(bi) * 1.6; return b.k === 1 ? Math.max(h, 16) : h; }
+// the footprints a landmark's own model takes the place of: the Alexander Column's pedestal, drawn as one
+var OWN_MODEL = [[-1488, -51]];
+function buildBuildings() {
+  var list = M.b.map(function (b) { return { l: b[0], k: b[1], o: ring(b[2]), h: b.slice(3).map(ring) }; });
+  // raised tile by tile, a kilometre square, so that only the part of the city in view is drawn
+  var tiles = {}, wm = CITY.wallMaterial(); roofMat = CITY.roofMaterial(ROOF); stackMat = new THREE.MeshLambertMaterial({ color: '#6b5a4c' });
+  list.forEach(function (b, bi) { b.bi = bi; var k = Math.floor(b.o[0] / 1000) + ',' + Math.floor(b.o[1] / 1000); (tiles[k] = tiles[k] || []).push(b); });
+  Object.keys(tiles).forEach(function (k) {
+    var g = CITY.raise(tiles[k], function (b) { return b.k === 1 ? CHURCH : FACADES[Math.floor(hash(b.bi + 7) * FACADES.length)]; },
+      function (b) { return OWN_MODEL.some(function (q) { return b.o.length < 14 && inRing(b.o, q[0], q[1]); }) ? 0 : heightOf(b, b.bi); }, function (b) { return hash(b.bi + 3) * 0.998; });
+    [[g.walls, wm], [g.roofs, roofMat]].forEach(function (q) { q[0].computeBoundingSphere(); var m = new THREE.Mesh(q[0], q[1]); m.castShadow = true; m.receiveShadow = true; scene.add(m); });
+    if (!PHONE && g.stacks.length) { var c = CITY.chimneys(g.stacks, stackMat); c.userData.at = g.roofs.boundingSphere.center; c.userData.r = g.roofs.boundingSphere.radius; scene.add(c); STACKS.push(c); }
   });
 }
-function geom(o, colours) {
-  var g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(o.P, 3));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(o.N, 3));
-  if (colours) g.setAttribute('color', new THREE.Float32BufferAttribute(o.C, 3));
-  return g;
-}
-function heightOf(b, bi) { var h = b.l * 3.7 + 1.2 + hash(bi) * 1.6; return b.k === 1 ? Math.max(h, 16) : h; }
-function buildBuildings() {
-  var list = M.b.map(function (b) { return { l: b[0], k: b[1], o: b[2], h: b.slice(3) }; });
-  var walls = { P: [], N: [], C: [] }, roofs = { P: [], N: [] };
-  extrude(list, walls, roofs, function (b, bi) { return b.k === 1 ? new THREE.Color('#e6e1d4') : FACADES[Math.floor(hash(bi + 7) * FACADES.length)]; }, heightOf);
-  var wm = new THREE.Mesh(geom(walls, true), new THREE.MeshLambertMaterial({ vertexColors: true }));
-  wm.castShadow = true; wm.receiveShadow = true; scene.add(wm);
-  roofMat = new THREE.MeshLambertMaterial({ color: ROOF });
-  var rm = new THREE.Mesh(geom(roofs, false), roofMat); rm.castShadow = true; rm.receiveShadow = true; scene.add(rm);
+var STACKS = [];   // the chimneys, tile by tile: drawn only where the camera is near enough to tell them
+var CHURCH = new THREE.Color('#d9d2c2');
+
+// ---------- landmarks ----------
+// [the model, x, y, the way its front faces (radians, as a figure's yaw), the place whose building it stands on]
+var LANDMARKS = [
+  ['alexander-column', -1488, -51, 0.93], ['peter-paul-cathedral', -1452, 1190, -2.02], ['admiralty-spire', -1893, -217, 2.48], ['st-isaacs-cathedral', -2027, -603, 0.62],
+  ['kazan-dome', -1011, -592, 0.27], ['smolny-cathedral', 2948, 1046, 0], ['savior-on-blood', -763, 64, -0.2], ['duma-tower', -719, -533, 0.4]
+];
+var landMat2 = null;
+function buildLandmarks() {
+  landMat2 = new THREE.MeshLambertMaterial({ vertexColors: true });
+  function place(g, x, y, yaw) { var m = new THREE.Mesh(g, landMat2); m.position.set(x, 0, -y); m.rotation.y = yaw; m.castShadow = true; m.receiveShadow = true; scene.add(m); return m; }
+  LANDMARKS.forEach(function (q) { place(CITY.LAND[q[0]]().geometry(), q[1], q[2], q[3]); });
+  // the arch stands where the street leaves the Staff's building for the square, between its two wings
+  place(CITY.staffArch(21.4).geometry(), -1408, -159, Math.atan2(-0.6, -0.8));
 }
 
 // Reed's buildings: one mesh each, so the scene's building can light up and each can take the
 // colour of whoever holds it. Complexes (Peter-Paul) are drawn as a tinted area.
 var KEYM = {};   // place id -> {walls, roofs, area, base}
+var STYLE = { 'winter-palace': 1, 'general-staff': 1, admiralty: 1, 'mariinsky-palace': 1, 'stroganov-palace': 1, smolny: 1, 'engineers-castle': 1, 'mikhailovsky-manege': 1, 'kazan-cathedral': 2 };   // the palaces and institutes, and the Kazan's colonnade (src/city.js)
 function buildKeyBuildings() {
   var by = {};
   M.key.forEach(function (b) { (by[b[0]] = by[b[0]] || []).push({ l: b[1], k: b[2], o: b[3], h: b.slice(4) }); });
@@ -693,11 +706,10 @@ function buildKeyBuildings() {
     var parts = by[id].filter(function (b) { return b.k !== 2; }), areas = by[id].filter(function (b) { return b.k === 2; });
     var o = { base: new THREE.Color('#d9cfb4') };
     if (parts.length) {
-      var walls = { P: [], N: [], C: [] }, roofs = { P: [], N: [] };
-      extrude(parts, walls, roofs, function () { return new THREE.Color(1, 1, 1); }, function (b, bi) { return b.l * 3.7 + 2.5 + (b.k === 1 ? 6 : 0); });
-      o.wallMat = new THREE.MeshLambertMaterial({ vertexColors: true, color: o.base.clone(), emissive: new THREE.Color(0, 0, 0) });
-      o.roofMat = new THREE.MeshLambertMaterial({ color: ROOF.clone(), emissive: new THREE.Color(0, 0, 0) });
-      var wm = new THREE.Mesh(geom(walls, true), o.wallMat), rm = new THREE.Mesh(geom(roofs, false), o.roofMat);
+      var g = CITY.raise(parts.map(function (b) { return { l: b.l, k: b.k, o: ring(b.o), h: b.h.map(ring), plain: true }; }), function () { return new THREE.Color(1, 1, 1); }, function (b) { return b.l * 3.7 + 2.5 + (b.k === 1 ? 6 : 0); }, function () { return 0.31 + n * 0.017; });
+      o.wallMat = CITY.wallMaterial({ color: o.base.clone(), style: STYLE[id] || 0 });
+      o.roofMat = CITY.roofMaterial(ROOF.clone());
+      var wm = new THREE.Mesh(g.walls, o.wallMat), rm = new THREE.Mesh(g.roofs, o.roofMat);
       wm.castShadow = rm.castShadow = true; wm.receiveShadow = rm.receiveShadow = true;
       scene.add(wm); scene.add(rm); o.meshes = [wm, rm];   // a hall inside cuts them away
     }
@@ -841,30 +853,92 @@ function styleRoutes() {
 // Everyone on the map is drawn with the low-poly models of src/people.js: one instanced mesh per
 // model, rewritten when the scene changes, when the camera zooms (figures grow with distance, so a
 // crowd still reads from across the city) and every frame while anyone walks.
-var PK = PEOPLE.build(), figUni = { uTime: { value: 0 } }, figMat = PEOPLE.material(figUni);
+var PK = PEOPLE.build(), figUni = { uTime: { value: 0 }, uRim: { value: new THREE.Color(0, 0, 0) } }, kitMat = PEOPLE.material(figUni), figMat = PEOPLE.figureMaterial(figUni), figShadow = PEOPLE.figureShadow(), kitShadow = PEOPLE.kitShadow(figUni);
 var INST = {}, instList = [];
 function inst(key) {
   if (INST[key]) return INST[key];
-  if (!PK.fig[key] && key.indexOf('.') > 0) { var pg = PEOPLE.posed(key); if (pg) PK.fig[key] = pg; }   // a figure in a pose: 'sailor.kneel'
   if (!PK.fig[key] && !PK.kit[key]) { console.warn('no model for ' + key); return inst('soldier'); }
   var isFig = !!PK.fig[key], geo = (isFig ? PK.fig[key] : PK.kit[key]).clone();
   var cap = isFig ? (/^(soldier|redguard|worker|sailor)/.test(key) ? 1400 : 700) : key === 'avrora' ? 2 : 90;
-  var anim = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3);
-  anim.setUsage(THREE.DynamicDrawUsage); geo.setAttribute('aAnim', anim);
-  var mesh = new THREE.InstancedMesh(geo, figMat, cap);
+  var names = isFig ? ['aA', 'aB'] : ['aAnim'], anim = names.map(function (nm) {
+    var at = new THREE.InstancedBufferAttribute(new Float32Array(cap * (isFig ? 4 : 3)), isFig ? 4 : 3); at.setUsage(THREE.DynamicDrawUsage); geo.setAttribute(nm, at); return at;
+  });
+  var mesh = new THREE.InstancedMesh(geo, isFig ? figMat : kitMat, cap); mesh.customDepthMaterial = isFig ? figShadow : kitShadow;
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mesh.count = 0; mesh.frustumCulled = false; mesh.castShadow = !PHONE;
   scene.add(mesh);
-  var o = { key: key, mesh: mesh, cap: cap, n: 0, anim: anim };
+  var o = { key: key, mesh: mesh, cap: cap, n: 0, anim: anim, fig: isFig, was: isFig ? null : new Float32Array(cap * 3) };   // was: where each stood last, and how far it has rolled
   instList.push(o); INST[key] = o; return o;
 }
 var _m4 = new THREE.Matrix4(), _q4 = new THREE.Quaternion(), _p4 = new THREE.Vector3(), _s4 = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0);
-function put(key, x, y, z, yaw, sc, ph, walk, idle) {
+function put(key, x, y, z, yaw, sc, ph, walk) {   // a piece of kit, a vehicle, a horse
   var o = inst(key); if (o.n >= o.cap) return;
   _q4.setFromAxisAngle(_up, yaw); _m4.compose(_p4.set(x, y, z), _q4, _s4.set(sc, sc, sc));
   o.mesh.setMatrixAt(o.n, _m4);
-  var a = o.anim.array, i = o.n * 3; a[i] = ph; a[i + 1] = walk || 0; a[i + 2] = idle || 0; o.n++;
+  var a = o.anim[0].array, i = o.n * 3, w = o.was, dx = x - w[i], dz = z - w[i + 1];
+  if (Math.abs(dx) + Math.abs(dz) < 6 * sc) w[i + 2] += (dx * Math.sin(yaw) + dz * Math.cos(yaw)) / sc;   // wheels and hooves by the ground covered
+  w[i] = x; w[i + 1] = z; a[i] = ph; a[i + 1] = walk || 0; a[i + 2] = w[i + 2]; o.n++;
 }
-function flushInst() { instList.forEach(function (o) { o.mesh.count = o.n; o.mesh.instanceMatrix.needsUpdate = true; o.anim.needsUpdate = true; o.n = 0; }); }
+function flushInst() { instList.forEach(function (o) { o.mesh.count = o.n; o.mesh.instanceMatrix.needsUpdate = true; o.anim.forEach(function (a) { a.needsUpdate = true; }); o.n = 0; }); }
+
+// ---------- how they move ----------
+// Which clip of src/people.js a person plays: what Reed has them doing (m.pose), else what someone standing or
+// walking there would. Each keeps its own state (m.an), so that one clip gives way to the next over a quarter of a
+// second, a walk's stride keeps to the ground covered, and a man who is shot falls where he stood.
+var IDLE = ['standA', 'standC', 'standB', 'talkA', 'talkB', 'cold', 'standA', 'standB'], IDLE_IN = ['standA', 'standC', 'talkA', 'standA', 'talkB', 'standC'];
+var IDLE_ARMED = ['slungA', 'orderA', 'slungB', 'coldR', 'slungA', 'ready', 'orderA'], SEATS = ['seat', 'seatB', 'seat', 'seatC'], FALLS = ['fallA', 'fallB', 'fallC'];
+var GAIT = { walk: 1.10, walkW: 0.68, walkS: 1.10, march: 1.21, walkC: 1.07, hornW: 1.03, limp: 0.61, stoop: 2.0, run: 2.55, charge: 2.55, cycle: 3.6 };   // metres of ground to one turn of the clip, at life size
+function clipOf(m, k, pose, wk, seed, o, t) {
+  var arm = PK.armed[k], h = hash(seed * 1.31 + 0.7);
+  if (o.ride) return o.ride;
+  if (m.bike && wk) return 'cycle';   // "guns slung on their shoulders"
+  switch (pose) {
+    case 'aim': if (arm) return m.shotAt != null && t - m.shotAt < 1.9 ? 'fire' : 'aim'; break;
+    case 'kneel': if (arm) return m.shotAt != null && t - m.shotAt < 1.9 ? 'fireK' : 'kneel'; return 'serve';
+    case 'charge': return arm ? (wk ? 'charge' : 'guard') : wk ? 'run' : 'standA';
+    case 'fallen': return FALLS[Math.floor(h * 3)];
+    case 'seat': return SEATS[Math.floor(h * SEATS.length)];
+    case 'prone': case 'squat': case 'limp': case 'seatvote': case 'vote': case 'seatlaugh': case 'laugh': case 'cheer': case 'jeer': case 'embrace': case 'speak': return pose;
+  }
+  if (m.carry === 'horn') return wk ? 'hornW' : 'horn';
+  if (m.carry) return wk ? 'walkC' : 'standC2';
+  if (wk) return o.limp ? 'limp' : (m.eout || m.run) ? (arm ? 'charge' : 'run') : (m.ein || m.env) && arm ? (h < 0.5 ? 'stoop' : 'charge') : arm ? (o.ranks && !/^redguard/.test(k) ? 'march' : 'walkS') : /woman|telligentka/.test(k) ? 'walkW' : 'walk';
+  if (k === 'reed') return 'note';
+  if (m.crew && m.crew.k === 'gun' && m.crew.T) return 'serve';
+  return arm ? (o.ranks ? 'orderA' : IDLE_ARMED[Math.floor(h * IDLE_ARMED.length)]) : o.hall ? IDLE_IN[Math.floor(h * IDLE_IN.length)] : IDLE[Math.floor(h * IDLE.length)];
+}
+var _fr = [0, 0, 0];
+function rowOf(c, f) {   // [this row, the next, how far between]
+  var R = PEOPLE.clips[c], q = R.once ? Math.max(0, Math.min(1, f)) * (R.n - 1) : (f - Math.floor(f)) * R.n, i = Math.min(R.n - 1, Math.floor(q));
+  _fr[0] = R.at + i; _fr[1] = R.at + (R.once ? Math.min(R.n - 1, i + 1) : (i + 1) % R.n); _fr[2] = q - i; return _fr;
+}
+var _fru = new THREE.Frustum(), _fm = new THREE.Matrix4(), _fs = new THREE.Sphere(), viewPx = 0;
+function lookFrom() {   // once a frame: what the camera sees, and how many pixels a metre takes at a metre's distance
+  camera.updateMatrixWorld(); _fru.setFromProjectionMatrix(_fm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+  viewPx = canvas.clientHeight / 2 / Math.tan(camera.fov * Math.PI / 360);
+}
+function person(m, k, pose, x, y, z, yaw, sc, seed, wk, t, o) {
+  _fs.center.set(x, y + sc, z); _fs.radius = 4 * sc; var seen = _fru.intersectsSphere(_fs), px = viewPx * 1.8 * sc / Math.max(1, Math.hypot(camera.position.x - x, camera.position.y - y, camera.position.z - z));
+  var I = inst(px < (PHONE ? 46 : 34) ? k + '~' : k); if (I.n >= I.cap) return;
+  var c = clipOf(m, k, pose, wk, seed, o, t), R = PEOPLE.clips[c], A = m.an, dt = A ? Math.min(0.1, Math.max(0, t - A.t)) : 0, sF = sc * (PK.figScale[k] || 1), h = hash(seed * 2.17 + 0.3);
+  if (!A || t - A.t > 0.6) A = m.an = { c: c, f: R.once ? 1 : R.gait ? (o.ranks ? 0 : h) : h, b: -9, w: 1, t: t, x: x, z: z, v: 0, p: [0, 0, 0] };   // first seen: as it stands; the fallen lie where they are
+  else if (A.c !== c) {
+    var r0 = rowOf(A.c, A.f), was = PEOPLE.clips[A.c]; A.p = [r0[0], r0[1], r0[2]];
+    if (!(R.gait && was.gait)) A.f = R.once ? 0 : h;
+    A.b = t; A.d = R.once ? 0.12 : c === 'aim' || c === 'kneel' ? 0.3 : 0.38; A.c = c;
+  }
+  if (c === 'fire' || c === 'fireK') A.f = (t - m.shotAt) / R.sec;
+  else if (R.gait) {
+    var v = dt > 0 ? Math.hypot(x - A.x, z - A.z) / dt : 0; A.v += (v - A.v) * Math.min(1, dt * 6);
+    A.f += dt * Math.max(0.45, Math.min(c === 'cycle' ? 1.6 : R.gait && (c === 'run' || c === 'charge') ? 1.9 : 1.35, A.v / (GAIT[c] * sF)));
+  } else A.f += dt / R.sec * (R.once ? 1 : 0.85 + 0.3 * h);
+  A.t = t; A.x = x; A.z = z;
+  A.w = Math.min(1, (t - A.b) / (A.d || 0.3)); var w = A.w * A.w * (3 - 2 * A.w), r = rowOf(c, A.f), i = I.n * 4, a = I.anim[0].array, b = I.anim[1].array;
+  a[i] = r[0]; a[i + 1] = r[1]; a[i + 2] = r[2]; a[i + 3] = 0.86 + 0.26 * hash(seed * 3.7 + 1.9);   // no two coats quite of a colour
+  b[i] = A.p[0]; b[i + 1] = A.p[1]; b[i + 2] = A.p[2]; b[i + 3] = w;
+  sF *= 0.965 + 0.07 * hash(seed * 5.3 + 2.1);   // nor two men of a height
+  if (!seen) return;   // kept in step, but not drawn
+  _q4.setFromAxisAngle(_up, yaw); _m4.compose(_p4.set(x, y, z), _q4, _s4.set(sF, sF, sF)); I.mesh.setMatrixAt(I.n, _m4); I.n++;
+}
 
 // ---------- open ground ----------
 // Where people can stand around a place: a small raster of the plan (buildings and water closed,
@@ -1111,6 +1185,10 @@ var SUPPORT_RE = /supported by two comrades|held up by two/i;
 var DEBATE_RE = /\bdebat|\bargu(e|ing|ment)|discussion/i, DRIFT_RE = /moving in tides|tides of people|moving up and down|up and down the nevsky|pouring in slow/i;
 var RAGGED_RE = /out of step|irregular|ragged|shuffl/i, SLEW_RE = /slewed sideways/i;
 var FULL_RE = /all the people|whole street|blocked the|filling (all )?the street|thronged|street was (crowded|packed|filled)|crowded with people/i;
+// what a barricade is heaped of: firewood where Reed says so, elsewhere "barrels, boxes and tin sheets". His words,
+// which tests/test_page.py finds in the book, by place
+var FIREWOOD = { 'winter-palace': 'Over the barricade of firewood we clambered', 'gogol-corner': 'Some sailors ambushed behind wood-piles' };
+function barKind(g, id, i) { return (FIREWOOD[g.place || id] || FIREWOOD[rootOf(g.place || id)] ? ['woodpile', 'woodpile2'] : ['barricade', 'barricade2'])[i % 2]; }
 function sceneText(e) { if (!e) return ''; return [].concat(e.q || []).concat((e.also || []).map(function (a) { return a.q; })).join(' '); }
 function layoutPlace(id, groups, t, loc, scene) {
   var G = openGround(id, false); if (!G) return;
@@ -1414,7 +1492,7 @@ function layoutPlace(id, groups, t, loc, scene) {
   // a heap of rifles thrown down: just inside a barricade of the body's, toward its building, else on the
   // open ground before the building
   function heaps(g, n) {
-    var bars = g.props.filter(function (p) { return /^barricade/.test(p.k); });
+    var bars = g.props.filter(function (p) { return /^(barricade|woodpile)/.test(p.k); });
     for (var h = 0; h < n; h++) {
       var x, y, b = bars[h % Math.max(1, bars.length)];
       if (b) { var dx = G.cx - b.x, dy = G.cy - b.y, dl = Math.hypot(dx, dy) || 1; x = b.x + dx / dl * 2.6 + (h - (n - 1) / 2) * 1.6; y = b.y + dy / dl * 2.6; }
@@ -1432,7 +1510,7 @@ function layoutPlace(id, groups, t, loc, scene) {
       var cur0 = owner && opposed(g.bloc, owner) ? gapIx : 0;
       for (var bi0 = 0; bi0 < kitN0('barricade', 2); bi0++) {
         var ib = pick(cur0 + 10 + bi0 * 30, 3.5); if (ib < 0) ib = pick(cur0 + 10 + bi0 * 30, 1.5); if (ib < 0) break; var kb = G.order[ib]; take(kb, 3);
-        var bx0 = cellX(G, kb), by0 = cellY(G, kb); g.props.push({ k: bi0 % 2 ? 'barricade2' : 'barricade', x: bx0, y: by0, yaw: facingYaw(bx0, by0, G.cx, G.cy) });
+        var bx0 = cellX(G, kb), by0 = cellY(G, kb); g.props.push({ k: barKind(g, id, bi0), x: bx0, y: by0, yaw: facingYaw(bx0, by0, G.cx, G.cy) });
       }
       heaps(g, kitN0('rifles', 1));
       return;
@@ -1656,7 +1734,7 @@ function layoutPlace(id, groups, t, loc, scene) {
     for (i = 0; i < nBar; i++) {
       ix = pick(cur + 10 + i * 30, 3.5); if (ix < 0) ix = pick(cur + 10 + i * 30, 1.5); if (ix < 0) break; k = G.order[ix]; take(k, 3.5);   // room for the heap
       var bx = cellX(G, k), by = cellY(G, k);
-      g.props.push({ k: i % 2 ? 'barricade2' : 'barricade', x: bx, y: by, yaw: facingYaw(bx, by, G.cx, G.cy) });
+      g.props.push({ k: barKind(g, id, i), x: bx, y: by, yaw: facingYaw(bx, by, G.cx, G.cy) });
     }
     heaps(g, kitN('rifles', 1));
     // trenches dug across the way, in front of the men waiting in them ("had dug trenches and were waiting")
@@ -2322,7 +2400,18 @@ function hallMakeWay(gs, t) {
 }
 // the hall's furniture, each frame (instanced like the people)
 var hallGlow = null;
+// the smoke in the great hall at Smolny on the nights Reed saw it, in his words, which tests/test_page.py finds in the book
+var HAZE = [['1917-11-06T18:00', '1917-11-07T03:30', 'deep-humming in a blue haze of smoke'], ['1917-11-07T22:30', '1917-11-08T05:30', 'cloud of cigarette smoke rose from the mass and hung in the thick air'],
+  ['1917-11-08T20:30', '1917-11-09T03:00', 'thick with cigarette smoke']];
+function hallHaze(H, t) {
+  if (H.bid !== 'smolny' || !cur || !HAZE.some(function (z) { return cur.t >= z[0] && cur.t < z[1]; })) return;
+  for (var i = 0; i < 16; i++) {
+    var u = (hash(i * 3.1) - 0.5) * H.L * 0.92 + Math.sin(t * 0.07 + i) * 2, v = (hash(i * 5.7) - 0.5) * H.W * 0.85 + Math.cos(t * 0.05 + i * 2) * 1.5, p = H.at(u, v);
+    smokeFx.add(p[0], 3.4 + hash(i * 7.9) * 1.8 + Math.sin(t * 0.11 + i) * 0.3, -p[1], 8 + hash(i * 9.1) * 5, 0.56, 0.62, 0.74, 0.085);
+  }
+}
 function drawHallKit(H, t) {
+  hallHaze(H, t);
   if (H.floor) {   // the Riding School: the car in the middle, "under the light", the others round the walls in the gloom
     var cc = H.at(H.car.u, H.car.v); put('armoured', cc[0], 0, -cc[1], H.yawB, HS, 0, 0, 0);
     H.wallCars.forEach(function (w) { var wp = H.at(w.u, w.v); put('armoured', wp[0], 0, -wp[1], w.dir ? H.yawF : H.yawB, HS, 0, 0, 0); });   // along the wall, one way or the other
@@ -2581,7 +2670,7 @@ var movers = [];   // this scene's: {o, list, veh, cols, f}
 function glowDisc() {
   var cv = document.createElement('canvas'); cv.width = cv.height = 64;
   var cx = cv.getContext('2d'), gr = cx.createRadialGradient(32, 32, 0, 32, 32, 32);
-  gr.addColorStop(0, 'rgba(255,236,200,0.95)'); gr.addColorStop(0.35, 'rgba(240,200,140,0.45)'); gr.addColorStop(1, 'rgba(240,200,140,0)');
+  gr.addColorStop(0, 'rgba(255,226,170,0.30)'); gr.addColorStop(0.42, 'rgba(255,214,140,0.20)'); gr.addColorStop(0.50, 'rgba(255,214,140,0.75)'); gr.addColorStop(0.58, 'rgba(255,214,140,0.22)'); gr.addColorStop(1, 'rgba(240,200,140,0)');   // a gold ring
   cx.fillStyle = gr; cx.fillRect(0, 0, 64, 64);
   var m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
   m.rotation.x = -Math.PI / 2; m.renderOrder = 5; return m;
@@ -2635,7 +2724,7 @@ function drawMover(mv, FS, t) {
     if (mv.f < 1) {
       var p = pointAt(o, lead), x = p.a.x + (p.b.x - p.a.x) * p.t, y = p.a.y + (p.b.y - p.a.y) * p.t, z = p.a.z + (p.b.z - p.a.z) * p.t;
       put('flag', x, y - 3 * FS, z, 0, FS * 1.4, mv.o.e.id.length, 0, 0); mv.lx = x; mv.ly = -z;
-      if (mv.list[0] && mv.list[0].k === 'reed') { reedGlow.position.set(x, 0.8, z); reedGlow.scale.setScalar(4.5 * FS); reedGlow.visible = true; }
+      if (mv.list[0] && mv.list[0].k === 'reed') { reedGlow.position.set(x, 0.8, z); reedGlow.scale.setScalar(3.4 * FS); reedGlow.visible = true; }
       return;
     }
     lead = mv.endD != null ? mv.endD : o.total;
@@ -2672,8 +2761,8 @@ function drawMover(mv, FS, t) {
     mv.px = v[0]; mv.py = v[1]; if (mv.vyaw != null && mv.side) v[2] = mv.vyaw;
     mv.yawNow = v[2];
     if (mv.f > 0 && (mv.f < 1 || mv.lag > 0.5)) clearAround(v[0], v[1], Math.sin(v[2]), -Math.cos(v[2]), vk, FS, t);
-    patch(v[0], v[1], 3.2 * FS, mv.bloc);
-    put(vk, v[0], 0, -v[1], v[2], FS, 0, 0, 0);
+    base(v[0], v[1], FS, mv.bloc, 2.6);
+    put(vk, v[0], 0, -v[1], v[2], FS, 0, vk === 'cab' && walking && !(mv.held > 0) ? 1 : 0, 0); motorFx(mv, vk, v[0], -v[1], v[2], FS, t);
     if (mv.redcross) put('redcross', v[0] - Math.sin(v[2]) * 1.1 * FS, 0.7 * FS, -v[1] - Math.cos(v[2]) * 1.1 * FS, v[2] + Math.PI / 2, FS * 0.7, 1, walking, 0);   // at the back, flying
     // who rides: in the truck's bed, in the car, on the cab, on the tram's platform
     var seats = vk === 'truck' ? [[-0.5, -0.4], [0.5, -0.4], [-0.5, -1.3], [0.5, -1.3], [0, -2.1], [0, -0.9]] : vk === 'car' ? [[0.35, -0.6], [-0.35, -0.6], [0.35, 0.3]] :
@@ -2683,8 +2772,8 @@ function drawMover(mv, FS, t) {
       if (vk === 'armoured' || i >= seats.length) return;
       var s = seats[i], c = Math.cos(v[2]), sn = Math.sin(v[2]);
       var wx = v[0] + (s[0] * c + s[1] * sn) * FS, wz = -v[1] + (-s[0] * sn + s[1] * c) * FS;
-      put(mm.k, wx, hy * FS, wz, v[2], FS * (vk === 'car' ? 0.85 : 1), i, 0, 0.2);
-      if (mm.k === 'reed') { reedGlow.position.set(wx, 0.8, wz); reedGlow.scale.setScalar(4.5 * FS); reedGlow.visible = true; }
+      person(mm, mm.k, null, wx, hy * FS, wz, v[2], FS * (vk === 'car' ? 0.85 : 1), i * 1.9 + mv.o.total, 0, t, vk === 'car' || vk === 'cab' ? SEATED : STOOD);
+      if (mm.k === 'reed') { reedGlow.position.set(wx, 0.8, wz); reedGlow.scale.setScalar(3.4 * FS); reedGlow.visible = true; }
     });
     if (mv.leaflets && walking) leafletsAt(v[0], -v[1], v[2], FS, t);
     return;
@@ -2706,7 +2795,6 @@ function drawMover(mv, FS, t) {
     else if (mv.mass) { side += (hash(i * 1.7 + 0.3) - 0.5) * gap * 0.9; d += (hash(i * 3.1 + 0.7) - 0.5) * gap * 1.4; }   // bunched, not in ranks
     else if (mv.ragged) { side += (hash(i * 1.7 + 0.3) - 0.5) * gap * 0.35; d += (hash(i * 3.1 + 0.7) - 0.5) * gap * 0.5; }   // "a little out of step"
     var dd = Math.max(0, Math.min(o.total, d)), p = alongPath(o, dd, side), key = mv.cav && !mv.guns ? 'cavalry' : mm.k;
-    if (i === trio + 1 && PK.armed[key]) key += '.limp';
     if (side && blocked(o, dd, side, FS)) {   // the way narrows (a pedestal, an arch, a corner): the files close in toward the middle
       if (!blocked(o, dd, side * 0.45, FS)) p = alongPath(o, dd, side * 0.45); else if (!blocked(o, dd, 0, FS)) p = alongPath(o, dd, 0);
     }
@@ -2714,12 +2802,12 @@ function drawMover(mv, FS, t) {
     if (mv.fileOn && d > o.total) return;
     WALK_NOW.push({ x: p[0], y: p[1], mv: mv });
     if (mv.cav && mv.guns) key = 'cavalry';
-    if (mv.m.run && walking && PK.armed[key]) key += '.charge';   // running at the enemy, bayonet first
-    put(key, p[0], 0, -p[1], p[2], FS, i * 1.3, walking, walking ? 0 : 0.3);
-    if (mm.k !== 'reed') patch(p[0], p[1], 0.95 * FS, mv.bloc);
+    if (key === 'cavalry') put(i % 3 === 1 ? 'cavalry2' : key, p[0], 0, -p[1], p[2], FS, i * 1.3, walking);
+    else person(mm, key, mv.m.run && walking ? 'charge' : null, p[0], 0, -p[1], p[2], FS, i * 1.3 + mv.o.total, walking, t, i === trio + 1 ? LIMP : mv.mass || mv.ragged || i >= trio ? LOOSE : RANKS);   // running at the enemy, bayonet first
+    if (mm.k !== 'reed') base(p[0], p[1], FS, mv.bloc, key === 'cavalry' ? 1.3 : 0);
     if (mm.carry) carried(mm.carry, p[0], p[1], p[2], FS, t, i, mm.say);
-    if (mm.bike) put('bicycle', p[0] + Math.cos(p[2]) * 0.5 * FS, 0, -p[1] - Math.sin(p[2]) * 0.5 * FS, p[2], FS, 0, 0, 0);
-    if (mm.k === 'reed') { reedGlow.position.set(p[0], 0.8, -p[1]); reedGlow.scale.setScalar(4.5 * FS); reedGlow.visible = true; }
+    if (mm.bike) bicycle(p[0], p[1], p[2], FS, walking);
+    if (mm.k === 'reed') { reedGlow.position.set(p[0], 0.8, -p[1]); reedGlow.scale.setScalar(3.4 * FS); reedGlow.visible = true; }
   });
   // its motor-trucks rolling along behind ("companies of soldiers borne with them, guns, motor-trucks, wagons")
   for (var tI = 0; tI < (mv.trucks || 0); tI++) {
@@ -2763,8 +2851,11 @@ function letteredDone() {
   Object.keys(letterPool).forEach(function (t) { letterPool[t].forEach(function (g, i) { g.visible = i < (letterUsed[t] || 0); }); letterUsed[t] = 0; });
 }
 // a flag, a banner or a torch in a figure's right hand
-function carried(what, x, y, yaw, FS, t, i, say) {
-  var rx = Math.cos(yaw) * 0.36 * FS, rz = -Math.sin(yaw) * 0.36 * FS;
+function bicycle(x, y, yaw, FS, wk) {   // under its rider; halted, held at the side
+  var d = wk ? 0 : 0.42 * FS; put('bicycle', x + Math.cos(yaw) * d, 0, -y - Math.sin(yaw) * d, yaw, FS, 0, 0);
+}
+function carried(what, x, y, yaw, FS, t, i, say) {   // in the right hand, a little before the shoulder (people.js, `staff`)
+  var rx = (-Math.cos(yaw) * 0.30 + Math.sin(yaw) * 0.17) * FS, rz = (Math.sin(yaw) * 0.30 + Math.cos(yaw) * 0.17) * FS;
   if (what === 'banner' && say) {
     var lb = lettered(say, false);
     lb.position.set(x + Math.sin(yaw) * 0.4 * FS, 0.2 * FS, -y + Math.cos(yaw) * 0.4 * FS); lb.rotation.y = yaw; lb.scale.setScalar(FS);
@@ -2812,7 +2903,19 @@ Sprites.prototype.end = function () {
   ['position', 'color', 'size'].forEach(function (k) { this.geo.attributes[k].needsUpdate = true; }, this);
   this.n = 0;
 };
-var glowFx = new Sprites(900, true), smokeFx = new Sprites(900, false), flames = [], puffs = [], flakes = [];
+// a motor on its way: its lamps lit after dark, with their light on the road before it, and its exhaust
+var HEADLAMPS = { car: [0.40, 1.02, 2.18], truck: [0.62, 1.18, 2.36], armoured: [0.62, 1.24, 2.22], tram: [0, 1.36, 4.68] };
+function motorFx(mv, vk, x, z, yaw, FS, t) {
+  var L = HEADLAMPS[vk]; if (!L) return; var c = Math.cos(yaw), s = Math.sin(yaw);
+  if (darkNow) [-1, 1].forEach(function (k) {
+    if (!L[0] && k > 0) return; var lx = x + (k * L[0] * c + L[2] * s) * FS, lz = z + (-k * L[0] * s + L[2] * c) * FS;
+    glowFx.add(lx, L[1] * FS, lz, 0.55 * FS, 1.0, 0.92, 0.70, 0.95); glowFx.add(lx, L[1] * FS, lz, 2.0 * FS, 1.0, 0.85, 0.55, 0.22);
+    for (var i = 1; i < 5; i++) glowFx.add(lx + s * i * 1.9 * FS, 0.35 * FS, lz + c * i * 1.9 * FS, (1.6 + i * 0.7) * FS, 1.0, 0.86, 0.60, 0.13 - i * 0.02);
+  });
+  if (vk === 'tram' || (mv.exT != null && t - mv.exT < 0.28 && t >= mv.exT)) return; mv.exT = t;
+  puffs.push({ x: x + (0.4 * c - 2.5 * s) * FS, y: 0.5 * FS, z: z + (-0.4 * s - 2.5 * c) * FS, t0: t, life: 1.8, s: 0.55 * FS, vx: -s * 0.8, vy: 0.35, vz: -c * 0.8, col: darkNow ? [0.30, 0.31, 0.35] : [0.52, 0.52, 0.55], fade: 0.22 });
+}
+var glowFx = new Sprites(1600, true), smokeFx = new Sprites(900, false), flames = [], puffs = [], flakes = [];
 var darkNow = false;
 function leafletsAt(x, z, yaw, FS, t) {
   if (flakes.length < 220 && Math.random() < 0.5) flakes.push({ x: x - Math.sin(yaw) * 2.5 * FS, y: 2.6 * FS, z: z - Math.cos(yaw) * 2.5 * FS, vx: (Math.random() - 0.5) * 3, vy: 1.5 + Math.random() * 2, vz: (Math.random() - 0.5) * 3, t0: t, life: 4 + Math.random() * 3 });
@@ -2998,12 +3101,12 @@ function armFights() {
   // behind barricades of barrels, boxes and tin sheets in the middle of the Morskaya")
   GROUPS.forEach(function (g) {
     if (g.fire || g.inside || !g.members || !g.members.length) return;
-    var bars = (g.props || []).filter(function (p) { return /^barricade/.test(p.k); }), hb = holderBloc(rootOf(g.place), cur ? cur.t : '');
+    var bars = (g.props || []).filter(function (p) { return /^(barricade|woodpile)/.test(p.k); }), hb = holderBloc(rootOf(g.place), cur ? cur.t : '');
     if (bars.length && hb && opposed(g.bloc, hb)) shield(g, bars, wallTarget(g.place, g.cx, g.cy));
   });
   GROUPS.forEach(function (g) {
     if ((!g.fire && !g.assault && !g.patrol) || g.fire === 'windows') return;
-    var foe = foeOf(g), bars = (g.props || []).filter(function (p) { return /^barricade/.test(p.k); }), any = false;
+    var foe = foeOf(g), bars = (g.props || []).filter(function (p) { return /^(barricade|woodpile)/.test(p.k); }), any = false;
     g.foe = foe;
     if (g.fire && bars.length) shield(g, bars, aimFrom(g, foe, g.cx, g.cy));
     g.members.forEach(function (m, i) {
@@ -3456,24 +3559,42 @@ function engage(t, FS) {
 // for as long as each has something to watch, and ends close on the first; a walk or a ride it follows to
 // its end first. A touch on the map hands the camera back.
 var bcam = null, camAfterWalk = null;
+// which way a site is seen best: a fight from behind those who press it, over their shoulders at what they fire on;
+// people standing or drawn up from before them, a little to one side, so that they have faces
+function sitePref(site) {
+  var fx = 0, fy = 0, n = 0, war = false;
+  GROUPS.forEach(function (g) {
+    if (g.inside || !g.members || g.cx == null || Math.hypot(g.cx - site.x, g.cy - site.y) > site.r + 30) return;
+    var press = g.assault || (g.fire && g.members.some(function (m) { return m.T; })), w = press ? 4 : g.reed ? 0 : 1; if (press) war = true;
+    g.members.forEach(function (m) { if (m.pose === 'fallen' || m.gone) return; fx += Math.sin(m.yaw) * w; fy -= Math.cos(m.yaw) * w; n += w; });
+  });
+  if (!n || Math.hypot(fx, fy) < 0.35 * n) return null;   // facing every way: no side is the front
+  return { th: Math.atan2(fx, -fy) + (war ? Math.PI : 0), off: war ? 0.42 : 0.55, w: war ? 0.22 : 0.16 };
+}
 function siteFrame(site) {
-  var d = PHONE ? Math.max(170, Math.min(350, site.r * 3.4 + 120)) : Math.max(110, Math.min(200, site.r * 2.0 + 80));   // on a phone, a site wider than about 70 m is seen in part: further back it would not be close
-  var cur3 = camera.position.clone().sub(controls.target), base = Math.atan2(cur3.x, cur3.z), best = null;
-  [0, 1, -1, 2, -2, 3, -3, 4].forEach(function (k) {
-    var th = base + k * Math.PI / 4;
-    [1.0, 0.88, 0.72].forEach(function (pp, pj) {   // low enough to see the people from the side, if the houses allow
-      var hh = Math.cos(pp) * d, rr = Math.sin(pp) * d, cx = site.x + Math.sin(th) * rr, cy = site.y - Math.cos(th) * rr, seen = 0;
-      site.pts.forEach(function (q) { if (!hiddenBy(cx, cy, hh, q[0], q[1], 3.5)) seen++; });
-      var sc = seen / Math.max(1, site.pts.length) - Math.abs(k) * 0.03 - pj * 0.04;
-      if (!best || sc > best.sc) best = { sc: sc, th: th, pp: pp };
+  // close enough to see what they are doing; a site wider than about 70 m is seen in part on a phone, for further back it would not be close
+  var d = PHONE ? Math.max(120, Math.min(350, site.r * 3.6 + 80)) : Math.max(site.tight ? 40 : 58, Math.min(200, site.r * 2.1 + (site.tight ? 28 : 42)));
+  var cur3 = camera.position.clone().sub(controls.target), base0 = Math.atan2(cur3.x, cur3.z), best = null, pf = sitePref(site), n = site.pts.length, step = Math.max(1, Math.floor(n / 26));
+  var ths = pf ? [pf.th + pf.off, pf.th - pf.off, pf.th + 1.1, pf.th - 1.1, pf.th + 1.9, pf.th - 1.9, pf.th + 2.7, pf.th - 2.7, pf.th] : [0, 1, -1, 2, -2, 3, -3, 4].map(function (k) { return base0 + k * Math.PI / 4; });
+  ths.forEach(function (th) {
+    [1.24, 1.12, 1.0, 0.86, 0.70].forEach(function (pp, pj) {   // low enough to see the people from the side, if the houses allow
+      var hh = Math.cos(pp) * d, rr = Math.sin(pp) * d, cx = site.x + Math.sin(th) * rr, cy = site.y - Math.cos(th) * rr, seen = 0, all = 0;
+      for (var i = 0; i < n; i += step) { all++; if (!hiddenBy(cx, cy, hh, site.pts[i][0], site.pts[i][1], 2.6)) seen++; }
+      var sc = seen / Math.max(1, all) - pj * 0.03 - Math.abs(wrapAngle(th - base0)) * 0.02;
+      if (pf) sc += pf.w * (1 - Math.abs(Math.abs(wrapAngle(th - pf.th)) - pf.off) / Math.PI);
+      if (site.not != null && Math.abs(wrapAngle(th - site.not)) < 0.5) sc -= 0.12;   // the second look at a place is from another side
+      if (hiddenBy(cx, cy, hh, cx + 0.5, cy, hh)) sc -= 1;
+      if (!best || sc > best.sc) best = { sc: sc, th: th, pp: pp, seen: seen / Math.max(1, all) };
     });
   });
+  site.th = best.th;
+  if (best.seen < 0.35) { d = Math.max(d, PHONE ? 260 : 190); best.pp = 0.62; }   // indoors, or shut in by houses: the place from above
   var t = new THREE.Vector3(site.x, 0, -site.y), pos = new THREE.Vector3(site.x + Math.sin(best.th) * Math.sin(best.pp) * d, Math.cos(best.pp) * d, -site.y + Math.cos(best.th) * Math.sin(best.pp) * d);
   // in the clear part of the screen, beside the card and above the timeline; a body spread wider than the
   // frame keeps its middle there
   var pts = site.pts.filter(function (q) { return Math.hypot(q[0] - site.x, q[1] - site.y) <= site.r + 0.5; }).map(function (q) { return [q[0], q[1]]; });
   for (var it = 0; it < 2; it++) { var sh = centreShift(pos, t, pts); if (!sh) break; t.add(sh); pos.add(sh); }
-  return { target: t, pos: pos };
+  return { target: t, pos: pos, tight: !!site.tight };
 }
 // where the scene's own are: its bodies, the ones at its place, the fights, Reed, a ride's end
 function sceneSites(e, extra) {
@@ -3518,13 +3639,37 @@ function sceneCam(e, t0, span, extra) {
   if (REDUCED) return;
   var sites = sceneSites(e, extra); if (!sites.length) return;
   var hold = Math.max(4, Math.min(14, (span - 1.6 * sites.length) / sites.length)), at = t0, steps = [];
-  sites.forEach(function (st) { steps.push({ at: at, site: st }); at += Math.max(hold, Math.min(st.dur * 0.85, 30)) + 1.6; });
+  sites.forEach(function (st, k) {
+    steps.push({ at: at, site: st });
+    var len = Math.max(hold, Math.min(st.dur * 0.85, 30)), near = len >= 9 ? closer(st, e) : null;
+    if (near) steps.push({ at: at + len * 0.5, site: near });   // held long: a second look, nearer, from another side
+    at += len + 1.6;
+  });
   if (sites.length > 1) steps.push({ at: at, site: sites[0] });   // and back to the first, to stay
   bcam = { steps: steps, i: 0 };
+}
+// the heart of a site: the dozen or so of the scene's own (those who fire, or have something to do, first) nearest one another
+function closer(st, e) {
+  var ix = seq.indexOf(e), best = null;
+  if (st.r < 14) return null;
+  GROUPS.forEach(function (g) {
+    if (g.inside || g.ship || g.reed || g.eng || g.sortie || g.speed || g.drift || g.assault || !g.members || g.members.length < 4 || g.cx == null || Math.hypot(g.cx - st.x, g.cy - st.y) > st.r + 20) return;
+    var w = (g.p && g.p.from === ix ? 4 : 0) + (g.fire || g.pose || g.brief || g.say ? 2 : 0) + Math.min(1, g.members.length / 40);
+    if (!best || w > best.w) best = { g: g, w: w };
+  });
+  if (!best) return null;
+  var ms = best.g.members.filter(function (m) { return !m.gone && !m.away; }), m0 = null; if (ms.length < 4) return null;
+  ms.forEach(function (m) { var q = Math.hypot(m.x - best.g.cx, m.y - best.g.cy); if (!m0 || q < m0.q) m0 = { m: m, q: q }; });
+  var pts = ms.map(function (m) { return { p: [m.x, m.y], m: m, q: Math.hypot(m.x - m0.m.x, m.y - m0.m.y) }; }).sort(function (a, b) { return a.q - b.q; }).slice(0, 14).filter(function (q) { return q.q < 22; }), who = pts.map(function (q) { return q.m; });
+  if (pts.length < 4) return null; pts = pts.map(function (q) { return q.p; });
+  var cx = 0, cy = 0, r = 0; pts.forEach(function (q) { cx += q[0] / pts.length; cy += q[1] / pts.length; }); pts.forEach(function (q) { r = Math.max(r, Math.hypot(q[0] - cx, q[1] - cy)); });
+  return { x: cx, y: cy, r: r, pts: pts, dur: 0, own: true, tight: true, of: st, who: who };
 }
 function battleCamStep(t) {
   if (!bcam || bcam.i >= bcam.steps.length || t < bcam.steps[bcam.i].at) return;
   var st = bcam.steps[bcam.i++];
+  if (st.site && st.site.who && st.site.who.filter(function (m) { return !m.gone && !m.away && Math.hypot(m.x - st.site.x, m.y - st.site.y) < st.site.r + 6; }).length < 4) return;   // they have left since: stay on the whole
+  if (st.site && st.site.of) st.site.not = st.site.of.th;
   flyTo(st.fr || siteFrame(st.site), 1600);
 }
 // the scene at its end: everybody where the engagement leaves them
@@ -3642,7 +3787,7 @@ function battle(t, FS) {
         aimers.push(m);
         if ((m.tf -= dt) > 0) return; m.tf = 2 + Math.random() * 4.5;
         if (shots++ > 30) return;
-        flashAt(muzzle(m, FS), 1.7 * FS, t); strike(m.T, t, FS);
+        m.shotAt = t; flashAt(muzzle(m, FS), 1.7 * FS, t); strike(m.T, t, FS);
       });
       g.hz = (g.hz || 0) - dt;
       if (aimers.length && g.hz <= 0) { g.hz = 0.5; haze(muzzle(aimers[Math.floor(Math.random() * aimers.length)], FS), t, FS); }
@@ -3702,50 +3847,28 @@ function drawFx(t, FS) {
     glowFx.add(p.x + p.vx * dt + Math.sin(dt * 5 + p.t0) * 0.6, y, p.z + p.vz * dt + Math.cos(dt * 4) * 0.6, 0.55 * FS, 0.95, 0.93, 0.86, darkNow ? 0.9 : 0.55);
     return true;
   });
+  if (snowfall.visible) snowfall.material.uniforms.uMid.value.copy(camera.position).lerp(controls.target, 0.4);
   glowFx.end(); smokeFx.end(); drawScars(t);
 }
 
 // ---------- whose side ----------
-// a faint patch of each side's colour under every body of people, so the sides read at a glance
+// a ring of each side's colour round the feet of each of its people, like the base of a painted figure
 function discTex() {
-  var cv = document.createElement('canvas'); cv.width = cv.height = 64;
-  var cx = cv.getContext('2d'), gr = cx.createRadialGradient(32, 32, 0, 32, 32, 32);
-  gr.addColorStop(0, 'rgba(255,255,255,0.85)'); gr.addColorStop(0.62, 'rgba(255,255,255,0.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
-  cx.fillStyle = gr; cx.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(cv);
+  var cv = document.createElement('canvas'); cv.width = cv.height = 128;
+  var cx = cv.getContext('2d'); cx.fillStyle = 'rgba(255,255,255,0.20)'; cx.beginPath(); cx.arc(64, 64, 54, 0, 7); cx.fill();
+  cx.strokeStyle = 'rgba(255,255,255,0.95)'; cx.lineWidth = 9; cx.beginPath(); cx.arc(64, 64, 55, 0, 7); cx.stroke(); return new THREE.CanvasTexture(cv);
 }
 var patchGeo = new THREE.PlaneGeometry(2, 2); patchGeo.rotateX(-Math.PI / 2);
-var patchMat = new THREE.MeshBasicMaterial({ map: discTex(), transparent: true, opacity: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
-var patches = new THREE.InstancedMesh(patchGeo, patchMat, 600); patches.count = 0; patches.frustumCulled = false; patches.renderOrder = 3; scene.add(patches);
-patches.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(600 * 3), 3);
+var patchMat = new THREE.MeshBasicMaterial({ map: discTex(), transparent: true, opacity: 0.72, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 });
+var patches = new THREE.InstancedMesh(patchGeo, patchMat, 1600); patches.count = 0; patches.frustumCulled = false; patches.renderOrder = 3; scene.add(patches);
+patches.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(1600 * 3), 3);
 var patchN = 0, _pc = new THREE.Color();
-function patch(x, y, r, bloc) {
-  if (patchN >= 600 || !bloc || bloc === 'observer') return;
-  _q4.identity(); _m4.compose(_p4.set(x, 0.32, -y), _q4, _s4.set(r, 1, r));
+function base(x, y, FS, bloc, r) {
+  if (patchN >= 1600 || !bloc || bloc === 'observer') return;
+  r = (r || 0.42) * FS; _q4.identity(); _m4.compose(_p4.set(x, 0.07, -y), _q4, _s4.set(r, 1, r));
   patches.setMatrixAt(patchN, _m4); patches.setColorAt(patchN, _pc.set(BLOC[bloc] || BLOC.neutral)); patchN++;
 }
 function flushPatches() { patches.count = patchN; patches.instanceMatrix.needsUpdate = true; patches.instanceColor.needsUpdate = true; patchN = 0; }
-
-// a formation's patch: one disc for every dozen, in their order along it
-function formPatches(g, FS) {
-  if (g.secs) {   // a ring: one for each section
-    g.secs.forEach(function (sec) {
-      var sx = 0, sy = 0, c = 0, r = 1;
-      g.members.forEach(function (mm) { if (mm.sec === sec && !mm.dead && !mm.gone) { sx += mm.hx != null ? mm.hx : mm.x; sy += mm.hy != null ? mm.hy : mm.y; c++; } });
-      if (!c) return; sx /= c; sy /= c;
-      g.members.forEach(function (mm) { if (mm.sec === sec) r = Math.max(r, Math.hypot((mm.hx != null ? mm.hx : mm.x) - sx, (mm.hy != null ? mm.hy : mm.y) - sy)); });
-      patch(sx, sy, Math.min(r, 14) + 1.2 * FS, g.bloc);
-    });
-    return;
-  }
-  var m = g.members, n = m.length;
-  for (var i = 0; i < n; i += 12) {
-    var sx = 0, sy = 0, c = 0, j, r = 1;
-    for (j = i; j < Math.min(n, i + 12); j++) { sx += m[j].x; sy += m[j].y; c++; }
-    sx /= c; sy /= c;
-    for (j = i; j < i + c; j++) r = Math.max(r, Math.hypot(m[j].x - sx, m[j].y - sy));
-    patch(sx, sy, r + 1.2 * FS, g.bloc);
-  }
-}
 
 // ---------- drawing them ----------
 var SHIP_Y = -EMB + 0.2;
@@ -3863,7 +3986,7 @@ function clearStart(o, d, k) {
 // and is not in a wall, and back to the middle once past; where there is no way round (a barricade across
 // the street) it stops in front. Each thing is the box it is drawn as: half its width and half its length
 // at life size, across and along its own heading.
-var OBST = { barricade: [2.9, 0.65], barricade2: [2.9, 0.65], gun: [0.9, 1.9], mg: [0.45, 0.7], armoured: [1.05, 2.7], truck: [1.05, 2.9], car: [0.95, 2.3], cab: [0.8, 2.4], trench: [3.0, 1.0], logs: [0.8, 0.8], rifles: [0.9, 0.9] };
+var OBST = { barricade: [2.9, 0.65], barricade2: [2.9, 0.65], woodpile: [2.9, 0.65], woodpile2: [2.9, 0.65], gun: [0.9, 1.9], mg: [0.45, 0.7], armoured: [1.05, 2.7], truck: [1.05, 2.9], car: [0.95, 2.3], cab: [0.8, 2.4], trench: [3.0, 1.0], logs: [0.8, 0.8], rifles: [0.9, 0.9] };
 var HALF_W = { car: 0.95, truck: 1.05, armoured: 1.05, cab: 0.8, tram: 1.2 };
 function steerRound(x0, y0, ux, uy, cur, reach, k, FS, self, sideOk) {
   // things and vehicles at the size they are drawn close up (twice life size), whatever the zoom: from far
@@ -3880,7 +4003,7 @@ function steerRound(x0, y0, ux, uy, cur, reach, k, FS, self, sideOk) {
         a0 = Math.min(a0, al); a1 = Math.max(a1, al); l0 = Math.min(l0, lt); l1 = Math.max(l1, lt);
       });
       if (a1 < 0 || a0 > reach) return;   // behind it already
-      iv.push([l0 - hw, l1 + hw, a0, /^barricade/.test(pr.k), pr, (l0 + l1) / 2, (l1 - l0) / 2]);
+      iv.push([l0 - hw, l1 + hw, a0, /^(barricade|woodpile)/.test(pr.k), pr, (l0 + l1) / 2, (l1 - l0) / 2]);
     });
   });
   if (!iv.length) return { side: Math.abs(cur) < 0.05 || sideOk(0) ? 0 : cur, stopAt: Infinity, slow: false, guns: [] };
@@ -3913,11 +4036,12 @@ function steerRound(x0, y0, ux, uy, cur, reach, k, FS, self, sideOk) {
   });
   return { side: best ? best.side : cur, stopAt: stopAt, slow: gap, guns: guns };
 }
+var HALL_OPT = { hall: true }, RANKS = { ranks: true }, LOOSE = {}, LIMP = { limp: true }, SEATED = { ride: 'seat' }, STOOD = { ride: 'ride' };
 function drawPeople(now, FS) {
   var t = now / 1000, dtp = Math.min(0.25, Math.max(0, t - (folkT || t))); folkT = t;
   figUni.uTime.value = t;
   reedGlow.visible = false;
-  FOLK = []; WALK_PREV = WALK_NOW; WALK_NOW = [];
+  FOLK = []; WALK_PREV = WALK_NOW; WALK_NOW = []; lookFrom();
   if (hallOn) {   // the hall: its furniture, who walks, who has risen, and room made in the aisles
     if (hallOn.t0 == null && !walk && !camAfterWalk && cur && cur.loc === hallOn.id) hallOn.t0 = t + 1.0;   // the camera's hand-off never came (the reader took the camera during the ride): the hall starts anyway
     var hgs = GROUPS.filter(function (g) { return g.hall; });
@@ -3937,7 +4061,7 @@ function drawPeople(now, FS) {
           if (!want && dl <= 0.02 && Math.hypot(A.cx, A.cy) < 0.05) delete mm.aside;
         }
         mm.dx = x; mm.dy = y;   // where it is drawn, for the checks
-        put(mm.pose ? mm.k + '.' + mm.pose : mm.k, x, mm.hy || 0, -y, yw, mm.hs || HS, g.seed + i * 1.7, wk, mm.shake ? -((mm.pose === 'seatlaugh' ? 2 : 1) + 0.15) : mm.pose || wk ? 0.15 : mm.idle);
+        person(mm, mm.k, mm.pose, x, mm.hy || 0, -y, yw, mm.hs || HS, g.seed + i * 1.7, wk, t, HALL_OPT);
       });
       return;
     }
@@ -3950,9 +4074,8 @@ function drawPeople(now, FS) {
       g.members.forEach(function (mm) { if (mm.s0 != null) posOnSpine(g, mm, adv); sx += mm.x; sy += mm.y; });
       if (g.members.length) { g.cx = sx / g.members.length; g.cy = sy / g.members.length; }
     }
-    if (!g.ship && !g.reed && !g.inside && g.members && g.members.length && !g.sortie && !g.members.every(function (m) { return m.gone || m.away; })) { if (g.form) formPatches(g, FS); else patch(g.cx, g.cy, g.r + 1.4 * FS, g.bloc); }
     (g.props || []).forEach(function (pr) {
-      if (pr === g.ride) patch(pr.x, pr.y, 3.2 * FS, g.bloc);
+      if (pr === g.ride) base(pr.x, pr.y, FS, g.bloc, 2.6);
       var kick = pr.kick ? Math.max(0, 1 - (t - pr.kick) / 0.45) * 0.7 * FS : 0;   // a gun's recoil
       var wx = 0, wy = 0;
       if (pr.aside) {   // wheeled out of a vehicle's way, and back
@@ -3985,10 +4108,11 @@ function drawPeople(now, FS) {
         if (!want && dl <= 0.02 && Math.hypot(A.cx, A.cy) < 0.05) delete mm.aside;
       }
       if (!g.ship) FOLK.push({ x: x, y: y, m: mm, g: g });
-      put(mm.pose ? mm.k + '.' + mm.pose : mm.k, x, 0, -y, yw, fsM, g.spine && !g.ragged ? g.seed : g.seed + i * 1.7, wk, mm.pose || wk ? 0 : mm.idle);   // a column in step, unless Reed says otherwise
+      person(mm, mm.k, mm.pose, x, 0, -y, yw, fsM, g.seed + i * 1.7, wk, t, g.spine && !g.ragged ? RANKS : LOOSE);   // a column in step, unless Reed says otherwise
+      if (!g.ship) base(x, y, fsM, g.bloc);
       if (mm.carry) carried(mm.carry, x, y, mm.yaw, fsM, t, i, mm.say);
-      if (mm.bike) put('bicycle', x + Math.cos(mm.yaw) * 0.5 * fsM, 0, -y - Math.sin(mm.yaw) * 0.5 * fsM, mm.yaw, fsM, 0, 0, 0);
-      if (mm.k === 'reed') { reedGlow.position.set(x, 0.8, -y); reedGlow.scale.setScalar(4.5 * FS); reedGlow.visible = true; }
+      if (mm.bike) bicycle(x, y, yw, fsM, wk);
+      if (mm.k === 'reed') { reedGlow.position.set(x, 0.8, -y); reedGlow.scale.setScalar(3.4 * FS); reedGlow.visible = true; }
     });
   });
   movers.forEach(function (mv) { drawMover(mv, FS, t); });
@@ -4014,12 +4138,12 @@ function sunAt(iso, lat, lon, offMin) {
 function lerpC(a, b, t) { return a.clone().lerp(b, t); }
 // a cold November palette, keyed by solar elevation
 var KEYS = [
-  { e: -12, top: '#10141f', hor: '#262c3c', sun: '#7f8fb8', si: 0.0, hi: 0.42, fog: '#1f2432' },
-  { e: -7, top: '#1f2840', hor: '#5b5b72', sun: '#a5a9c9', si: 0.0, hi: 0.5, fog: '#4b4c63' },
-  { e: -3, top: '#36465f', hor: '#a88f8a', sun: '#e8a888', si: 0.12, hi: 0.58, fog: '#8f8484' },
-  { e: 1, top: '#53657d', hor: '#d9ab84', sun: '#ffbf8a', si: 0.6, hi: 0.66, fog: '#c5aa90' },
-  { e: 6, top: '#76879b', hor: '#d9c7a8', sun: '#ffdcad', si: 0.85, hi: 0.72, fog: '#cdc0a8' },
-  { e: 14, top: '#8996a6', hor: '#d6d0c2', sun: '#fff0d2', si: 0.9, hi: 0.74, fog: '#cfcabc' }
+  { e: -12, top: '#060a14', hor: '#182033', sun: '#8ea4d6', si: 0.17, hi: 0.15, fog: '#0e1422' },
+  { e: -7, top: '#121b30', hor: '#3a3d55', sun: '#97a6cc', si: 0.18, hi: 0.23, fog: '#232739' },
+  { e: -3, top: '#2f3f5b', hor: '#a3857d', sun: '#d9a28c', si: 0.14, hi: 0.40, fog: '#6f666c' },
+  { e: 1, top: '#53657d', hor: '#d9ab84', sun: '#ffbf8a', si: 0.55, hi: 0.52, fog: '#b89f8b' },
+  { e: 6, top: '#76879b', hor: '#d9c7a8', sun: '#ffdcad', si: 0.72, hi: 0.60, fog: '#c2b8a6' },
+  { e: 14, top: '#8996a6', hor: '#d6d0c2', sun: '#fff0d8', si: 0.70, hi: 0.62, fog: '#c3c2bb' }
 ];
 KEYS.forEach(function (k) { ['top', 'hor', 'sun', 'fog'].forEach(function (f) { k[f] = new THREE.Color(k[f]); }); });
 function skyAt(el) {
@@ -4038,7 +4162,7 @@ function setLight(st, k) {
   var ce = Math.cos(rad(Math.max(st.el, 4))), se = Math.sin(rad(Math.max(st.el, 4)));
   // world x is east and world z is south, so north is -z
   var d = new THREE.Vector3(Math.sin(st.az) * ce, se, -Math.cos(st.az) * ce);
-  if (st.el < -2) d.set(0.35, 0.8, 0.45).normalize();   // night: a soft overhead sky light
+  if (st.el < -2) d.set(0.52, 0.64, 0.44).normalize();   // night: a cold light from the sky, high over the roofs
   skyUni.top.value.copy(k.top); skyUni.horizon.value.copy(k.hor); skyUni.sunCol.value.copy(st.el > -1 ? k.sun : new THREE.Color(0, 0, 0));
   var c2 = Math.cos(rad(st.el));
   skyUni.sunDir.value.set(Math.sin(st.az) * c2, Math.sin(rad(st.el)), -Math.cos(st.az) * c2);
@@ -4051,16 +4175,127 @@ function setLight(st, k) {
   if (night !== labelsNight) inkMats.forEach(function (m) { m.color.set(night ? REED_NIGHT : REED_DAY); });
   labelsNight = night;
   waterMat.color.copy(C.water).lerp(k.top, 0.25);
+  CITY.U.uNight.value = Math.max(0, Math.min(1, (1.5 - st.el) / 5));   // the lamps and the windows, from dusk
+  CITY.U.uSky.value.copy(k.hor).lerp(k.top, 0.35);
 }
 var lightNow = null, lightTarget = null, skyFrom = null, skyTo = null, skyT = 1;
 var snowNow = false;
-function setSnow(on) {
-  var s = on ? 1 : 0; snowNow = !!on;
+// flakes in a box that goes with the camera, each where it would be if the whole sky were full of them
+var snowfall = (function () {
+  var n = PHONE ? 700 : 1500, p = new Float32Array(n * 3), g = new THREE.BufferGeometry(); for (var i = 0; i < n * 3; i++) p[i] = hash(i * 1.37 + 5.1);
+  g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  var m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uTime: figUni.uTime, uMid: { value: new THREE.Vector3() }, uScale: spriteScale },
+    vertexShader: 'uniform float uTime, uScale; uniform vec3 uMid; void main() { vec3 B = vec3(150.0, 70.0, 150.0), q = position * B; q.y -= uTime * (0.9 + 0.5 * position.x); q.xz += vec2(sin(uTime * 0.7 + position.y * 40.0), cos(uTime * 0.6 + position.z * 40.0)) * 0.7; q = mod(q - uMid, B) - B * 0.5 + uMid; vec4 mv = viewMatrix * vec4(q, 1.0); gl_PointSize = clamp(uScale * 0.16 / -mv.z, 1.5, 7.0); gl_Position = projectionMatrix * mv; }',
+    fragmentShader: 'void main() { float d = length(gl_PointCoord - 0.5); gl_FragColor = vec4(0.95, 0.96, 0.98, 0.85 * smoothstep(0.5, 0.2, d)); }' });
+  var o = new THREE.Points(g, m); o.frustumCulled = false; o.renderOrder = 7; o.visible = false; scene.add(o); return o;
+})();
+function setSnow(t) {   // the story's time
+  var s = 0; SNOWS.forEach(function (w) { if (t >= w[0]) s = w[1]; }); snowNow = s > 0;
+  snowfall.visible = SNOWFALL.some(function (w) { return t >= w[0] && t < w[1]; });
   landMat.color.copy(C.land).lerp(C.snow, 0.75 * s);
   surroundMat.color.copy(C.surround).lerp(C.snow, 0.6 * s);
   roofMat.color.copy(ROOF).lerp(ROOF_SNOW, s);
   parkMesh.material.color.copy(C.park).lerp(C.snow, 0.65 * s);
   Object.keys(KEYM).forEach(function (k) { var o = KEYM[k]; if (o.roofMat && !o.held) o.roofMat.color.copy(ROOF).lerp(ROOF_SNOW, s); });
+  CITY.U.uSnow.value = s;
+}
+// ---------- the lamps and the windows ----------
+// After dark the city is lit as Reed lit it. "The street-lights were few and far between; in private dwellings and
+// apartment-houses the electricity was turned on from six o'clock until midnight, with candles forty cents
+// apiece": so a share of the windows from six to twelve, and a candle here and there after. On top of that, the
+// buildings he says were lit or dark on a given night, and the streets he found without a lamp. Each has his words,
+// which tests/test_page.py finds in the book. [place, from, until, share of the windows, his words]
+var LIT = [
+  ['smolny', '1917-11-06T16:30', '1917-11-07T08:30', 0.92, 'great Smolny, bright with lights'],
+  ['smolny', '1917-11-07T16:30', '1917-11-08T08:30', 0.97, 'The massive façade of Smolny blazed with lights'],
+  ['winter-palace', '1917-11-07T16:30', '1917-11-08T03:05', 0.97, 'the light that streamed out of all the Winter Palace windows'],
+  ['city-duma', '1917-11-07T16:30', '1917-11-08T08:30', 0.95, 'The City Duma was all brightly lighted'],
+  ['peter-paul', '1917-11-09T16:30', '1917-11-10T08:30', 0.03, 'in most of the windows there were not even lights'],
+  ['city-duma', '1917-11-09T16:30', '1917-11-10T08:30', 0.92, 'the Duma was illuminated'],
+  ['city-duma', '1917-11-11T16:30', '1917-11-12T08:30', 0.97, 'The Duma brilliantly illuminated']
+];
+// [x, y, metres round, from, until, his words]: no street-lamp burns there then
+var UNLIT = [
+  [-1500, -250, 620, '1917-11-07T17:45', '1917-11-08T03:05', 'Here it was absolutely dark, and nothing moved but pickets of soldiers'],   // from the Police Bridge ("there were no lights") to the Palace, and the Kazan
+  [987, -879, 170, '1917-11-07T17:45', '1917-11-08T03:05', 'We turned into Znamensky Square, dark and almost deserted']
+];
+// the one that burns among them: "quite dark, except for one flickering street-light on the corner of the Nevsky"
+var FLICKER = [-1390, -340, '1917-11-07T17:45', '1917-11-08T03:05', 'one flickering street-light on the corner of the Nevsky'];
+var LAMPS = [], lampMesh = null, poolMesh = null, lampNear = [], lampAt = null;
+function litShare(id, t) { for (var i = 0; i < LIT.length; i++) if (LIT[i][0] === id && t >= LIT[i][1] && t < LIT[i][2]) return LIT[i][3]; return id === 'smolny' ? 0.6 : -1; }   // Smolny's committees sat all night, every night: the map keeps lamps in it
+function setWindows(t) {
+  var h = +t.slice(11, 13);
+  CITY.U.uLit.value = h >= 18 ? 0.34 : h >= 15 ? 0.16 : 0.035;
+  Object.keys(KEYM).forEach(function (k) { var o = KEYM[k]; if (o.wallMat) { o.lit = litShare(k, t); o.wallMat.userData.own.value = o.lit; } });
+  lampAt = null;
+}
+function burns(L, t) {   // 0: out; 1: burning; 2: flickering
+  if (Math.hypot(L[0] - FLICKER[0], L[1] - FLICKER[1]) < 1 && t >= FLICKER[2] && t < FLICKER[3]) return 2;
+  return UNLIT.some(function (u) { return t >= u[3] && t < u[4] && Math.hypot(L[0] - u[0], L[1] - u[1]) < u[2]; }) ? 0 : 1;
+}
+function builtAt(x, y) {
+  var cell = BGRID[Math.floor(x / 100) + ',' + Math.floor(y / 100)];
+  return !!(cell && cell.some(function (rec) { var b = rec.b; return rec.h > 0 && x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3] && inRing(rec.r, x, y) && !rec.holes.some(function (q) { return inRing(q, x, y); }); }));
+}
+var LAMP_STEP = { 1: 62, 2: 80, 3: 120 };   // "wide-spaced street-lights": the map's own spacing
+function buildLamps() {
+  LAMPS.push([FLICKER[0], FLICKER[1], 0]);
+  var taken = {};
+  M.s.forEach(function (s, si) {
+    var r = ring(s[1]), step = LAMP_STEP[s[0]] || 100, off = (STREET_W[s[0]] || 7) / 2 + 1.1, left = step * (0.3 + 0.5 * hash(si)), side = si % 2 ? 1 : -1;
+    for (var i = 0; i + 3 < r.length; i += 2) {
+      var dx = r[i + 2] - r[i], dy = r[i + 3] - r[i + 1], L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
+      while (left < L) {
+        var x = r[i] + dx * left - dy * off * side, y = r[i + 1] + dy * left + dx * off * side, k = Math.round(x / 34) + ',' + Math.round(y / 34);
+        if (!taken[k] && !builtAt(x, y) && Math.hypot(x - FLICKER[0], y - FLICKER[1]) > 30) { taken[k] = 1; LAMPS.push([x, y, Math.atan2(dy * side, dx * side)]); }
+        left += step; side = -side;
+      }
+      left -= L;
+    }
+  });
+  lampMesh = new THREE.InstancedMesh(CITY.lamp().geometry(), new THREE.MeshLambertMaterial({ vertexColors: true }), 320); lampMesh.count = 0; lampMesh.frustumCulled = false; scene.add(lampMesh);
+  var pg = new THREE.PlaneGeometry(2, 2); pg.rotateX(-Math.PI / 2);
+  poolMesh = new THREE.InstancedMesh(pg, new THREE.MeshBasicMaterial({ map: poolTex(), color: '#ffb765', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), 320);
+  poolMesh.count = 0; poolMesh.frustumCulled = false; poolMesh.renderOrder = 2; scene.add(poolMesh);
+}
+function poolTex() {   // the light under a lamp, falling off as the square of the distance
+  var cv = document.createElement('canvas'); cv.width = cv.height = 128; var cx = cv.getContext('2d'), gr = cx.createRadialGradient(64, 64, 0, 64, 64, 64);
+  for (var i = 0; i <= 10; i++) { var f = i / 10, a = Math.max(0, 1 / (1 + 9 * f * f) - 0.1) / 0.9; gr.addColorStop(f, 'rgba(255,255,255,' + a.toFixed(3) + ')'); }
+  cx.fillStyle = gr; cx.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(cv);
+}
+// the lamps round where the camera looks, their pools on the ground, and a light at the nearest that burn
+var lampLights = [0, 1].map(function () { var l = new THREE.PointLight(0xffb867, 0, 46, 1.4); l.visible = false; scene.add(l); return l; });
+var spillLight = new THREE.PointLight(0xffc684, 0, 170, 1.3); spillLight.visible = false; scene.add(spillLight);
+function drawLamps(t, tx, ty, e) {
+  var when = intro || !e ? INTRO_T : e.t, night = CITY.U.uNight.value;
+  if (!lampAt || Math.hypot(lampAt[0] - tx, lampAt[1] - ty) > 90) {
+    lampAt = [tx, ty];
+    lampNear = LAMPS.map(function (L) { return { L: L, d: Math.hypot(L[0] - tx, L[1] - ty) }; }).filter(function (q) { return q.d < 1300; }).sort(function (a, b) { return a.d - b.d; }).slice(0, 320);
+    var n = 0, k = 0;
+    lampNear.forEach(function (q) {
+      var L = q.L; q.on = burns(L, when);
+      _q4.setFromAxisAngle(_up, L[2]); _m4.compose(_p4.set(L[0], 0, -L[1]), _q4, _s4.set(1, 1, 1)); lampMesh.setMatrixAt(n++, _m4);
+      if (q.on) { _q4.identity(); _m4.compose(_p4.set(L[0], 0.3, -L[1]), _q4, _s4.set(17, 1, 17)); poolMesh.setMatrixAt(k++, _m4); }
+    });
+    lampMesh.count = n; poolMesh.count = k; lampMesh.instanceMatrix.needsUpdate = poolMesh.instanceMatrix.needsUpdate = true;
+  }
+  poolMesh.material.opacity = (snowNow ? 0.22 : 0.40) * night; poolMesh.visible = night > 0.02;
+  var li = 0;
+  if (night > 0.02) lampNear.forEach(function (q) {
+    if (!q.on) return;
+    var L = q.L, fl = q.on === 2 ? (0.55 + 0.45 * Math.sin(t * 17) * Math.sin(t * 5.3 + 1)) : 1, gx = L[0] + Math.sin(L[2]) * 0.9, gz = -L[1] + Math.cos(L[2]) * 0.9;
+    glowFx.add(gx, 6.6, gz, 2.6, 1.0, 0.86, 0.6, 1.0 * night * fl); glowFx.add(gx, 6.6, gz, 10, 1.0, 0.7, 0.36, 0.15 * night * fl);
+    if (li < 2 && q.d < 60 && !hallOn) { var pl = lampLights[li++]; pl.position.set(gx, 7.5, gz); pl.intensity = 1.15 * night * fl; pl.visible = true; }
+  });
+  for (; li < 2; li++) { lampLights[li].visible = false; lampLights[li].intensity = 0; }
+  // a building ablaze throws its light on whoever is before it
+  var best = null;
+  if (night > 0.02 && !hallOn) Object.keys(KEYM).forEach(function (k) {
+    var o = KEYM[k]; if (!(o.lit > 0.9) || !KEYR[k]) return;
+    var q = nearestOn(KEYR[k], tx, ty); if (q && q.d < 170 && (!best || q.d < best.d)) best = q;
+  });
+  spillLight.visible = !!best;
+  if (best) { var bd = Math.max(1, best.d); spillLight.position.set(best.x + (tx - best.x) / bd * 9, 10, -(best.y + (ty - best.y) / bd * 9)); spillLight.intensity = 1.25 * night; }
 }
 
 // ---------- labels ----------
@@ -4456,7 +4691,7 @@ function markTimeline() {
 
 // ---------- camera ----------
 var flight = null, closeAfter = null, ctlWait = false;
-var stageLight = new THREE.PointLight(0xffd9a0, 0, 330, 1.2); scene.add(stageLight);
+var stageLight = new THREE.PointLight(0xffd9a0, 0, 330, 1.2), STAGE_WARM = new THREE.Color(0xffd3a0), STAGE_COLD = new THREE.Color(0xa9bbdd); scene.add(stageLight);
 // While a body walks its route (the scene's action, or a long ride), the camera comes down and keeps
 // pace with it, unless the reader takes the controls. follow: {mv, d (distance), pol}
 var follow = null;
@@ -4467,7 +4702,7 @@ function followMover(e) {
   var big = list.filter(function (mv) { return mv.m.who !== 'reed' || mv.m.rc === 'stated' || mv.veh; }).sort(function (a, b) { return b.list.length - a.list.length; })[0];
   if (!reed && !big) return null;
   var mv = reed || big, mps = mv.o.total / Math.max(1, walkMs(e, mv.o.total) / speed / 1000);   // metres a second on screen
-  return { mv: mv, d: Math.min(PHONE ? 380 : 300, Math.max(PHONE ? 240 : 170, mps * 1.6)), pol: 0.95 };   // close enough to see the car or the column, far enough to keep up with it
+  return { mv: mv, d: Math.min(PHONE ? 380 : 300, Math.max(PHONE ? 200 : 120, mps * 1.6)), pol: 1.02 };   // close enough to see the car or the column, far enough to keep up with it
 }
 // the body whose march is the scene: the largest that moves on the streets, not Reed, unless Reed's own
 // route is much the longer (the truck ride, the ambulance: his journey is the scene)
@@ -4830,9 +5065,47 @@ function groundLie(G, x, y, r) {
   var tr = sxx + syy, det = sxx * syy - sxy * sxy, l1 = tr / 2 + Math.sqrt(Math.max(0, tr * tr / 4 - det)), l2 = Math.max(1e-6, tr - l1);
   return { open: f / n, ratio: l1 / l2, axis: 0.5 * Math.atan2(2 * sxy, sxx - syy) };
 }
+// A flight from one view to another. The view goes round what it looks at, not through it; and between places far
+// apart it draws back, crosses, and comes down again, by the smooth path of van Wijk and Nuij (2003), which keeps
+// what goes by on the screen at an even pace.
+function polar(p, t) { var o = p.clone().sub(t), d = Math.max(1, o.length()); return { d: d, pol: Math.acos(Math.max(-1, Math.min(1, o.y / d))), az: Math.atan2(o.x, o.z) }; }
 function flyTo(fr, dur) {
-  if (REDUCED || !dur) { flight = null; controls.target.copy(fr.target); camera.position.copy(fr.pos); controls.update(); return; }
-  flight = { t0: performance.now(), dur: dur, fromT: controls.target.clone(), fromP: camera.position.clone(), toT: fr.target, toP: fr.pos };
+  drift = null;
+  if (REDUCED || !dur) { flight = null; controls.target.copy(fr.target); camera.position.copy(fr.pos); controls.update(); driftFrom(fr, 1.2); return; }
+  var A = polar(camera.position, controls.target), B = polar(fr.pos, fr.target), u = Math.hypot(fr.target.x - controls.target.x, fr.target.z - controls.target.z);
+  var F = { t0: performance.now(), dur: dur, fromT: controls.target.clone(), toT: fr.target.clone(), toP: fr.pos.clone(), A: A, B: B, u: u, turn: wrapAngle(B.az - A.az), fr: fr }, R2 = 1.7;   // rho squared: how far it draws back on the way
+  if (u > 0.4 * Math.min(A.d, B.d)) {
+    var w0 = A.d, w1 = B.d, b0 = (w1 * w1 - w0 * w0 + R2 * R2 * u * u) / (2 * w0 * R2 * u), b1 = (w1 * w1 - w0 * w0 - R2 * R2 * u * u) / (2 * w1 * R2 * u);
+    F.r0 = Math.log(Math.sqrt(b0 * b0 + 1) - b0); F.S = (Math.log(Math.sqrt(b1 * b1 + 1) - b1) - F.r0); F.R2 = R2;
+    if (dur >= 1700) F.dur = Math.max(dur, Math.min(3000, 520 * F.S / Math.sqrt(R2)));   // a long way takes longer
+  }
+  flight = F;
+}
+function flightStep(now) {
+  var F = flight, t = Math.min(1, (now - F.t0) / F.dur), k = ease(t), d, q;   // k: how far along
+  if (F.S) {
+    var c = Math.cosh(F.r0), x = F.r0 + k * F.S; d = F.A.d * c / Math.cosh(x);
+    q = Math.max(0, Math.min(1, F.A.d / (F.R2 * F.u) * (c * Math.tanh(x) - Math.sinh(F.r0))));
+  } else { q = k; d = F.A.d * Math.pow(F.B.d / F.A.d, k); }
+  var over = Math.max(0, d / Math.max(F.A.d, F.B.d) - 1), pol = F.A.pol + (F.B.pol - F.A.pol) * k; pol += (0.62 - pol) * Math.min(0.85, over * 0.6);   // high over the roofs while it crosses
+  var az = F.A.az + F.turn * k;
+  controls.target.lerpVectors(F.fromT, F.toT, q);
+  camera.position.set(controls.target.x + Math.sin(az) * Math.sin(pol) * d, controls.target.y + Math.cos(pol) * d, controls.target.z + Math.cos(az) * Math.sin(pol) * d);
+  if (t >= 1) { controls.target.copy(F.toT); camera.position.copy(F.toP); flight = null; driftFrom(F.fr, 0.2); }
+}
+// A held view is not a frozen one: it goes slowly round, a few degrees, and a little closer, until the next shot or
+// until the reader takes the camera.
+var drift = null, driftSide = 1;
+function driftFrom(fr, wait) {
+  if (REDUCED || intro) return;
+  driftSide = -driftSide; var o = polar(fr.pos, fr.target); if (o.d > 900) return;
+  drift = { t0: performance.now() + (wait || 0) * 1000, o: o, target: fr.target.clone(), turn: driftSide * (fr.hall ? 0.05 : fr.tight ? 0.16 : 0.10), push: fr.hall ? 0.03 : fr.tight ? 0.08 : 0.04, last: 0 };
+}
+function driftStep(now) {
+  var D = drift, t = (now - D.t0) / 14000; if (t <= 0) return;
+  var k = t >= 1 ? 1 : t * t * (3 - 2 * t), az = D.o.az + D.turn * k, d = D.o.d * (1 - D.push * k), pol = D.o.pol;
+  controls.target.copy(D.target); camera.position.set(D.target.x + Math.sin(az) * Math.sin(pol) * d, D.target.y + Math.cos(pol) * d, D.target.z + Math.cos(az) * Math.sin(pol) * d);
+  if (t >= 1) drift = null;
 }
 function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
 
@@ -4973,6 +5246,17 @@ function showOffmap(e) {
   box.hidden = false;
 }
 
+// ---------- the day ----------
+// When the story goes on to another day, its date stands over the city a moment, as a chapter's title would.
+var cardDay = null, cardOff = 0;
+function dayCard(e, opts) {
+  var g = groupOf(e), was = cardDay, el = $('daycard'); cardDay = g; clearTimeout(cardOff);
+  if (was == null || was === g || opts.instant) { el.classList.remove('on'); return; }
+  var D = DAYS[g], dt = new Date(D.d + 'T12:00:00Z');
+  $('daycard-d').textContent = /[–-]/.test(D.label) ? D.label.replace(/Nov/g, 'November').replace(/Dec/, 'December') : dt.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  $('daycard-s').textContent = typo(D.name);
+  el.classList.add('on'); cardOff = setTimeout(function () { el.classList.remove('on'); }, 2600);
+}
 // ---------- selection ----------
 function select(id, opts) {
   opts = opts || {};
@@ -4986,7 +5270,7 @@ function select(id, opts) {
   seq.forEach(function (x) { if (groupOf(x) === g) dayLocs[rootOf(x.loc)] = 1; });
   // a building taken by a body that marches on it in the scene changes hands when they get there
   ctlWait = !REDUCED && (e.ctl || []).some(function (c) { return MOVES.some(function (o) { return o.e === e && !o.m.done && o.m.who !== 'reed' && rootOf(o.m.to) === rootOf(c.place); }); });
-  renderPanel(e); markTimeline(); styleRoutes(); applyControl(e.t, ctlWait ? e : null); setSnow(e.t >= SNOW_FROM);
+  renderPanel(e); markTimeline(); styleRoutes(); applyControl(e.t, ctlWait ? e : null); setSnow(e.t); setWindows(e.t);
   var hereId = rootOf(e.loc);
   Object.keys(pinMeshes).forEach(function (k) { pinMeshes[k].userData.ring.material.opacity = k === hereId ? 1 : 0.6; });
   hereGlow();
@@ -5008,8 +5292,9 @@ function select(id, opts) {
     // the scene's own action is a body on the move ("came through the Red Arch at a jingling trot"):
     // the camera picks it up where it sets out, keeps pace with it, then comes down to the scene
     var a0 = act.o.pts[0], a1 = act.o.pts[act.o.pts.length - 1];
-    follow = { mv: act, d: PHONE ? 240 : 170, pol: 0.82 };   // close behind it, high enough to see down the street
-    flyTo(frameAt(a0.x, -a0.z, follow.d, follow.pol, a1.x - a0.x, -(a1.z - a0.z)), opts.instant ? 0 : 1800);
+    follow = { mv: act, d: PHONE ? 190 : act.veh ? 88 : 96, pol: act.veh ? 1.0 : 1.08 };   // before a march, so that it comes on; behind and beside a vehicle
+    var hx = (a1.x - a0.x) * (act.veh ? 1 : -1), hy = -(a1.z - a0.z) * (act.veh ? 1 : -1);
+    flyTo(frameAt(a0.x, -a0.z, follow.d, follow.pol, hx, hy), opts.instant ? 0 : 1800);
     // then down to the scene, if that is where it ends, or it has gone on out of it, or Reed watched it from
     // there; else it stays with the body where it got to
     closeAfter = close && (act.fileOn || e.witness === 'seen' || Math.hypot(close.target.x - a1.x, close.target.z - a1.z) < 150) ? close : null;
@@ -5022,7 +5307,7 @@ function select(id, opts) {
   }
   scene0 = performance.now();
   sceneDur = Math.max((walk ? walk.dur : 0) + 3500 / speed, readMs(e) / speed, ENG.dur ? (ENG.dur + 4.5) * 1000 : 0);   // the fight plays out, at its own pace whatever the speed (the speed is the walks')
-  bcam = null; camAfterWalk = null;
+  bcam = null; camAfterWalk = null; dayCard(e, opts);
   if (follow || act || (walk && movers.some(function (mv) { return !mv.arc && !mv.m.done && mv.o.total > 30; }))) camAfterWalk = { e: e };   // close in when the walks and rides on the streets are done, where they end
   else sceneCam(e, scene0 / 1000 + (opts.instant ? 0.3 : 4.2), sceneDur / 1000 - 4.2);   // the opening frame held a moment before the close shots
   if (bcam) sceneDur = Math.max(sceneDur, (bcam.steps[bcam.steps.length - 1].at - scene0 / 1000 + 4) * 1000);
@@ -5212,7 +5497,7 @@ window.addEventListener('keydown', function (ev) {
   else if (ev.key === 'ArrowLeft') { stop(); step(-1); ev.preventDefault(); }
   else if (ev.key === ' ' && tag !== 'BUTTON') { playing ? stop() : play(); ev.preventDefault(); }
 });
-controls.addEventListener('start', function () { flight = null; closeAfter = null; follow = null; bcam = null; camAfterWalk = null; if (intro) intro.user = true; });
+controls.addEventListener('start', function () { flight = null; drift = null; closeAfter = null; follow = null; bcam = null; camAfterWalk = null; if (intro) intro.user = true; });
 
 // ---------- introduction ----------
 var intro = null, INTRO_KEY = 'tendays-intro-seen';
@@ -5252,7 +5537,7 @@ function startIntro() {
   trains = []; showRaised({});   // the last scene's trains and opened bridge go with it
   MOVES.forEach(function (o) { o.line.visible = false; });
   $('offmap').hidden = true;
-  applyControl(INTRO_T); setSnow(false);
+  applyControl(INTRO_T); setSnow(INTRO_T); setWindows(INTRO_T);
   var before = seq.filter(function (x) { return x.t <= INTRO_T; }); if (before.length) stageScene(before[before.length - 1], true);
   Object.keys(KEYM).forEach(function (k) { if (KEYM[k].wallMat) KEYM[k].wallMat.emissive.setRGB(0, 0, 0); });
   var st = sunAt(INTRO_T, 59.94, 30.31, S.meta.clock.petrograd), k = skyAt(st.el);
@@ -5305,10 +5590,9 @@ function frame(now) {
   var dt = Math.min(0.1, (now - last) / 1000); last = now;
   if (intro) introFrame(now);
   if (flight) {
-    var t = Math.min(1, (now - flight.t0) / flight.dur), k = ease(t);
-    controls.target.lerpVectors(flight.fromT, flight.toT, k);
-    camera.position.lerpVectors(flight.fromP, flight.toP, k);
-    if (t >= 1) flight = null;
+    flightStep(now);
+  } else if (drift && !follow) {
+    driftStep(now);
   } else if (follow && walk && follow.mv.lx != null) {
     var real = Math.min(2, (now - (follow.last || now)) / 1000), kf = 1 - Math.exp(-real * 2.2), kt = 1 - Math.exp(-real * 6); follow.last = now;
     // close on its heels: the aim keeps up with a fast ride, the height and distance ease in
@@ -5341,7 +5625,10 @@ function frame(now) {
   else if (!lightNow && skyTo) { lightNow = skyTo; setLight(lightTarget, skyTo); }
   var camD = camera.position.distanceTo(controls.target), FS = Math.max(2.0, Math.min(7, camD / 85));   // figures grow with distance
   var psc = Math.max(0.32, camD / 1800);   // pins grow with distance; close in they give way to the people
-  Object.keys(pinMeshes).forEach(function (k) { var p = pinMeshes[k]; p.visible = camD > 70; p.scale.y = p.scale.x = p.scale.z = (cur && k === rootOf(cur.loc) ? 1.5 : (dayLocs[k] ? 1 : 0.7)) * psc; });
+  var near = Math.max(0, Math.min(1, (420 - camD) / 260));   // close in, the route is a thread on the ground, behind what stands before it; from afar, a bold line over the roofs
+  Object.keys(curMats).forEach(function (k) { var m = curMats[k]; if (m.lw0 == null) { m.lw0 = m.linewidth; m.op0 = m.opacity; } m.linewidth = m.lw0 * (1 - 0.55 * near); m.opacity = m.op0 * (1 - 0.62 * near); m.transparent = true; m.depthTest = near > 0.5; });
+  Object.keys(pinMeshes).forEach(function (k) { var p = pinMeshes[k]; p.visible = camD > 420;   // close in, the place is its people
+    p.scale.y = p.scale.x = p.scale.z = (cur && k === rootOf(cur.loc) ? 1.5 : (dayLocs[k] ? 1 : 0.7)) * psc; });
   if (walk) {
     var f = Math.min(1, (now - walk.t0) / walk.dur), s = gait(f, walk.dur);
     movers.forEach(function (mv) { mv.f = s; trailTo(mv.o, mv.veh && mv.vd != null && mv.o.total ? Math.min(s, mv.vd / mv.o.total) : s); });   // a vehicle's route draws itself behind the vehicle, not ahead of it
@@ -5364,12 +5651,17 @@ function frame(now) {
   }
   if (playing) $('prog-i').style.width = (Math.min(1, (now - scene0) / sceneDur) * 100).toFixed(2) + '%';
   darkNow = !!(lightTarget && lightTarget.el < 1);
-  battleCamStep(now / 1000); engage(now / 1000, FS); drawPeople(now, FS); battle(now / 1000, FS); drawFx(now / 1000, FS);
-  var wantL = darkNow && cur && !intro ? 1.05 : 0;   // after dark the scene is lit, as by its street lamps
+  battleCamStep(now / 1000); engage(now / 1000, FS); drawPeople(now, FS); battle(now / 1000, FS); drawLamps(now / 1000, controls.target.x, -controls.target.z, cur); drawFx(now / 1000, FS);
+  // after dark the scene's own ground is lit, so that its people can be seen: a pool of light round where the
+  // camera looks, wider as it draws back, dimmer and colder where Reed says there was none
+  var unlit = darkNow && cur && !hallOn && UNLIT.some(function (u) { return cur.t >= u[3] && cur.t < u[4] && Math.hypot(controls.target.x - u[0], -controls.target.z - u[1]) < u[2]; });
+  var wantL = darkNow && cur && !intro ? (hallOn ? 1.25 : unlit ? 0.30 : 0.44) : 0;
   stageLight.intensity += (wantL - stageLight.intensity) * Math.min(1, dt * 2.5);
   stageLight.visible = stageLight.intensity > 0.01;
-  stageLight.position.set(controls.target.x, 60, controls.target.z);
-  var lift = darkNow ? 0.17 : 0; figMat.emissive.setRGB(lift, lift * 0.9, lift * 0.78);
+  stageLight.color.lerp(unlit ? STAGE_COLD : STAGE_WARM, Math.min(1, dt * 2.5));
+  var sh = hallOn ? 30 : Math.max(22, Math.min(90, camD * 0.26)); stageLight.distance = hallOn ? 95 : Math.max(90, Math.min(460, camD * 1.0));
+  stageLight.position.set(controls.target.x, sh, controls.target.z);
+  var lift = darkNow ? 0.05 : 0; figMat.emissive.setRGB(lift, lift * 0.95, lift * 0.9); kitMat.emissive.copy(figMat.emissive); if (hallOn) figUni.uRim.value.setRGB(0.16, 0.12, 0.08); else figUni.uRim.value.setRGB(0.20, 0.27, 0.42).multiplyScalar(CITY.U.uNight.value).addScalar(0.03);
   var pulse = 0.5 + 0.5 * Math.sin(now / 420);
   pulseList.forEach(function (p) {
     if (p.o && p.o.wallMat) p.o.wallMat.emissive.copy(p.by).multiplyScalar(0.35 * pulse);
@@ -5379,9 +5671,10 @@ function frame(now) {
   sun.target.position.copy(controls.target);
   sun.position.copy(controls.target).addScaledVector(sunDir, 3000);
   scSet(Math.min(1600, Math.max(500, camD * 0.9)));
-  fog.near = camD * 0.85 + 300; fog.far = camD * 2.6 + 2500;
+  fog.near = camD * 0.8 + 160; fog.far = camD * 2.4 + 1900;   // "the chill fog rolled through the streets"
   sky.position.copy(camera.position);
   controls.update();
+  STACKS.forEach(function (c) { c.visible = camD < 1400 && Math.hypot(c.userData.at.x - controls.target.x, c.userData.at.z - controls.target.z) < c.userData.r + 350; });
   if (!(window.__td && window.__td.norender)) renderer.render(scene, camera);   // the audits measure without drawing (?debug only)
   updateLabels();
 }
@@ -5391,7 +5684,7 @@ function boot(state) {
   loadMsg.textContent = 'Raising ' + (M.b.length + M.key.length).toLocaleString('en') + ' buildings…';
   setTimeout(function () {
     try {
-      buildGround(); buildBuildings(); buildKeyBuildings(); buildPins(); buildRoutes(); buildLabels(); prepGround();
+      buildGround(); buildBuildings(); buildKeyBuildings(); buildLandmarks(); buildPins(); buildRoutes(); buildLabels(); prepGround(); buildLamps();
       buildTimeline();
       // the bombardments' holes, before any scene is shown
       seq.forEach(function (e, i) {
@@ -5419,7 +5712,7 @@ if (/[?&]debug\b/.test(location.search)) window.__td = { renderer: renderer, sce
   clearBox: function () { return clearBox(canvas.clientWidth, canvas.clientHeight); },   // the clear part of the screen the frames fit to, [x0, x1, y0, y1]
   hallGo: function (secs) { if (hallOn) hallOn.t0 = performance.now() / 1000 - secs; },   // the hall's clock, as if the camera came down `secs` ago
   finish: function () { if (walk) walk.t0 = -1e9; movers.forEach(function (mv) { mv.vd = null; mv.lag = 0; }); engageFinish(); }, groups: function () { return GROUPS; }, letters: function () { return Object.keys(letterPool).map(function (t) { return t + ':' + letterPool[t].map(function (g) { return g.visible + '@' + g.position.x.toFixed(0) + ',' + g.position.z.toFixed(0); }).join(';'); }); }, flyClose: function () { var c = cur && closeFrame(cur); if (c) flyTo(c, 0); }, frame: function () { var c = cur && closeFrame(cur); return c && { far: c.far, look: c.look, fit: c.fit, off: c.off, offWho: c.offWho, mustN: c.mustN, dist: c.dist, pol: c.pol, seen: c.seen, hidOwn: c.hidOwn, hall: !!c.hall, x: c.target.x, y: -c.target.z }; },
-  movers: function () { return movers; }, openWho: function (r) { openWho(r); }, trains: function () { return trains.map(function (T) { return { n: T.n, total: Math.round(T.r.total), a: T.r.pts[0].map(Math.round), b: T.r.pts[T.r.pts.length - 1].map(Math.round) }; }); }, still: function () { follow = null; closeAfter = null; bcam = null; camAfterWalk = null; }, wallAt: wallAt, insts: function () { return instList; }, walk: function () { return walk && { dur: walk.dur, at: performance.now() - walk.t0 }; }, cur: function () { return cur; }, arm: function () { armFights(); }, hold: function (id) { return holdAt(id, cur.t); }, blocOf: blocOf, AC: AC,
+  movers: function () { return movers; }, openWho: function (r) { openWho(r); }, trains: function () { return trains.map(function (T) { return { n: T.n, total: Math.round(T.r.total), a: T.r.pts[0].map(Math.round), b: T.r.pts[T.r.pts.length - 1].map(Math.round) }; }); }, still: function () { drift = null; follow = null; closeAfter = null; bcam = null; camAfterWalk = null; }, wallAt: wallAt, insts: function () { return instList; }, walk: function () { return walk && { dur: walk.dur, at: performance.now() - walk.t0 }; }, cur: function () { return cur; }, arm: function () { armFights(); }, hold: function (id) { return holdAt(id, cur.t); }, blocOf: blocOf, AC: AC,
   // stage the open scene again with Reed's words for its bodies changed: {who: {form, fire, assault, ...}}
   restage: function (spec) { var idx = seq.indexOf(cur); (S.presence || []).forEach(function (p) { if (spec[p.who] && p.from <= idx && (p.to == null || idx < p.to) && near(p.place, cur.loc, 300)) { Object.assign(p, spec[p.who]); p.from = idx; } }); stageScene(cur); return GROUPS.map(function (g) { return g.label + (g.form ? ':' + g.form : '') + (g.fire ? ' fire=' + g.fire : '') + (g.secs ? ' secs=' + g.secs.length : '') + (g.windows ? ' windows=' + g.windows.length : '') + ' n=' + (g.members || []).length; }).join('; '); },
   // run the fighting for the last `secs` seconds at 60 frames a second, as a real browser would, so a slow test renderer shows its steady state

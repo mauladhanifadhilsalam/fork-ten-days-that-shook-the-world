@@ -67,7 +67,8 @@ tools/build_story.py   the data -> what the page draws: the Petrograd tour, plac
 tools/bundle.py        packs build/*.json into src/app.html -> index.html (+ a CSP pinned to the script)
 tools/build.sh         the whole pipeline; --bundle only re-packs the page
 src/app.html           the page
-src/people.js          the low-poly people, vehicles, kit and the Avrora (inlined by bundle.py)
+src/people.js          the people, their movements, vehicles, horses, kit and the Avrora (inlined by bundle.py)
+src/city.js            the city's look: walls, roofs, ground, lamps and landmarks (inlined by bundle.py)
 build/map.json         the built city (committed, so the page can be rebuilt without OSM)
 build/story.json       the built story
 index.html             the built page

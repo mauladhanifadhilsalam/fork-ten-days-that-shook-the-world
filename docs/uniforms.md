@@ -1,6 +1,6 @@
 # Uniforms and vehicles: what the figures rest on
 
-The reference notes behind the low-poly people and vehicles in `src/people.js`, for Petrograd from October to December 1917. They were compiled from Wikimedia Commons, and every file named was opened and looked at.
+The reference notes behind the people and vehicles in `src/people.js`, for Petrograd from October to December 1917. They were compiled from Wikimedia Commons, and every file named was opened and looked at.
 
 The figures take their shapes from these notes. Their colours are close to the values below, not copies of them, and where Reed gives a colour his word wins: "the red shoulder-straps of the yunker-schools", the "elephant-coloured" armoured cars. Two touches are the map's own, and this file says why: the Red Guard's red arm band, and the machine-gun belts that some of the sailors wear crossed on the chest.
 
@@ -87,6 +87,15 @@ How to read this:
   - `File:Bolsheviks holding the end of a street with an armoured car.jpg` shows one at the Morskaya corner.
 - **Colour:** dark olive green, **#3a4233** in shade and **#565b57** lit (sampled). Source: `File:Austin-Putilov armoured car - cental museum-01.jpg` (a modern replica at a reenactment, CC BY 4.0, so it shows a restorer's choice rather than a measured 1917 paint).
   - In the 1917 black-and-white photos the cars read as a uniform mid-dark tone.
+
+- **Drawn as:** two turrets side by side on a plated body, louvred radiator, spoked wheels, twin at the back; Reed's "elephant-coloured", not the sampled green.
+
+## The other vehicles, the guns and the horses
+- **Field gun:** the three-inch gun of 1902, with its split shield, spoked wheels and single trail, after `File:WWI. РИА. 3-дм полевое орудие…1916 war-15-01.jpg`.
+- **Maxim:** on the small wheeled Sokolov carriage with its shield, after `File:Maxim M1910.jpg`.
+- **Not checked against photographs (assumed):** the motor-truck (open cab under a canopy, planked bed), the touring car, the izvozchik's droshky with the wooden bow over its horse, the locomotive with its tender, and the goods wagon. They are general types of the time, not a make Reed names. The drivers on them are the map's.
+- **Horses:** bay and dark bay, harnessed or saddled; the Cossack in the saddle is the Cossack above.
+- **Barricades:** firewood at the Winter Palace ("the barricade of firewood") and at the Gogol Street corner ("behind wood-piles"); elsewhere Reed's "barrels, boxes and tin sheets".
 
 ## Petrograd electric tram, 1917
 - **Shape:** a single-deck, four-wheel motor car with a raised clerestory roof, a trolley pole, end platforms and a destination board. Often it pulls a trailer.
