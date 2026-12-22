@@ -150,7 +150,7 @@ blockquote.doc::before, blockquote.doc::after { content: none; }
 
 /* ---------- off the map ---------- */
 #vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 46%, rgba(10,10,14,0) 52%, rgba(10,10,14,.30) 100%); }
-#daycard { position: absolute; left: calc(var(--gutter-l) - 4px); bottom: 34%; right: calc(var(--panel-w) + 40px); pointer-events: none; opacity: 0; transform: translateY(8px); transition: opacity .7s ease, transform .9s ease; color: #f6efe0; text-shadow: 0 1px 2px rgba(10,8,6,.75), 0 0 34px rgba(10,8,6,.85); }
+#daycard { position: absolute; left: calc(var(--gutter-l) - 4px); bottom: max(34%, 218px); right: calc(var(--panel-w) + 40px); pointer-events: none; opacity: 0; transform: translateY(8px); transition: opacity .7s ease, transform .9s ease; color: #f6efe0; text-shadow: 0 1px 2px rgba(10,8,6,.75), 0 0 34px rgba(10,8,6,.85); }
 #daycard.on { opacity: 1; transform: none; }
 #daycard b { display: block; font-family: var(--display); font-weight: 400; font-size: clamp(34px, 5.4vw, 74px); line-height: 1; letter-spacing: -.015em; text-wrap: balance; }
 #daycard i { display: block; margin-top: 10px; font-family: var(--body); font-size: clamp(14px, 1.3vw, 18px); }
