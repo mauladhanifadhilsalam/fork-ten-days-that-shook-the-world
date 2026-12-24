@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // node tools/audit/smoke.js — every scene of the tour, chosen from the timeline as a reader would: page
-// errors, failed requests, and figures or a camera with a coordinate that is not a number. Exits 1 on any.
+// errors, failed requests, and figures, a camera or a light with a value that is not a number (such a light
+// draws the city black, and nothing else complains). Exits 1 on any.
 'use strict';
 const { open } = require('./page');
 (async () => {
@@ -14,7 +15,8 @@ const { open } = require('./page');
       await new Promise(r => requestAnimationFrame(() => r()));   // one drawn frame: columns move, the camera flies
       const g = window.__td.groups(), c = window.__td.camera.position;
       const nan = g.reduce((a, x) => a + (x.members || []).filter(m => !(isFinite(m.x) && isFinite(m.y) && isFinite(m.yaw))).length, 0) + (isFinite(c.x + c.y + c.z) ? 0 : 1000);
-      out.push([location.hash.slice(1), g.length, g.reduce((a, x) => a + (x.members || []).length + (x.props || []).length, 0), nan]);
+      let dark = 0; window.__td.scene.traverse(o => { if (o.isLight && !isFinite(o.intensity)) dark++; });
+      out.push([location.hash.slice(1), g.length, g.reduce((a, x) => a + (x.members || []).length + (x.props || []).length, 0), nan + dark * 10000]);
     }
     return out;
   });

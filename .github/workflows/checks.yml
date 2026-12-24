@@ -3,7 +3,7 @@
 # page: the committed index.html must be what src/app.html builds; then each audit in tools/audit plays
 # the page in headless Chromium, offline, with three.js served from copies pinned by hash
 # (tools/audit/vendor.json). Each audit is its own job, so they run side by side; the longest takes
-# under an hour.
+# about ten minutes.
 name: checks
 on:
   push:
@@ -46,7 +46,11 @@ jobs:
           - vehicles.js
           - motion.js
           - camera.js
-          - camera.js --phone --step 2
+          - camera.js --phone
+          - events.js
+          - events.js --phone
+          - hand.js
+          - hand.js --phone
           - hall.js
           - hall.js --phone
     name: page (${{ matrix.audit }})

@@ -13,20 +13,24 @@ With `TENDAYS_OFFLINE=1` nothing leaves the machine: any outside request is refu
 error, fonts aside (they change only the look).
 
 Headless Chromium draws this page at about four frames a second, which stretches every walk, fight and
-camera move (the page caps a frame's step at a quarter of a second). `vehicles.js`, `motion.js` and
-`camera.js` therefore open the page with `norender`: its clock runs at full speed and nothing is drawn.
+camera move (the page caps a frame's step at a quarter of a second). `events.js`, `camera.js`, `vehicles.js`,
+`motion.js` and `hand.js` therefore open the page with `norender`, so that nothing is drawn, and with `clock`: the
+page's time stands still but for the frames the audit plays, fifteen or thirty to the second, as fast as the machine can. They
+can so take every scene whole, in a minute or two for the tour, and a busy machine changes nothing in the numbers.
 They play each scene from the one before, as a reader comes to it, and never call `finish()`, which puts
 everybody at their end and so hides whatever goes wrong on the way. `.github/workflows/checks.yml` runs the data checks and
 every audit below this way on each push, the audits side by side.
 
 | Script | What it checks or makes | Exit |
 |---|---|---|
-| `node tools/audit/smoke.js` | every scene, chosen from the timeline as a reader would: page errors, failed requests, figures or a camera with a coordinate that is not a number | 1 on any |
+| `node tools/audit/smoke.js` | every scene, chosen from the timeline as a reader would: page errors, failed requests, figures, a camera or a light with a value that is not a number | 1 on any |
+| `node tools/audit/events.js [--phone] [--list] [--only ID,ID]` | every scene played whole: each thing that happens in it (a march or ride, men coming up or running off, a sortie, envoys, people falling, a walk in a hall, a fight), when, and whether the camera shows it, near enough and with no house before it; how long the camera stays on one spot | 1 if over 5% of what happens is missed, the camera stays anywhere 8 s while something it does not show goes on, or over 5% of the scenes hold one spot longer than 16 s |
+| `node tools/audit/hand.js [--phone]` | the reader's hand while a scene plays: a click, the wheel, a drag, "Follow the scene", "Watch again", the speed button | 1 on any that does not do what it should |
 | `node tools/audit/crowds.js` | how the people stand in every scene, seen from its own close frame (below), but for the scenes framed down into a hall | 1 past the limits |
 | `node tools/audit/frames.js [--phone]` | each scene's own bodies (those it brings in, and Reed) in the clear part of the screen the page fits its close frame to (`td.clearBox()`: left of the card, between the title and the timeline, on a desktop; between the title and the map's buttons above the sheet on a phone), and how many more stand within 24 px of its edge | 1 if more than 2% are off (5% on a phone) |
 | `node tools/audit/vehicles.js` | every scene with a vehicle moving, played at its own pace: someone inside a moving vehicle's outline, the vehicle overlapping a gun, barricade or other vehicle, the vehicle held up, a vehicle still short of its end after its walk | 1 past 2.5%, 1%, 15% of samples, or any vehicle left behind |
 | `node tools/audit/motion.js` | every scene where a fight is acted out, played: people on the move (coming up, running off, a sortie, stepping out of a car's way) standing in a building or walking through another body | 1 past 1%, 3% of samples |
-| `node tools/audit/camera.js [--phone] [--step N]` | every scene played: how close the camera ends and how much of the time it is close; in each close shot, the share of its people on screen; close shots the scene's time would cut short in Play | 1 if under 90% end close, over 5% of close-shot samples leave people off, or any scene cuts its shots |
+| `node tools/audit/camera.js [--phone] [--step N]` | every scene played whole: how close the camera ends and how much of the time it is close; in each close shot, the share of its people on screen; close shots the scene's time would cut short in Play | 1 if under 90% end close, over 5% of close-shot samples leave people off, or any scene cuts its shots |
 | `node tools/audit/hall.js [--phone] [--only ID,ID]` | every scene in a meeting-hall, played from when the camera comes down into it: a delegate off a bench seat of its block, two people within 0.9 m, one standing on a bench or outside the hall, one in the gallery not on it, anyone not at the height of what is drawn under them (raycast against the hall's own meshes), a body Reed puts on the platform not on it, the speaker not at the reading stand; as they walk out or in, ten samples a second, someone crossing a bench, going through a wall (anywhere but the door), within 0.7 m of a person of another body standing, or within 0.5 m of another walker; anyone walking out still in the hall at the end, or walking in not in their seat; the bodies that rise, vote, cheer or hoot not those pinned for the scene in `hall-react.json`, or anyone walking out or in cheering or hooting; a walker more than 0.6 m off what is drawn under them; two in each other's arms standing in the presidium table; the scene ending before the hall's walks are done; and the camera's hall shots leaving out the hall, the way of those walking out or in, or the speaker | 1 on any seat, stand, platform, speaker, exit, react, table, short or shot finding, or past 1% bench (or the reading stand), wall or float, 3% through, 5% crowd |
 | `node tools/audit/shot.js OUTDIR [--phone] ID...` | screenshots: each scene in its own close frame; `--close 110 ID[:WHO[:PLACE]]` close up over a body; `--play ID` the scene played at its own pace, the camera following | 1 on page errors |
 | `python3 -I tools/audit/sheet.py SHOTDIR OUTDIR` | contact sheets, six scenes to a sheet, for looking through the whole tour | |
@@ -220,6 +224,36 @@ On one build the numbers still differ a little from run to run, since the audits
 phase 5's build `vehicles.js` gave held 6.5% in one run and 7.3% in another, someone inside 0.0% and 0.4%. And in
 an assault (`assault` in the data) who runs, where to and when are drawn from `Math.random`, not from a seed, so
 `motion.js` differs between runs of the same build even along the same path.
+
+Then what the camera misses. Watching the tour one sometimes sat looking at a square while the thing Reed tells of
+happened in the next street, and none of the audits said so: they measured the frames, not the events. `events.js`
+does. On the build before, of the 100 things that happen in the tour's scenes the camera missed 23
+(24 on a phone), it stood 8 s or more on one spot with something going on elsewhere in 10 scenes, and in 128 of the
+131 it held one spot longer than 16 s. The walks, the arrivals and the fight of a scene had all begun at once, with one
+camera to see them; bodies with no route took up to 28 s to arrive; Reed's own walks were not followed; one turn of the
+wheel, or a click, stopped the direction for good; and after its last planned shot the camera stayed where it was. Now they go
+in turn, the camera goes with whoever moves, and it goes round again when it has shown everything. After it, on a desktop
+and on a phone: none of 102 missed, no scene with the camera standing by while something goes on elsewhere, none with one
+spot held longer than 16 s; what happens is on the screen 89% of its time (it was 65%), and what goes on for a whole scene
+(a fight, a column passing) a little over half.
+
+The limits alone would have let three things by. With one scene under the 5% that may be missed, the storm at the Vladimir
+school was seen for a third of its falls, some runs for none: its waves broke on a clock of their own and on any side of
+the building. They now wait for the camera, and those on the side it sees run first. Seven scenes on a phone (5.3%) still
+held one spot: two shots running came out alike, since "from another side" was judged by the place's last shot and not by
+what was on the screen. And the wide view of a scene kept its people in the clear part of the screen only from some
+headings (`peter-paul-comes-over` lost its garrison under the timeline, 0.6% of all members and all of that scene's); it is
+now fitted from whichever way the camera comes, tried from eight headings in every scene.
+
+In the same build the opening view takes one more step, counting everybody and not one in so many, from a little further
+round or steeper: `crowds.js` 11 of 5,663 figures hidden (0.2%), where 59 were, and on a phone 12 of 5,603, where 64 were.
+The people of the next scene are stood in their places while this one plays, and the test of whether a house hides a point
+is quicker, so choosing a scene after six seconds on the one before holds the page a median 8 ms here (it was 36) and 70
+at worst (about 180); on a phone's screen 8 and 87 (about 185 at worst). Everybody stands where they stood before, in all
+132 scenes. The rest of the suite: smoke 132 scenes, no error; frames 0 of 4,144 off on a desktop and a phone, 12 and 62
+at the edge; `hall.js` 26 scenes, no finding on desktop or phone; `vehicles.js` someone inside 0.1%, overlapping 0.0%,
+held 5.8%; `motion.js` 0.2% in a wall, 0.0% through; `camera.js` 128 of 131 within 250 m, 0 of 934 close-shot samples under
+70%; on a phone 126 of 131 within 360 m, 4 of 930.
 
 `shot.js --film ID` takes a scene as it plays (at 2, 6, 10, 14 and 18 s): the way to look at a fight.
 

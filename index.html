@@ -62,6 +62,8 @@ body.night .mast .sub { color: #d6cfbf; text-shadow: 0 0 10px rgba(10,12,20,1); 
 .tbtn { font: 12px/1 var(--mono); letter-spacing: .03em; color: var(--ink); background: var(--paper-glass); border: 1px solid var(--rule); border-radius: 2px; padding: 7px 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
 .tbtn:hover { border-color: var(--ink-3); }
 .tbtn[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.tbtn.cam { border-color: var(--red); color: var(--red); }
+.tbtn[hidden] { display: none; }
 :focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 
 /* ---------- scene card ---------- */
@@ -311,6 +313,7 @@ body.intro-on .mast .readout, body.intro-on #panel, body.intro-on #tools, body.i
     <button class="tbtn" id="t-lbl" aria-pressed="true" title="Place names">Labels</button>
     <button class="tbtn" id="t-who" aria-pressed="false" title="The parties, soviets, committees and forces, and their people">Faction Map</button>
     <button class="tbtn" id="t-about" aria-pressed="false">About this map</button>
+    <button class="tbtn cam" id="t-cam" hidden title="The camera goes with what happens in the scene; a drag on the map takes it, this gives it back"></button>
   </nav>
 
   <aside id="panel" aria-label="Scene">
@@ -395,7 +398,7 @@ body.intro-on .mast .readout, body.intro-on #panel, body.intro-on #tools, body.i
         <li>Where Reed says how a body stands, it stands so in that scene (a cordon stays a line until his text removes it): “an interminable column of soldiers” up the Nevsky, “a long double file of cyclists”, “a line of soldiers, rifles ready”, “three companies of long-coated <i>yunkers</i>” drawn up in ranks. A column he sees marching past walks down the street while the scene lasts, in step or, if he says “irregular” or “out of step”, not. Which way it walks is ours unless he gives it (“up the Nevsky”, read as he uses it, away from the Admiralty).</li>
         <li>The figures are not a head count: Reed’s “two thousand Red Guards” are drawn as about 140, a crowd as 60. Shapes follow photographs of Petrograd in 1917: the soldier’s long belted greatcoat and fur papakha, the Women’s Battalion’s light fur hats, the sailors’ peakless caps, the peasants’ foot-cloths. Colours follow Reed where he gives them (“the red shoulder-straps of the <i>yunker</i>-schools”, the “elephant-coloured” armoured cars); the photographs are black and white, so the rest are conventional. One body is ours too: who “bloodily recaptured” the Military Hotel and the Telegraph Agency Reed does not say, and the map draws sailors, who had held the hotel. Two touches are ours, not the record’s: the red arm-band that tells a Red Guard from the crowd, and the machine-gun belts some sailors wear crossed on the chest.</li>
         <li>The fighting is drawn only where Reed has a body fire, and as he has it. Riflemen kneel or stand to fire at the part of the enemy nearest them; machine guns and armoured cars fire bursts; field-guns recoil and burst their shells on the walls, and the holes stay there in every later scene. A garrison under siege fires from its windows. Troops that “surrounded the building” stand all round it; an assault comes in waves that “crumpled” and fall back, or that “poured through” the doors; armoured cars cruise “back and forth”; the dead and the wounded lie where he puts them, and people who throw themselves flat lie on their faces. A shot he only hears (“a burst of rifle-fire not far off”) is not drawn, and neither is a shooter he does not see.</li>
-          <li>The camera opens each scene on a frame that takes in everything it names, then flies down close, where the people are drawn at twice life size, to each place where the scene’s own are: over the shoulders of those who press an attack, else from in front of those who stand. Where it stays long enough it goes in once more, closer, from another side. A march it leads, looking back at the faces; a ride it follows from behind. When the day changes the date comes up over the map. A touch on the map hands the camera back to you. All of it is the map’s staging, not Reed’s.</li>
+          <li>The camera opens each scene on a frame that takes in everything it names, then flies down close, where the people are drawn at twice life size, to each place where the scene’s own are: over the shoulders of those who press an attack, else from in front of those who stand. Where it stays long enough it goes in once more, closer, from another side. It goes with what moves: Reed on his way there, a march, a ride, men coming up into a fight, a faction walking out of a hall. So that you miss none of it, what a scene holds is shown one thing after another, in the order the scene gives them, and a fight begins when the camera is there, though Reed may have it all at once. When the day changes the date comes up over the map. The wheel brings the same views closer or further off; a drag, or two fingers, takes the camera, and “Follow the scene” gives it back. All of it is the map’s staging, not Reed’s.</li>
           <li>How they move is the map’s too: how each stands about, warms their hands, shoulders a rifle, works its bolt, runs or falls. Reed’s are the things he says they do: “running and stooping”, “guns slung on their shoulders”, “squatting around fires”, the vote, the cheering, the hooting.</li>
           <li>A fight plays out. Troops who come into it to fire or to storm come up from behind their places in rushes, running, dropping to fire and running on, their guns hauled up by the crews and their armoured cars driving up with them; guns and cars Reed has arrive (“three field-pieces arrived”, “a Bolshevik armoured car appeared”) come up, and the storming waits for the car; men who take a building march up to it, and the other side’s people there run off; the relief at the Telephone Exchange walks into the “blast of rifle-fire” and falls; the patrol with the ultimatum sends three to the Vladimir school’s door and back; the yunkers “driven back” come out of their door toward the fire and run back in; the sailors who “rushed” the stalled car close round it.  Cars, trucks, cabs, trams and armoured cars stop for the people in their way: those standing about step aside and back, marchers are waited for, and a crowd that throws itself flat as a car comes lies in the gutters, as Reed has it. They steer round guns, barricades and other vehicles; where there is no way round, a machine gun is wheeled aside and a barricade pulled open for them, and put back after. Who is there, whom they fire at and what becomes of them are Reed’s; the way they come and the timing are the map’s.</li>
         <li>The Congress and its walk-outs are drawn inside Smolny’s great hall. In a scene there Smolny is cut away over the hall, as in an architect’s section, and the hall is laid out inside: benches in three blocks with aisles, the platform with the presidium table and the reading stand, the door at the back, and the “white chandeliers” Reed names. He does not say where the hall is in the building or how big it is: its place, its size and the platform at its south end are the map’s, and it is drawn at street level. So is who sits where: the factions in blocks, those for the rising on the chair’s left and those against on its right. Their numbers follow the presidium Reed says was chosen “upon proportionality” (“14 Bolsheviki, 7 Socialist Revolutionaries, 3 Mensheviki and 1 Internationalist”), four figures to a seat; the split of the seven between the Left Socialist Revolutionaries and the rest, and the Mensheviki Internationalists and the <i>Bund</i>, are the map’s. By those proportions more walk out than Reed’s “fifty delegates got up and pushed their way out”: his two counts do not agree, and the map keeps the factions whole. A faction that walks out rises, goes down an aisle and out at the back, while the hall hoots or cheers as Reed has it; one that comes in walks up onto the platform. The card names the speaker at the reading stand and who walks out or in. The other Smolny sessions are drawn there too: the Petrograd Soviet, with “the ‘moderate’ Socialist intellectuals, officers, members of Army Committees, the <i>Tsay-ee-kah</i>” “there in force” (drawn as one body under the old <i>Tsay-ee-kah</i>’s name); the hall filling with “soldiers and workmen, a monstrous dun mass” for the old <i>Tsay-ee-kah</i>’s last session; Trotzky leaving the platform (“I’m going now!”) down the side of the room; the press decree’s vote, drawn one figure to a vote (“34 to 24”), with the two Bolsheviki Reed names in the minority (“Riazanov and Lozovsky”) among the Bolsheviki and the rest of it as Left Socialist Revolutionaries, and “a part of the Bolsheviki” applauding Larin with the Left Socialist Revolutionaries while the rest hoot him (the map draws the part as those two); and the Peasants’ Congress coming in, its presidium and the <i>Tsay-ee-kah</i>’s embracing on the platform, the two banners hung crossed on the white wall over the empty frame “from which the Tsar’s picture had been torn”, once both presidiums are up. A speaker who comes in with those walking in comes in last of them: the map’s. Who sits where in these is the map’s too, and so is the frame’s being there from the first of them: Reed mentions it only at the last.</li>
@@ -3295,10 +3298,12 @@ function layoutPlace(id, groups, t, loc, scene) {
     });
   });
 }
-function stageScene(e, noReed) {
-  var idx = seq.indexOf(e), byPlace = {}, briefs = {}, hallGs = [], H = noReed ? null : hallOf(e);   // the intro's and the boot's stagings open no hall
-  GROUPS = [];
-  setHall(H);
+// Who is in a scene, and where at each place they stand. Standing them is two thirds of the work of a change of scene, and
+// it depends on nothing but the scene, so the next one (and the one before, and one whose tick the pointer is on) is laid
+// out ahead, a place at a time, while this one plays: PRE.
+var PRE = {}, preWant = null;
+function bodiesOf(e, H, mv) {
+  var idx = seq.indexOf(e), byPlace = {}, briefs = {}, hallGs = [], list = [];
   function on(p) { return p.from <= idx && (p.to == null || idx < p.to); }
   // a brief entry is the body already there plus what Reed adds, for this scene: draw it once (a
   // column marching past is a body of its own)
@@ -3311,17 +3316,33 @@ function stageScene(e, noReed) {
     var l = PL[p.place]; if (!l || !l.p || l.far) return;
     if (l.hall && !(H && H.id === p.place)) return;   // in a hall, seen only in a scene there
     var a = AC[p.who] || {}, g = { pi: pi, p: p, who: p.who, place: p.place, bloc: a.bloc || 'neutral', fig: p.fig, n: p.n, kit: p.kit, say: p.say, brief: !!p.brief, form: p.form && (p.from === idx || p.form === 'line') ? p.form : null, march: !!(p.march && p.from === idx), fire: p.fire && p.from === idx ? p.fire : null, at: p.from === idx ? p.at : null, pose: p.pose && p.from === idx ? p.pose : null, face: p.face && (p.from === idx || p.form === 'line') ? p.face : null, inside: !!p.inside, assault: p.assault && p.from === idx ? p.assault : null, patrol: !!(p.patrol && p.from === idx), abreast: p.abreast, blocks: p.blocks, ragged: !!p.ragged, seed: p.seed, label: groupLabel(p.who), size: p.size, ship: p.ship, flee: !on(p) };
-    GROUPS.push(g);
+    list.push(g);
     if (l.hall) hallGs.push(g);
     else if (!g.ship) (byPlace[p.place] = byPlace[p.place] || []).push(g);
   });
-  if (H) stageHall(H, hallGs, e);
-  Object.keys(byPlace).forEach(function (id) {
+  return { e: e, H: H, groups: list, hallGs: hallGs, movers: mv, i: 0, places: Object.keys(byPlace).map(function (id) {
     // the ones who were there before come first, so they keep their ground from scene to scene
     // (and Reed's formations and cruising cars before them, so the others make way)
-    var gs = byPlace[id].sort(function (a, b) { return (a.flee - b.flee) || (!!b.form - !!a.form) || (b.patrol - a.patrol) || (a.brief - b.brief) || (a.pi - b.pi); });   // the ones about to run off last, on what ground is left by their building
-    layoutPlace(id, gs, e.t, e.loc, e);
-  });
+    return [id, byPlace[id].sort(function (a, b) { return (a.flee - b.flee) || (!!b.form - !!a.form) || (b.patrol - a.patrol) || (a.brief - b.brief) || (a.pi - b.pi); })];   // the ones about to run off last, on what ground is left by their building
+  }) };
+}
+function layNext(st) {
+  var g0 = GROUPS, m0 = movers, q = st.places[st.i++]; GROUPS = st.groups; movers = st.movers;
+  try { layoutPlace(q[0], q[1], st.e.t, st.e.loc, st.e); } finally { GROUPS = g0; movers = m0; }
+}
+function layAhead() {
+  var i = seq.indexOf(cur), t0 = performance.now(), want = [preWant, seq[i + 1], seq[i - 1]].filter(function (e) { return e && e !== cur; });
+  for (var k = 0; k < want.length; k++) {
+    var e = want[k], st = PRE[e.id] || (PRE[e.id] = bodiesOf(e, hallOf(e), MOVES.filter(function (o) { return o.e === e && !o.m.done; }).map(moverOf)));
+    while (st.i < st.places.length) { if (performance.now() - t0 > 2) return; layNext(st); }
+  }
+}
+function stageScene(e, noReed) {
+  var idx = seq.indexOf(e), H = noReed ? null : hallOf(e), st = !noReed && PRE[e.id] || bodiesOf(e, H, movers);   // the intro's and the boot's stagings open no hall
+  PRE = {}; preWant = null; GROUPS = st.groups;
+  setHall(H);
+  while (st.i < st.places.length) layNext(st);
+  if (H) stageHall(H, st.hallGs, e);
   if (!noReed && e.witness === 'seen' && (PL[e.loc] || {}).kind !== 'room' && !MOVES.some(function (o) { return o.e === e && o.m.who === 'reed'; })) {   // not when he is in a hall inside
     var RG = openGround(rootOf(e.loc), false);
     if (RG) {
@@ -3990,6 +4011,8 @@ function hallFrame(H, kind, at, along, far) {
   else if (H.floor) { t = [0, 0]; p = PHONE ? [-46, 0] : [-8, s * (Wd / 2 + 30)]; h = PHONE ? 46 : 32; pts = [q(-24, Wd / 2), q(-24, -Wd / 2), q(24, Wd / 2), q(24, -Wd / 2)]; }
   // the platform: from in front of it, low enough to see the white wall behind it and what hangs there
   else if (kind === 'front') { t = [L / 2 - 3, 0]; p = PHONE ? [L / 2 - H.Dp - 22, 0] : [L / 2 - H.Dp - 14, s * (Wd / 2 - 1)]; h = PHONE ? 20 : 17; pts = [q(L / 2, Wd / 2), q(L / 2, -Wd / 2), q(L / 2 - H.Dp - 2, Wd / 2), q(L / 2 - H.Dp - 2, -Wd / 2)]; }
+  // the house, from over the platform: the faces of those who listen
+  else if (kind === 'house') { t = [(H.uf + H.ub) / 2, 0]; p = PHONE ? [L / 2 + 3, 0] : [H.uf + 3, s * (Wd / 2 + 11)]; h = PHONE ? 34 : 19; pts = [q(H.uf, Wd * 0.36), q(H.uf, -Wd * 0.36), q((H.uf + H.ub) / 2, Wd * 0.36), q((H.uf + H.ub) / 2, -Wd * 0.36)]; }
   else { t = [1.5, 0]; p = PHONE ? [-L / 2 - 4, 0] : [-4, s * (Wd / 2 + 26)]; h = PHONE ? 60 : H.viewH || 28; pts = [q(-L / 2, Wd / 2), q(-L / 2, -Wd / 2), q(L / 2, Wd / 2), q(L / 2, -Wd / 2)]; }
   var tm = H.at(t[0], t[1]), pm = H.at(p[0], p[1]), T = new THREE.Vector3(tm[0], 0, -tm[1]);
   var dir = new THREE.Vector3(pm[0], h, -pm[1]).sub(T), d = dir.length(), pos = null; dir.normalize();
@@ -4006,6 +4029,28 @@ function hallFrame(H, kind, at, along, far) {
 // a hall scene that brings in bodies outside the building too ("at the outer gate the Red Guards had built
 // themselves a bon-fire"): they are seen first, then the camera goes into the hall
 function hallOutside(e) { var ix = seq.indexOf(e); return GROUPS.some(function (g) { return !g.hall && !g.reed && g.p && g.p.from === ix && g.members && g.members.length; }); }
+// beside those who walk in or out, from the side the section opens and a little ahead of them, so that they come on; further
+// off for a long file. Where they are now, or where the next will set out
+function hallGoing(H, ms) {
+  var x = 0, y = 0, n = 0, r = 0, on = ms.filter(function (m) { return m.walk && !m.gone; }), T = H.t0 == null ? -1 : performance.now() / 1000 - H.t0;
+  if (!on.length) {
+    var nx = null; ms.forEach(function (m) { if (m.walkPath && T < m.walkAt + 0.7 && (!nx || m.walkAt < nx.walkAt)) nx = m; }); if (!nx) return null;
+    on = ms.filter(function (m) { return m.walkPath && T < m.walkAt + 0.7 && m.walkAt < nx.walkAt + 1.5; }).map(function (m) { return m.walkPath.pts[0]; });
+  }
+  on.forEach(function (m) { x += m.x; y += m.y; n++; }); x /= n; y /= n; on.forEach(function (m) { r = Math.max(r, Math.hypot(m.x - x, m.y - y)); });
+  var o = H.at(0, 0), u = H.at(1, 0), v = H.at(0, 1), s = hallView(H), k = ms[0].leave ? -1 : 1, d = Math.max(H.floor ? (PHONE ? 64 : 46) : PHONE ? 34 : 25, Math.min((PHONE ? 62 : 46) + (H.floor ? 10 : 0), r * (PHONE ? 3 : 2) + (PHONE ? 26 : 17)));
+  if (H.floor) k = 0;   // across a floor: from the side
+  var ax = k * 0.42 * (u[0] - o[0]) + s * 0.62 * (v[0] - o[0]), ay = k * 0.42 * (u[1] - o[1]) + s * 0.62 * (v[1] - o[1]), t = new THREE.Vector3(x, 1, -y);
+  return { target: t, pos: t.clone().add(new THREE.Vector3(ax, H.floor ? 0.8 : 0.66, -ay).multiplyScalar(d)), hall: true };
+}
+function hallGoStep(now) {
+  var fr = hallGoing(hallOn, bcam.go), real = Math.min(0.5, (now - (bcam.goT || now)) / 1000), k = 1 - Math.exp(-real * 2.4); bcam.goT = now; drift = null;
+  if (!fr) {   // all through the door, or in their places
+    bcam.go = null; driftFrom({ target: controls.target.clone(), pos: camera.position.clone().sub(controls.target).multiplyScalar(1 / userZoom).add(controls.target), hall: true }, 0); return;
+  }
+  var off = camera.position.clone().sub(controls.target), want = fr.pos.sub(fr.target).multiplyScalar(userZoom);
+  controls.target.lerp(fr.target, k); camera.position.copy(controls.target).add(off.lerp(want, k));
+}
 function hallCam(H, e, t0) {
   var lead = hallOutside(e) && !REDUCED ? 5 : 0, first = lead ? closeFrame(e) : null;
   H.t0 = t0 + lead + 1.0;
@@ -4025,30 +4070,51 @@ function hallCam(H, e, t0) {
     steps.push({ at: H.t0 + 4.2, fr: hallFrame(H, 'over'), kind: 'over' });
     if (bodiesOut.length) {   // their whole way to the door, from further off than in a hall of benches: it is long
       var ou = 0; bodiesOut.forEach(function (m) { ou += m.home.u; }); ou = (ou / bodiesOut.length - H.L / 2) / 2;
-      steps.push({ at: H.t0 + Math.min.apply(null, bodiesOut.map(function (m) { return m.walkAt; })) + 0.2, fr: hallFrame(H, 'walk', [ou, 0], way(bodiesOut), true), kind: 'walk' });
+      steps.push({ at: H.t0 + Math.min.apply(null, bodiesOut.map(function (m) { return m.walkAt; })) + 0.2, fr: hallFrame(H, 'walk', [ou, 0], way(bodiesOut), true), kind: 'walk', go: bodiesOut });
     }
   } else if (H.afterOut && bodiesOut.length) {   // those walking out, to the door; then the hall, as it answers; then the speaker going
     var bu = 0, bv = 0; bodiesOut.forEach(function (m) { bu += m.home.u; bv += m.home.v; }); bu /= bodiesOut.length; bv /= bodiesOut.length;
     // (each walking shot takes in the whole way of all who walk, so that the aisle the speaker will take is in view too)
-    steps.push({ at: H.t0 + 1.6, fr: hallFrame(H, 'walk', [(bu - H.L / 2) / 2, bv / 2], way(walkers)), kind: 'walk' });
+    steps.push({ at: H.t0 + 1.6, fr: hallFrame(H, 'walk', [(bu - H.L / 2) / 2, bv / 2], way(walkers)), kind: 'walk', go: bodiesOut });
     steps.push({ at: H.t0 + H.afterOut + 0.6, fr: hallFrame(H, 'over'), kind: 'over' });
-    if (spk) steps.push({ at: H.t0 + spk.walkAt + 0.3, fr: hallFrame(H, 'walk', [-H.L / 4, 0], way(walkers)), kind: 'walk' });
+    if (spk) steps.push({ at: H.t0 + spk.walkAt + 0.3, fr: hallFrame(H, 'walk', [-H.L / 4, 0], way(walkers)), kind: 'walk', go: [spk].concat(walkers.filter(function (m) { return m.suite; })) });
     else steps.push({ at: H.t0 + H.afterOut + 5, fr: hallFrame(H, 'front'), kind: 'front' });
   } else if (spk && !bodiesOut.length) {   // the speaker speaks, then is followed down from the platform and out ("I'm going now!"), with any suite behind
     steps.push({ at: H.t0 + 1.2, fr: hallFrame(H, 'front'), kind: 'front' });
-    steps.push({ at: H.t0 + spk.walkAt + 0.3, fr: hallFrame(H, 'walk', [-H.L / 4, 0], way([spk].concat(walkers.filter(function (m) { return m.suite; })))), kind: 'walk' });
+    steps.push({ at: H.t0 + spk.walkAt + 0.3, fr: hallFrame(H, 'walk', [-H.L / 4, 0], way([spk].concat(walkers.filter(function (m) { return m.suite; })))), kind: 'walk', go: [spk].concat(walkers.filter(function (m) { return m.suite; })) });
   } else if (walkers.length) {
     var su = 0, sv = 0; walkers.forEach(function (m) { su += m.home.u; sv += m.home.v; }); su /= walkers.length; sv /= walkers.length;
-    steps.push({ at: H.t0 + 1.6, fr: hallFrame(H, 'walk', [(su - H.L / 2) / 2, sv / 2], way(walkers)), kind: 'walk' });
+    steps.push({ at: H.t0 + 1.6, fr: hallFrame(H, 'walk', [(su - H.L / 2) / 2, sv / 2], way(walkers)), kind: 'walk', go: walkers });
     steps.push({ at: H.t0 + Math.max(7, end + 1.0), fr: hallFrame(H, 'front'), kind: 'front' });
   } else if (comers.length) {   // those walking in, from the door; then the platform as the first of them reach it
-    steps.push({ at: H.t0 + 0.6, fr: hallFrame(H, 'walk', [-H.L / 4, 0], way(comers)), kind: 'walk' });
+    steps.push({ at: H.t0 + 0.6, fr: hallFrame(H, 'walk', [-H.L / 4, 0], way(comers)), kind: 'walk', go: comers });
     steps.push({ at: H.t0 + (up != null ? Math.max(4, up - 1.5) : Math.max(7, end + 1.0)), fr: hallFrame(H, 'front'), kind: 'front' });
   } else steps.push({ at: H.t0 + 7, fr: hallFrame(H, 'front'), kind: 'front' });
+  // whoever walks while the camera is on the platform alone (a speaker coming up as the last bodies sit down) has a shot too
+  var goes = []; gs.forEach(function (g) { g.members.forEach(function (m) { if (!m.walkPath || m.suite) return; var a = H.t0 + m.walkAt + 0.6, z = a + m.walkPath.len / HALL_WALK, c = goes.filter(function (q) { return Math.abs(q.a - a) < 4 && q.g === g; })[0]; if (c) { c.a = Math.min(c.a, a); c.z = Math.max(c.z, z); c.ms.push(m); } else goes.push({ g: g, a: a, z: z, ms: [m] }); }); });
+  goes.sort(function (a, b) { return a.a - b.a; }).forEach(function (c) {
+    var on = function (t) { var k = null; steps.forEach(function (q) { if (q.at <= t) k = q; }); return k; }, mid = on((c.a + c.z) / 2), at = on(c.a + 1);
+    if (!mid || !at || (mid.kind !== 'front' && at.kind !== 'front')) return;
+    var u = 0, v = 0; c.ms.forEach(function (m) { u += m.home.u; v += m.home.v; }); u /= c.ms.length; v /= c.ms.length;
+    var from = Math.max(c.a - 0.3, at.kind === 'front' ? at.at + 3 : 0), then = on(c.z);
+    steps = steps.filter(function (q) { return q.at <= from || q.at >= c.z - 0.5; });
+    steps.push({ at: from, fr: hallFrame(H, 'walk', [(u - H.L / 2) / 2, v / 2], way(c.ms)), kind: 'walk', go: c.ms }, { at: c.z + 0.2, fr: then.fr, kind: then.kind });
+    steps.sort(function (a, b) { return a.at - b.at; });
+  });
+  // no shot of the hall is held long: a long file to the door, or a long speech, is cut into with the whole house
+  for (var ci = 0, cj; ci < steps.length; ci++) {
+    var q0 = steps[ci], z0 = ci + 1 < steps.length ? steps[ci + 1].at : H.t0 + end + 1, len = z0 - q0.at, n0 = Math.round(len / 9); if (len < 14 || q0.kind === 'outside') continue;
+    var alt = q0.kind === 'over' && !H.floor ? 'house' : 'over', add = [], cross = H.floor && q0.kind === 'over' ? [].concat.apply([], gs.map(function (g) { return g.members.filter(function (m) { return m.walkPath && !m.leave; }); })) : [];   // a floor: closer, with those who cross it
+    if (H.floor && q0.kind === 'over' && !cross.length) alt = 'front';
+    if (H.floor && q0.go) { for (cj = 1; cj < n0; cj++) add.push({ at: q0.at + len * cj / n0, fr: q0.fr, kind: 'walk', go: cj % 2 ? null : q0.go }); }   // a long way over a floor: with them, and the whole of their way
+    else for (cj = 1; cj < n0; cj++) add.push({ at: q0.at + len * cj / n0, fr: cj % 2 ? hallFrame(H, alt) : q0.fr, kind: cj % 2 ? (cross.length ? 'walk' : alt) : q0.kind, go: cj % 2 ? (cross.length ? cross : null) : q0.go });
+    steps.splice.apply(steps, [ci + 1, 0].concat(add)); ci += add.length;
+  }
   // and the scene lasts until the hall's walks are done: the last shot held
   var last = steps[steps.length - 1];
   if (last.at < H.t0 + end + 1.0) steps.push({ at: H.t0 + end + 1.0, fr: last.fr, kind: last.kind, hold: true });
-  bcam = { steps: steps, i: 0 };
+  if (!H.floor) steps.forEach(function (q, k) { if (k && q.kind === 'over' && steps[k - 1].kind === 'over') steps[k] = { at: q.at, fr: hallFrame(H, 'house'), kind: 'house' }; });   // nor the same one twice running
+  bcam = { steps: steps, i: 0, hall: true, pool: (H.floor ? ['over', 'front'] : ['house', 'over', 'front']).map(function (k) { return { fr: hallFrame(H, k), kind: k }; }) };
 }
 // A bridge Reed has opened in the scene ("opened the Nicolai Bridge"): its deck parts, a little way off
 // the people on it, and its two leaves stand up. Where along the bridge it opens is the map's.
@@ -4226,6 +4292,7 @@ function alongPath(o, d, side) {
   return [x + dz / L * side, -(z - dx / L * side), yaw];   // map coordinates (y north)
 }
 function drawMover(mv, FS, t) {
+  if (mv.off) return;   // not there yet, or gone on
   if (mv.handover && mv.f >= 1) return;   // arrived: the body laid out at the place stands for it now
   if (mv.m.who === 'reed' && mv.f >= 1 && cur && (PL[cur.loc] || {}).kind === 'room' && rootOf(mv.m.to) === rootOf(cur.loc)) return;   // he has gone in, to the hall
   var o = mv.o, gap = 1.25 * FS, walking = mv.f > 0 && mv.f < 1 ? 1 : 0, lead = mv.f * (mv.endD != null ? mv.endD : o.total);
@@ -4717,13 +4784,21 @@ function patrolStep(g, pr, t, dt, FS) {
 // Reed's assaults: waves of the body run at the enemy, bayonets first. A wave that is "repulsed"
 // crumples under the fire: some fall where they are hit and lie there, the rest run back to their
 // places; one that is "carried" pours into the building and is gone, and the next follows it.
+// Who runs and when are the map's: a wave that is to break waits for the camera (eight seconds at most; close on a few men it
+// is not there), and those on the side it sees go first.
+function inView(x, y) {
+  var W = canvas.clientWidth, H = canvas.clientHeight, cb = clearBox(W, H), v = new THREE.Vector3(x, 0, -y).project(camera), sx = (v.x + 1) / 2 * W, sy = (1 - v.y) / 2 * H;
+  return v.z < 1 && sx > cb[0] && sx < cb[1] && sy > cb[2] && sy < cb[3] && !hiddenBy(camera.position.x, -camera.position.z, camera.position.y, x, y, 3);
+}
 function assault(g, t, dt) {
   if (!g.assault || engOn(g, t)) return;   // the waves go in once the body is up
   var A = g.aw = g.aw || { next: t + 1 + hash(g.seed) * 3, dead: 0 }, carried = g.assault === 'carried';
   var free = g.members.filter(function (m) { return m.T && !m.run && !m.dead && !m.gone; });
-  if (t >= A.next && free.length) {
+  if (t >= A.next && free.length && !(!carried && t < A.next + 8 && (flight || camAfterWalk || (bcam && (!bcam.i || (bcam.on && bcam.on.tight)))))) {
     var k = carried ? Math.min(free.length, 5 + Math.floor(Math.random() * 6)) : Math.min(free.length, Math.max(4, Math.round(free.length * 0.3)));   // carried: a stream of them at once ("the eager wave of men")
-    free.sort(function () { return Math.random() - 0.5; }).slice(0, k).forEach(function (m) {
+    free.sort(function () { return Math.random() - 0.5; });
+    if (!carried) { camera.updateMatrixWorld(); var on = free.filter(function (m) { return inView(m.hx + (m.T.x - m.hx) * 0.6, m.hy + (m.T.y - m.hy) * 0.6); }); free = on.concat(free.filter(function (m) { return on.indexOf(m) < 0; })); }
+    free.slice(0, k).forEach(function (m) {
       var T = m.T, gx = T.x + (Math.random() - 0.5) * T.r, gy = T.y + (Math.random() - 0.5) * T.r;
       if (!carried) for (var bk = 0; bk < 20 && wallAt(gx, gy); bk++) { gx += (m.hx - gx) * 0.1; gy += (m.hy - gy) * 0.1; }   // a wave that is thrown back runs at the wall, not into it
       var L = Math.hypot(gx - m.hx, gy - m.hy) || 1, stop = Math.min(T.wall ? 0.6 : 3, L * 0.5);
@@ -4741,7 +4816,7 @@ function assault(g, t, dt) {
       var stopAt = R.fall || (carried ? 1 : R.back);
       if (f >= stopAt) {
         f = stopAt;
-        if (R.fall) { m.dead = true; m.pose = 'fallen'; m.run = null; m.T = null; m.x = m.hx + (R.gx - m.hx) * f; m.y = m.hy + (R.gy - m.hy) * f; return; }
+        if (R.fall) { A.fell = t; m.dead = true; m.pose = 'fallen'; m.run = null; m.T = null; m.x = m.hx + (R.gx - m.hx) * f; m.y = m.hy + (R.gy - m.hy) * f; return; }
         if (carried) { m.gone = true; m.run = null; m.back = t + 6 + Math.random() * 8; return; }
         R.out = 0; R.t0 = t; R.f0 = f;
       }
@@ -4862,7 +4937,7 @@ function engIn(g, G, mode, D, delay) {
   return Math.max(n ? dur : 0, pdur);
 }
 function stageEngagements(e, idx) {
-  var t0 = engNow() + 1.4, text = sceneText(e), ctlTo = {};
+  var t0 = Infinity, text = sceneText(e), ctlTo = {};   // when the camera gets there: releaseFights
   ENG = { t0: t0, dur: 0 };
   (e.ctl || []).forEach(function (c) { if (c.holder) ctlTo[rootOf(c.place)] = blocOf(c.holder); });
   function newHere(g) { return g.p && g.p.from === idx && !(S.presence || []).some(function (q) { return q.who === g.who && q.place === g.place && q.from < idx && (q.to == null || q.to >= idx); }); }
@@ -4891,7 +4966,7 @@ function stageEngagements(e, idx) {
       var shotAt = GROUPS.some(function (h) { return h !== g && h.fire && (h.at === g.who || h.at === g.place) && opposed(h.bloc, g.bloc); });
       var carIn = GROUPS.filter(function (h) { return h !== g && h.arrival && rootOf(h.place) === here; })[0];
       if (shotAt) {
-        d = engIn(g, G, 'walk', 26, 0); var first = Infinity;
+        d = engIn(g, G, 'walk', 17, 0); var first = Infinity;
         g.members.forEach(function (m) { if (m.ein) { m.apose = 'fallen'; m.pose = null; first = Math.min(first, m.ein.delay + m.ein.L / 1.3); } });
         if (d) g.engFirst = first;
       }
@@ -5065,10 +5140,13 @@ function engage(t, FS) {
     }
   });
 }
-// Every scene is framed whole as it opens (everything it names in view), then the camera comes in close
-// enough to see the people, drawn at twice life size, at each place where the scene's own are, up to three,
-// for as long as each has something to watch, and ends close on the first; a walk or a ride it follows to
-// its end first. A touch on the map hands the camera back.
+// Every scene is framed whole as it opens (everything it names in view), or, where somebody walks, marches or rides, the
+// camera goes with them, one after another. Then it comes in close enough to see the people, drawn at twice life
+// size, at each place where the scene's own are, up to three. What happens at a place (a body coming up, a sortie, men
+// running off) begins when the camera is there, and it stays till it is over; a fight is seen from behind those who
+// fire, then from by what they fire at. No shot is held long: once all have been shown the camera goes round them
+// again, for as long as the scene is open. The wheel brings its shots closer or further off; a drag takes the camera
+// from it, and the button by the map's gives it back.
 var bcam = null, camAfterWalk = null;
 // which way a site is seen best: a fight from behind those who press it, over their shoulders at what they fire on;
 // people standing or drawn up from before them, a little to one side, so that they have faces
@@ -5087,51 +5165,54 @@ function siteFrame(site) {
   if (site.front) return frontFrame(site.front);
   // close enough to see what they are doing; a site wider than about 70 m is seen in part on a phone, for further back it would not be close
   var d = PHONE ? Math.max(120, Math.min(350, site.r * 3.6 + 80)) : Math.max(site.tight ? 40 : 58, Math.min(200, site.r * 2.1 + (site.tight ? 28 : 42)));
+  d *= site.wide || 1;
   if (site.r < 8 && !site.tight && outpostAt(site.x, site.y)) d = Math.max(d, PHONE ? 260 : 170);   // nobody there yet: the gate, and the road they come by
   var cur3 = camera.position.clone().sub(controls.target), base0 = Math.atan2(cur3.x, cur3.z), best = null, pf = sitePref(site), n = site.pts.length, step = Math.max(1, Math.floor(n / 26));
   var ths = pf ? [pf.th + pf.off, pf.th - pf.off, pf.th + 1.1, pf.th - 1.1, pf.th + 1.9, pf.th - 1.9, pf.th + 2.7, pf.th - 2.7, pf.th] : [0, 1, -1, 2, -2, 3, -3, 4].map(function (k) { return base0 + k * Math.PI / 4; });
   ths.forEach(function (th) {
+    var roofs = builtFrac(site.x, site.y, Math.sin(th), -Math.cos(th), Math.min(90, 0.9 * d));   // not over a roof that fills the near half of the picture
     [1.24, 1.12, 1.0, 0.86, 0.70].forEach(function (pp, pj) {   // low enough to see the people from the side, if the houses allow
       var hh = Math.cos(pp) * d, rr = Math.sin(pp) * d, cx = site.x + Math.sin(th) * rr, cy = site.y - Math.cos(th) * rr, seen = 0, all = 0;
       for (var i = 0; i < n; i += step) { all++; if (!hiddenBy(cx, cy, hh, site.pts[i][0], site.pts[i][1], 2.6)) seen++; }
-      var sc = seen / Math.max(1, all) - pj * 0.03 - Math.abs(wrapAngle(th - base0)) * 0.02;
+      var sc = seen / Math.max(1, all) - pj * 0.03 - roofs * 0.35 * Math.sin(pp) - Math.abs(wrapAngle(th - base0)) * 0.02;
       if (pf) sc += pf.w * (1 - Math.abs(Math.abs(wrapAngle(th - pf.th)) - pf.off) / Math.PI);
-      if (site.not != null && Math.abs(wrapAngle(th - site.not)) < 0.5) sc -= 0.12;   // the second look at a place is from another side
+      if (site.not != null && Math.abs(wrapAngle(th - site.not)) < 0.6) sc -= 0.2;   // the second look at a place is from another side
       if (hiddenBy(cx, cy, hh, cx + 0.5, cy, hh)) sc -= 1;
       if (!best || sc > best.sc) best = { sc: sc, th: th, pp: pp, seen: seen / Math.max(1, all) };
     });
   });
   site.th = best.th;
-  if (best.seen < 0.35) { d = Math.max(d, PHONE ? 260 : 190); best.pp = 0.62; }   // indoors, or shut in by houses: the place from above
+  if (best.seen < 0.35) { d = Math.max(d, (PHONE ? 260 : 190) * (site.wide ? 1.45 : 1)); best.pp = site.wide ? 0.8 : 0.62; }   // indoors, or shut in by houses: the place from above
   var t = new THREE.Vector3(site.x, 0, -site.y), pos = new THREE.Vector3(site.x + Math.sin(best.th) * Math.sin(best.pp) * d, Math.cos(best.pp) * d, -site.y + Math.cos(best.th) * Math.sin(best.pp) * d);
   // in the clear part of the screen, beside the card and above the timeline; a body spread wider than the
   // frame keeps its middle there
   var pts = site.pts.filter(function (q) { return Math.hypot(q[0] - site.x, q[1] - site.y) <= site.r + 0.5; }).map(function (q) { return [q[0], q[1]]; });
   for (var it = 0; it < 2; it++) { var sh = centreShift(pos, t, pts); if (!sh) break; t.add(sh); pos.add(sh); }
-  return { target: t, pos: pos, tight: !!site.tight, seen: best.seen, pol: best.pp };
+  return { target: t, pos: pos, site: true, tight: !!site.tight, seen: best.seen, pol: best.pp };
 }
 // where the scene's own are: its bodies, the ones at its place, the fights, Reed, a ride's end
 function sceneSites(e, extra) {
-  var idx0 = seq.indexOf(e), here = PL[rootOf(e.loc)], sites = [];
-  function add(pts, dur, own) {
+  var idx0 = seq.indexOf(e), at0 = spotOf(e), here = PL[at0], sites = [];
+  function add(pts, dur, own, g) {
     if (!pts.length) return;
     var cx = 0, cy = 0; pts.forEach(function (q) { cx += q[0]; cy += q[1]; }); cx /= pts.length; cy /= pts.length;
     var s0 = sites.filter(function (st) { return Math.hypot(st.x - cx, st.y - cy) < 120; })[0];
-    if (!s0) { s0 = { x: cx, y: cy, pts: [], dur: 0, own: false }; sites.push(s0); }
+    if (!s0) { s0 = { x: cx, y: cy, pts: [], dur: 0, own: false, gs: [] }; sites.push(s0); }
+    if (g) s0.gs.push(g);
     s0.pts = s0.pts.concat(pts); s0.dur = Math.max(s0.dur, dur); s0.own = s0.own || own;
   }
   GROUPS.forEach(function (g) {
     if (g.cx == null || g.ship || !g.members) return;
-    var atPlace = rootOf(g.place) === rootOf(e.loc) && here && here.p && Math.hypot(g.cx - here.p[0], g.cy - here.p[1]) < 260;
+    var atPlace = rootOf(g.place) === at0 && here && here.p && Math.hypot(g.cx - here.p[0], g.cy - here.p[1]) < 260;
     if (!((g.p && g.p.from === idx0) || g.eng || g.sortie || g.carRush || g.reed || atPlace)) return;
     var pts = [];
     if (g.inside) pts.push([g.cx, g.cy]);   // in the building: the building
     g.members.forEach(function (m) { if (m.gone && !m.esort) return; pts.push([m.ax != null ? m.ax : m.x, m.ay != null ? m.ay : m.y]); if (m.ein) pts.push([m.ein.sx, m.ein.sy]); if (m.esort) pts.push([m.esort.gx, m.esort.gy]); });
     (g.props || []).forEach(function (pr) { if (pr.ein) pts.push([pr.ein.sx, pr.ein.sy], [pr.ein.hx, pr.ein.hy]); else if (!pr.ship && OBST[pr.k]) pts.push([pr.x, pr.y]); });
-    add(pts, g.eng ? g.eng.dur : 0, atPlace || !!g.reed);
+    add(pts, g.eng && g.eng.t0 === Infinity ? g.eng.dur : 0, atPlace || !!g.reed, g);
   });
   (extra || []).forEach(function (q) { add([q], 0, true); });
-  if (!sites.length && here && here.p) { add([here.p], 0, true); if (FRONTS[rootOf(e.loc)]) sites[0].front = rootOf(e.loc); }   // nobody drawn there: the place itself
+  if (!sites.length && here && here.p) { add([here.p], 0, true); if (FRONTS[at0]) sites[0].front = at0; }   // nobody drawn there: the place itself
   sites.forEach(function (st) {
     var cx = 0, cy = 0; st.pts.forEach(function (q) { cx += q[0]; cy += q[1]; }); st.x = cx / st.pts.length; st.y = cy / st.pts.length;
     // and whoever else stands close by is in the shot whole, not cut in half at its edge
@@ -5144,30 +5225,85 @@ function sceneSites(e, extra) {
     st.r = 0; st.pts.forEach(function (q) { st.r = Math.max(st.r, Math.hypot(q[0] - st.x, q[1] - st.y)); });
     st.r = Math.min(st.r, 90);   // a body spread far is seen in part, close
   });
-  return sites.sort(function (a, b) { return (b.own - a.own) || (b.pts.length - a.pts.length); }).slice(0, 3);
+  // the scene's own place first; then where something happens; then where the most people are
+  return sites.sort(function (a, b) { return (b.own - a.own) || ((b.dur > 0) - (a.dur > 0)) || (b.pts.length - a.pts.length); }).slice(0, 3);
 }
-// the close shots, from time t0, each held while its place has something to watch, within the scene's time
-function sceneCam(e, t0, span, extra) {
-  bcam = null;
-  if (hallOn && e.loc === hallOn.id) { hallCam(hallOn, e, t0); return; }
-  if (REDUCED) return;
-  var sites = sceneSites(e, extra); if (!sites.length) return;
-  var hold = Math.max(4, Math.min(14, (span - 1.6 * sites.length) / sites.length)), at = t0, steps = [];
-  sites.forEach(function (st, k) {
-    steps.push({ at: at, site: st });
-    var len = Math.max(hold, Math.min(st.dur * 0.85, 30)), near = len >= 9 ? closer(st, e) : null;
-    if (near) steps.push({ at: at + len * 0.5, site: near });   // held long: a second look, nearer, from another side
-    at += len + 1.6;
+// the shots of a scene's places: what happens at each, for as long as it lasts, then a second look; and the ones there is
+// time for after, to go round
+function planShots(e, extra) {
+  var sites = sceneSites(e, extra), first = [], rest = [], secs = 0;
+  sites.forEach(function (st) {
+    var fight = st.gs.some(function (g) { return g.fire || g.assault; }), near1 = closer(st, e), aim = fight ? firedAt(st) : null, own = [];
+    if (aim && sites.some(function (o) { return o !== st && o.dur && Math.hypot(o.x - aim.x, o.y - aim.y) < 60; })) aim = null;   // where they fire has a shot of its own, once something happens there
+    if (st.dur && st.r > 45) own.push({ site: st, gs: st.gs, secs: 5, wait: 3 }, { site: comingOf(st), secs: Math.max(6, Math.min(11, st.dur - 0.5)) });   // a wide place where some come up: the whole of it a moment, then them
+    else own.push({ site: st, gs: st.gs, secs: st.dur ? Math.max(6, Math.min(11, st.dur + 1.4)) : fight ? 8 : sites.length > 1 ? 6 : 7.5 });
+    if (st.dur > 11 && st.r <= 45) own.push({ site: comingOf(st), secs: Math.min(9, Math.max(5, st.dur - 9)), of: st });   // still going on: from another side
+    if (aim) own.push({ site: aim, secs: 7 });
+    if (near1 && (sites.length === 1 || st === sites[0])) own.push({ site: near1, secs: 7 }); else if (near1) rest.push({ site: near1, secs: 8 });
+    else if (st.dur) rest.push({ late: function () { return closer(st, e); }, secs: 8 });   // once they have come up
+    first = first.concat(own);
   });
-  if (sites.length > 1) steps.push({ at: at, site: sites[0] });   // and back to the first, to stay
-  bcam = { steps: steps, i: 0 };
+  if (first.length + rest.length < 2 && sites[0] && !sites[0].front) rest.push({ site: { x: sites[0].x, y: sites[0].y, r: sites[0].r, pts: sites[0].pts, of: sites[0], gs: [], wide: 1.6 }, secs: 8 });   // one place, one look: then from further off
+  first.forEach(function (q) { secs += q.secs; });
+  return { sites: sites, first: first, pool: first.concat(rest), secs: secs };
+}
+// what a place's people fire at or storm, with the nearest of them: seen over their shoulders
+function firedAt(st) {
+  var T = [], S1 = [];
+  st.gs.forEach(function (g) {
+    if (!(g.fire || g.assault) || g.inside) return;
+    (g.members || []).concat(g.props || []).forEach(function (m) {
+      if (!m.T || m.dead || m.gone) return;
+      var q = [m.T.x, m.T.y], f = null; if (m.T.wall && m.T.faces) { m.T.faces.forEach(function (w) { var d = Math.hypot(w.x - m.x, w.y - m.y); if (!f || d < f.d) f = { d: d, w: w }; }); q = [f.w.x + f.w.nx * 1.6, f.w.y + f.w.ny * 1.6]; }   // on the face of the wall
+      T.push(q); S1.push([m.ax != null ? m.ax : m.x, m.ay != null ? m.ay : m.y]);
+    });
+  });
+  if (T.length < 3) return null;
+  // the thickest of the fire: the point aimed at with the most others round it
+  var best = null; T.forEach(function (q) { var n = T.filter(function (o) { return Math.hypot(o[0] - q[0], o[1] - q[1]) < 18; }); if (!best || n.length > best.length) best = n; });
+  var cx = 0, cy = 0, r = 0; best.forEach(function (q) { cx += q[0] / best.length; cy += q[1] / best.length; });
+  var by = S1.map(function (q) { return { q: q, d: Math.hypot(q[0] - cx, q[1] - cy) }; }).sort(function (a, b) { return a.d - b.d; }).slice(0, 7).filter(function (o) { return o.d < 75; }).map(function (o) { return o.q; });
+  var pts = best.slice(0, 14).concat(by); cx = 0; cy = 0; pts.forEach(function (q) { cx += q[0] / pts.length; cy += q[1] / pts.length; }); pts.forEach(function (q) { r = Math.max(r, Math.hypot(q[0] - cx, q[1] - cy)); });
+  return { x: cx, y: cy, r: Math.min(60, r), pts: pts, dur: 0, own: true, of: st, gs: [] };
+}
+// those of a place still on the move, wherever they have got to when the shot starts
+function comingOf(st) {
+  return { x: st.x, y: st.y, r: st.r, pts: st.pts, dur: 0, own: true, of: st, gs: [], live: function (now1) {   // now1: only where they are, not where they are going
+    var pts = []; st.gs.forEach(function (g) { (g.members || []).concat(g.props || []).forEach(function (m) { if (moving(m) && !m.gone) pts.push([m.x, m.y]); if (!now1 && moving(m) && m.ein) pts.push([m.ein.hx != null ? m.ein.hx : m.ax, m.ein.hy != null ? m.ein.hy : m.ay]); }); });
+    return pts.length ? pts : null;
+  } };
+}
+function moving(m) { return !!((m.ein || m.eout || m.env || m.esort) && !m.away); }
+// is something still happening at a place that began while the camera was on it?
+function busyAt(st, t) {
+  var gs = st && (st.of || st).gs; return !!gs && gs.some(function (g) {
+    if (g.assault === 'repulsed' && g.aw && (t - g.aw.fell < 1.6 || g.members.some(function (m) { return m.run && m.run.out; }))) return true;   // a wave is out: till it has broken
+    return g.eng && t > g.eng.t0 && t < g.eng.t0 + g.eng.dur + 6 && (g.members || []).concat(g.props || []).some(moving); });
+}
+// the fights and arrivals that wait: let go
+function releaseFights(t, only) {
+  GROUPS.forEach(function (g) { if (g.eng && g.eng.t0 === Infinity && (!only || only.indexOf(g) >= 0)) g.eng.t0 = t; });
+  if (!only || !GROUPS.some(function (g) { return g.eng && g.eng.t0 === Infinity; })) ENG.t0 = Math.min(ENG.t0, t);
+}
+// the close shots, from time t0 (seconds): what happens at a place begins as the camera gets there
+function sceneCam(e, t0, extra) {
+  bcam = null;
+  if (hallOn && e.loc === hallOn.id) { hallCam(hallOn, e, t0); if (bcam) bcam.end = bcam.steps[bcam.steps.length - 1].at + 4; releaseFights(t0); return; }
+  if (REDUCED) { releaseFights(t0); return; }
+  var P = planShots(e, extra), at = t0, steps = []; if (!P.first.length) { releaseFights(t0); return; }
+  P.first.forEach(function (q) {
+    if (q.gs) releaseFights(at + (q.wait || 1.3), q.gs);
+    steps.push({ at: at, site: q.site, secs: q.secs }); at += q.secs;
+  });
+  releaseFights(t0 + 1.3);   // any at a place there is no time to go to
+  bcam = { steps: steps, i: 0, pool: P.pool, end: at };
 }
 // the heart of a site: the dozen or so of the scene's own (those who fire, or have something to do, first) nearest one another
 function closer(st, e) {
   var ix = seq.indexOf(e), best = null;
-  if (st.r < 14) return null;
+  if (st.r < 12) return null;
   GROUPS.forEach(function (g) {
-    if (g.inside || g.ship || g.reed || g.eng || g.sortie || g.speed || g.drift || g.assault || !g.members || g.members.length < 4 || g.cx == null || Math.hypot(g.cx - st.x, g.cy - st.y) > st.r + 20) return;
+    if (g.inside || g.ship || g.reed || (g.eng && g.eng.t0 === Infinity) || g.sortie || g.speed || g.drift || g.assault || !g.members || g.members.length < 4 || g.cx == null || Math.hypot(g.cx - st.x, g.cy - st.y) > st.r + 20) return;
     var w = (g.p && g.p.from === ix ? 4 : 0) + (g.fire || g.pose || g.brief || g.say ? 2 : 0) + Math.min(1, g.members.length / 40);
     if (!best || w > best.w) best = { g: g, w: w };
   });
@@ -5177,18 +5313,70 @@ function closer(st, e) {
   var pts = ms.map(function (m) { return { p: [m.x, m.y], m: m, q: Math.hypot(m.x - m0.m.x, m.y - m0.m.y) }; }).sort(function (a, b) { return a.q - b.q; }).slice(0, 14).filter(function (q) { return q.q < 22; }), who = pts.map(function (q) { return q.m; });
   if (pts.length < 4) return null; pts = pts.map(function (q) { return q.p; });
   var cx = 0, cy = 0, r = 0; pts.forEach(function (q) { cx += q[0] / pts.length; cy += q[1] / pts.length; }); pts.forEach(function (q) { r = Math.max(r, Math.hypot(q[0] - cx, q[1] - cy)); });
-  return { x: cx, y: cy, r: r, pts: pts, dur: 0, own: true, tight: true, of: st, who: who };
+  return { x: cx, y: cy, r: r, pts: pts, dur: 0, own: true, tight: true, of: st, who: who, gs: [] };
 }
+// a shot of those still on the move goes with them; where a house comes between, it is taken again from another side
+function liveStep(st, t, dt) {
+  var pts = st.live(); if (!pts) return;
+  var x = 0, y = 0, k = 1 - Math.exp(-dt * 1.2), n = 0; pts.forEach(function (p) { x += p[0] / pts.length; y += p[1] / pts.length; });
+  if (st.lx == null) { st.lx = x; st.ly = y; }
+  var dx = (x - st.lx) * k, dy = (y - st.ly) * k; st.lx += dx; st.ly += dy; st.x += dx; st.y += dy;
+  controls.target.x += dx; controls.target.z -= dy; camera.position.x += dx; camera.position.z -= dy; if (drift) { drift.target.x += dx; drift.target.z -= dy; }
+  if (t - (st.lookT || 0) < 0.4) return; st.lookT = t;
+  pts = st.live(true); if (!pts) return;
+  pts.forEach(function (p) { if (hiddenBy(camera.position.x, -camera.position.z, camera.position.y, p[0], p[1], 1.5)) n++; });
+  st.shut = n > pts.length * 0.6 ? (st.shut || 0) + 1 : 0;
+  if (st.shut >= 3 && t - (st.turned || 0) > 4) { st.turned = t; st.shut = 0; st.pts = pts; st.not = null; st.lx = null; frameLive(st); flyTo(siteFrame(st), 1300); }
+}
+function frameLive(st) { st.x = 0; st.y = 0; st.pts.forEach(function (p) { st.x += p[0] / st.pts.length; st.y += p[1] / st.pts.length; }); st.r = 0; st.pts.forEach(function (p) { st.r = Math.max(st.r, Math.min(60, Math.hypot(p[0] - st.x, p[1] - st.y))); }); }
 function battleCamStep(t) {
-  if (!bcam || bcam.i >= bcam.steps.length || t < bcam.steps[bcam.i].at) return;
-  var st = bcam.steps[bcam.i++];
-  if (st.site && st.site.who && st.site.who.filter(function (m) { return !m.gone && !m.away && Math.hypot(m.x - st.site.x, m.y - st.site.y) < st.site.r + 6; }).length < 4) return;   // they have left since: stay on the whole
-  if (st.site && st.site.of) st.site.not = st.site.of.th;
-  flyTo(st.fr || siteFrame(st.site), 1600);
+  var B = bcam; if (!B) return;
+  var dt = Math.min(0.25, Math.max(0, t - (B.last || t))); B.last = t;
+  if (B.on && B.on.live && !flight && !follow && !REDUCED) liveStep(B.on, t, dt);
+  if (B.i < B.steps.length) {
+    var st = B.steps[B.i]; if (t < st.at) return;
+    // what the camera is on is not over yet (a car held up by people): the rest waits for it, eight seconds at most
+    if (B.i && !st.fr && (B.slip || 0) < 8 && !(B.on && st.site.of === B.on) && busyAt(B.on, t)) {
+      B.slip = (B.slip || 0) + dt; B.end += dt; sceneDur += dt * 1000;
+      for (var i = B.i; i < B.steps.length; i++) { B.steps[i].at += dt; (B.steps[i].site && !B.steps[i].site.of && B.steps[i].site.gs || []).forEach(function (g) { if (g.eng && g.eng.t0 > t) g.eng.t0 += dt; }); }
+      return;
+    }
+    B.i++; B.slip = 0; if (shoot(B, st)) B.next = t + (st.secs || 8); else if (B.i < B.steps.length) B.steps[B.i].at = Math.min(B.steps[B.i].at, t);
+    return;
+  }
+  // all shown: round again, the one seen longest ago first, and between them the whole of the scene
+  if (!B.pool || t < (B.next == null ? (B.next = B.steps[B.steps.length - 1].at + 9) : B.next)) return;
+  var left = sceneDur / 1000 - (t - scene0 / 1000); if (playing && left < 5) return;   // the next scene is about to begin
+  if (busyAt(B.on, t)) return;
+  var list = B.pool.concat(openView && !openView.hall && (B.pool.length < 2 || openView.pos.distanceTo(openView.target) < (PHONE ? 460 : 340)) ? [B.wide = B.wide || { fr: openView, secs: 7 }] : []).sort(function (a, b) { return (a.shown || 0) - (b.shown || 0); });
+  for (var k = 0; k < list.length; k++) if ((list.length < 2 || (list[k].site || list[k].fr) !== B.on && !(B.onKind && list[k].kind === B.onKind)) && shoot(B, list[k], true)) break;
+  B.next = t + (B.hall ? 11 : 10);
+}
+// would this frame be, to the eye, the one the camera has now?
+function sameShot(fr) {
+  var o = camera.position.clone().sub(controls.target), n = fr.pos.clone().sub(fr.target);
+  return fr.target.distanceTo(controls.target) < 14 && Math.abs(o.length() / userZoom / n.length() - 1) < 0.2 && Math.abs(wrapAngle(Math.atan2(o.x, o.z) - Math.atan2(n.x, n.z))) < 0.55;
+}
+function shoot(B, q, again) {   // again: going round, all of it shown once
+  if (q.late) { q.site = q.late(); if (!q.site) { q.shown = performance.now(); return false; } q.late = null; }
+  var st = q.site; q.shown = performance.now();
+  B.pool && B.pool.forEach(function (o) { if (o.site && o.site === st) o.shown = q.shown; });
+  if (again && q.fr && !B.hall && sameShot(q.fr)) return false;   // the opening view, and the camera is there already
+  if (st) {
+    if (st.who && st.who.filter(function (m) { return !m.gone && !m.away && Math.hypot(m.x - st.x, m.y - st.y) < st.r + 6; }).length < 4) return false;   // they have left since
+    if (st.live) { var pts = st.live(); st.lx = null; if (pts) { st.pts = pts; frameLive(st); } }
+    // from another side than the last look at it; or, where the camera is on the same ground now, than the one it is on
+    st.not = Math.hypot(controls.target.x - st.x, controls.target.z + st.y) < 40 ? Math.atan2(camera.position.x - controls.target.x, camera.position.z - controls.target.z) : st.th != null ? st.th : st.of ? st.of.th : null;
+  }
+  B.on = st || q.fr; B.onKind = q.kind; B.go = q.go && hallOn ? q.go : null; B.goT = 0;
+  var fr = B.go && hallGoing(hallOn, B.go) || q.fr || siteFrame(st);
+  if (again && st && sameShot(fr)) fr.pos.sub(fr.target).multiplyScalar(1.35).add(fr.target);   // the houses leave no other side: from further off
+  flyTo(fr, 1600);
+  return true;
 }
 // the scene at its end: everybody where the engagement leaves them
 function engageFinish() {
-  ENG.t0 = -1e9; bcam = null; camAfterWalk = null;
+  ENG.t0 = -1e9; bcam = null; camAfterWalk = null; if (walk) walk.legs.forEach(function (L) { L.held = 1e9; });
   GROUPS.forEach(function (g) {
     if (g.eng) g.eng.t0 = -1e9;
     if (g.carRush) { g.carRush.t = -1e9; }
@@ -5956,10 +6144,11 @@ var GEND = DAYS.map(function (d, i) { return i + 1 < DAYS.length ? GSTART[i + 1]
 function groupOf(e) { var t = ms(e.t), g = 0; for (var i = 0; i < DAYS.length; i++) if (t >= GSTART[i]) g = i; return g; }
 // how many of the points (map x, y) a camera at pos looking at target would put outside the clear part of the
 // screen (on a phone, none: the sheet moves)
-var _fitCam = null;
+var _fitCam = null, fitBox = null, fitIs = null;   // fitBox: that part, read from the page once for the whole of a search
 // the clear part of the screen, [left, right, top, bottom]: left of the card and between the title and the
 // timeline; on a phone, the full width between the title and the sheet the card sits in
 function clearBox(W, H) {
+  if (fitBox) return fitBox;
   if (PHONE) {
     var mb = document.querySelector('.mast'), pr = $('panel').getBoundingClientRect(), tr = $('tools') && $('tools').getBoundingClientRect();
     var top = mb ? Math.min(H * 0.3, mb.getBoundingClientRect().bottom + 8) : 110, bot = pr.height ? pr.top - 16 : H - 220;
@@ -5970,7 +6159,9 @@ function clearBox(W, H) {
   return [40, W - ($('panel').offsetWidth || 0) - 40, 130, H - 140];
 }
 function offClear(pos, target, pts, offs, inset) {   // the score: ten for each of the scene's own left out, one for each other
-  _fitCam = _fitCam || camera.clone(); _fitCam.copy(camera); _fitCam.position.copy(pos); _fitCam.lookAt(target); _fitCam.updateMatrixWorld(); _fitCam.updateProjectionMatrix();
+  _fitCam = _fitCam || camera.clone();
+  if (!fitBox || fitIs !== fitBox) { _fitCam.copy(camera); _fitCam.updateProjectionMatrix(); fitIs = fitBox; }
+  _fitCam.position.copy(pos); _fitCam.lookAt(target); _fitCam.updateMatrixWorld();
   if (!pts.length) return 0;
   var W = canvas.clientWidth, H = canvas.clientHeight, cb = clearBox(W, H), v = new THREE.Vector3(), n = 0, k = inset || 0;
   pts.forEach(function (q) { v.set(q[0], 0, -q[1]).project(_fitCam); var x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H; if (v.z > 1 || x < cb[0] + k || x > cb[1] - k || y < cb[2] + k || y > cb[3] - k) { n += q[3] ? 10 : 1; if (offs) offs.push(q); } });
@@ -6182,7 +6373,7 @@ function buildTimeline() {
       b.style.left = Math.max(3, Math.min(97, x)).toFixed(2) + '%';
       b.setAttribute('aria-label', dateLabel(e.t) + ', ' + clockLabel(e) + ': ' + e.title);
       b.addEventListener('click', function () { stop(); select(e.id); });
-      b.addEventListener('mouseenter', function () { showTip(b, dateLabel(e.t).replace(' 1917', '') + ' · ' + (e.tq === 'day' ? '' : hhmm(e.t) + ' · ') + typo(e.title)); });
+      b.addEventListener('mouseenter', function () { preWant = e; showTip(b, dateLabel(e.t).replace(' 1917', '') + ' · ' + (e.tq === 'day' ? '' : hhmm(e.t) + ' · ') + typo(e.title)); });
       b.addEventListener('mouseleave', hideTip);
       track.appendChild(b); tickEls[e.id] = b;
     });
@@ -6205,37 +6396,11 @@ function markTimeline() {
 }
 
 // ---------- camera ----------
-var flight = null, closeAfter = null, ctlWait = false;
+var flight = null, ctlWait = false;
 var stageLight = new THREE.PointLight(0xffd9a0, 0, 330, 1.2), STAGE_WARM = new THREE.Color(0xffd3a0), STAGE_COLD = new THREE.Color(0xa9bbdd); scene.add(stageLight);
 // While a body walks its route (the scene's action, or a long ride), the camera comes down and keeps
 // pace with it, unless the reader takes the controls. follow: {mv, d (distance), pol}
 var follow = null;
-function followMover(e) {
-  var list = movers.filter(function (mv) { return !mv.arc && mv.o.total > 650; });
-  if (!list.length) return null;
-  var reed = list.filter(function (mv) { return mv.m.who === 'reed' && (mv.m.rc === 'stated' || mv.veh); })[0];   // his walk, where he gives its way, or his ride
-  var big = list.filter(function (mv) { return mv.m.who !== 'reed' || mv.m.rc === 'stated' || mv.veh; }).sort(function (a, b) { return b.list.length - a.list.length; })[0];
-  if (!reed && !big) return null;
-  var mv = reed || big, mps = mv.o.total / Math.max(1, walkMs(e, mv.o.total) / speed / 1000);   // metres a second on screen
-  return { mv: mv, d: Math.min(PHONE ? 380 : 300, Math.max(PHONE ? 200 : 120, mps * 1.6)), pol: 1.02 };   // close enough to see the car or the column, far enough to keep up with it
-}
-// the body whose march is the scene: the largest that moves on the streets, not Reed, unless Reed's own
-// route is much the longer (the truck ride, the ambulance: his journey is the scene)
-function actionMover(e) {
-  var best = null, reed = 0;
-  movers.forEach(function (mv) {
-    if (mv.arc) return;
-    if (mv.m.who === 'reed') { reed = Math.max(reed, mv.o.total); return; }
-    var w = mv.list.length + mv.guns * 8 + (mv.veh ? 6 : 0);
-    if (mv.o.total < 80 || w < 3) return;
-    if (!best || w > best.w) best = { mv: mv, w: w };
-  });
-  if (!best && e.witness === 'seen') {   // nobody else moves: his own walk, on the streets he names ("Going up the long wooden sidewalk")
-    var rw = movers.filter(function (mv) { return mv.m.who === 'reed' && !mv.arc && mv.m.rc === 'stated' && mv.o.total >= 150 && mv.o.total <= 1500; })[0];
-    if (rw) return rw;
-  }
-  return best && !(reed > 650 && reed > 2 * best.mv.o.total) ? best.mv : null;
-}
 // a view of (x, y) from d metres, behind and to one side of the way (dx, dy) it is heading
 function frameAt(x, y, d, pol, dx, dy) {
   var cur3 = camera.position.clone().sub(controls.target), back = new THREE.Vector3(-dx, 0, dy);
@@ -6247,17 +6412,25 @@ function frameAt(x, y, d, pol, dx, dy) {
   var pos = t.clone().add(dir.multiplyScalar(Math.sin(pol) * d)); pos.y = Math.cos(pol) * d;
   return { target: t, pos: pos };
 }
+// where a scene is seen: its place; or, where Reed gives no address (his lodging), the one its moves set out from or come to
+function spotOf(e) {
+  var id = rootOf(e.loc), l = PL[id]; if (l && l.p && !l.far) return id;
+  (e.moves || []).some(function (m) { return [m.from, m.to].some(function (q) { var r = rootOf(q), p = PL[r]; if (p && p.p && !p.far) { id = r; return true; } }); });
+  return id;
+}
 function frameFor(e) {
-  var box = new THREE.Box3(), l = PL[rootOf(e.loc)] || PL[e.loc];
+  var box = new THREE.Box3(), l = PL[spotOf(e)];
   if (l && l.p && !l.far) { var c = new THREE.Vector3(l.p[0], 0, -l.p[1]); box.set(c.clone().addScalar(-300), c.clone().addScalar(300)); }
   // and the bodies it brings in, wherever they stand ("Peter-Paul Fortress has just come over to us", told at Smolny)
-  var ix = seq.indexOf(e);
-  GROUPS.forEach(function (g) { if (g.cx != null && !g.ship && g.p && g.p.from === ix) box.expandByPoint(new THREE.Vector3(g.cx, 0, -g.cy)); });
+  var ix = seq.indexOf(e), own = [];   // own: what the view must keep if it is turned after
+  function keep(x, z) { box.expandByPoint(new THREE.Vector3(x, 0, z)); own.push([x, -z, 0, true]); }
+  if (l && l.p && !l.far) own.push([l.p[0], l.p[1], 0, true]);
+  GROUPS.forEach(function (g) { if (g.cx != null && !g.ship && g.p && g.p.from === ix) keep(g.cx, -g.cy); });
   // the tour is Petrograd's: a route that leaves the city is framed only as far as the city's edge
   MOVES.forEach(function (o) {
     if (o.e === e && o.line.visible) o.pts.forEach(function (p) {
       if (p.x < EXT[0] - 400 || p.x > EXT[2] + 400 || -p.z < EXT[1] - 400 || -p.z > EXT[3] + 400) return;
-      box.expandByPoint(new THREE.Vector3(p.x, 0, p.z));
+      keep(p.x, p.z);
     });
   });
   if (box.isEmpty()) box.set(new THREE.Vector3(EXT[0], 0, -EXT[3]), new THREE.Vector3(EXT[2], 0, -EXT[1]));
@@ -6269,11 +6442,19 @@ function frameFor(e) {
   if (dir.lengthSq() < 1) dir.set(0, 0, 1);
   dir.normalize();
   var pol = dist > 2600 ? 0.6 : dist > 1500 ? 0.78 : 0.92;
-  var pos = c2.clone().add(dir.multiplyScalar(Math.sin(pol) * dist)); pos.y = Math.cos(pol) * dist;
-  return { target: c2, pos: pos };
+  var pos; function put1() { pos = c2.clone().addScaledVector(dir, Math.sin(pol) * dist); pos.y = c2.y + Math.cos(pol) * dist; }
+  put1();
+  for (var k = 0; k < 8 && offClear(pos, c2, own, null, 24) > 0; k++) {   // whichever way the camera came: in the clear part of the screen, not under the card or the timeline
+    var sh = centreShift(pos, c2, own); if (sh) c2.add(sh); if (k) dist = Math.min(80000, dist * 1.08); put1();
+  }
+  return { target: c2, pos: pos, own: own, dist: dist };
 }
 // down among the people of the scene, when there are people to see
 function closeFrame(e) {
+  fitBox = null; fitBox = clearBox(canvas.clientWidth, canvas.clientHeight);
+  try { return closeFrame1(e); } finally { fitBox = null; }
+}
+function closeFrame1(e) {
   if (hallOn && e.loc === hallOn.id && !hallOutside(e)) return hallFrame(hallOn, 'over');   // down into the hall, over the rows (unless the scene has its own outside first)
   // how far off a body still counts: the bodies the scene itself brings in, up to 700 m ("Down the
   // Voskressensky Prospect a great mass of sailors were drawn up"), the rest within 260 m
@@ -6291,7 +6472,7 @@ function closeFrame(e) {
     return movers.some(function (mv) { return mv.m.who === 'reed' && (mv.o.pts || []).some(function (p, i, a) { return i && segDist(q[0], q[1], a[i - 1].x, -a[i - 1].z, p.x, -p.z) < 60; }); });
   }
   function extent(g) { var r = 0; (g.members || []).forEach(function (m) { r = Math.max(r, Math.hypot(m.x - g.cx, m.y - g.cy)); }); return r; }
-  var id = rootOf(e.loc), l = PL[id]; if (!l || !l.p || l.far) return null;
+  var id = spotOf(e), l = PL[id]; if (!l || !l.p || l.far) return null;
   var G = openGround(id, false), tx = G ? G.sx : l.p[0], ty = G ? G.sy : l.p[1], sx = 0, sy = 0, sw = 0, farOnes = [], must = [[tx, ty, 'the place', true]];
   GROUPS.forEach(function (g) {
     if (g.cx == null || Math.hypot(g.cx - tx, g.cy - ty) > reach(g)) return;
@@ -6489,7 +6670,7 @@ function closeFrame(e) {
           pol = pp;
           for (var f = 0; f <= 0.5001; f += 0.05) for (var d = d0; ; d = Math.min(fitCap, d * 1.1)) {
             var t = new THREE.Vector3(t0.x + (lx - t0.x) * f, 0, t0.z + (-ly - t0.z) * f), p = camAt(t, d);
-            var n = offClear(p, t, own), n2 = offClear(p, t, own, null, 30);
+            var n = offClear(p, t, own), n2 = tb && n > tb.n ? 1e9 : offClear(p, t, own, null, 30);
             if (!tb || n < tb.n || (n === tb.n && (n2 < tb.n2 || (n2 === tb.n2 && d < tb.d - 1)))) tb = { n: n, n2: n2, t: t, d: d, pol: pp };
             if (d >= fitCap) break;
           }
@@ -6574,9 +6755,40 @@ function closeFrame(e) {
     }
     dir.copy(pick.dir); pol = pick.pol; target = pick.t; dist = pick.d; fitSteps = pick.steps; pos = camAt(target, dist);
   }
+  var few = lastFew(target, pos, own, starer || farOnes.some(function (q) { return q[3]; }) ? 0.5 : Math.PI);
+  if (few) { target = few.t; pos = few.p; pol = few.pol; }
   out0 = offClear(pos, target, must);
   var offNow = []; offClear(pos, target, must, offNow);
   return { target: target, pos: pos, far: farOnes.length, fit: fitSteps, off: out0, offWho: offNow.map(function (q) { return q[2] || 'point'; }), mustN: must.length, dist: Math.round(target.distanceTo(pos)), pol: +pol.toFixed(2), seen: pick ? +pick.s1.toFixed(2) : null, hidOwn: pick ? pick.bad : null, look: farOnes.filter(function (q) { return q[3] && !onReedsWay(q); }).length };
+}
+// the last few behind a corner: everybody within 320 m counted, not one in so many. From a little further round, or a little
+// steeper, the aim as it is and the distance nearly so; no more of the scene's own off the screen or at its edge than
+// before. Null if hardly anyone is hidden, or no such view shows more
+function lastFew(target, pos, own, turn) {
+  var every = [], dist = target.distanceTo(pos), FE = Math.max(2, Math.min(7, dist / 85)), P = polar(pos, target);
+  GROUPS.forEach(function (g) { if (g.cx == null || g.inside || g.ship || !g.members || Math.hypot(g.cx - target.x, g.cy + target.z) > 320) return; g.members.forEach(function (m) { if (!m.gone && !m.away) every.push([m.x, m.y, 1.5 * (m.room ? figScale(m, FE) : FE)]); }); });
+  function shutOut(p, stop) { var h = []; for (var i = 0; i < every.length && h.length <= stop; i++) if (hiddenBy(p.x, -p.z, p.y, every[i][0], every[i][1], every[i][2])) h.push(i); return h; }
+  var N = every.length, hid = shutOut(pos, 1e9); if (hid.length < 3 || hid.length < 0.01 * N) return null;
+  hid.slice().reverse().forEach(function (i) { every.unshift(every.splice(i, 1)[0]); });   // those now hidden first: a view no better for them is soon given up
+  function roof(th, pp) { return 0.05 * N * builtFrac(target.x, -target.z, Math.sin(th), -Math.cos(th), Math.min(100, Math.sin(pp) * dist)); }
+  var o0 = offClear(pos, target, own), m0 = offClear(pos, target, own, null, 24), best = { w: hid.length + roof(P.az, P.pol) };
+  function view(th, pp, w) {
+    var t = target.clone(), d = dist, p, h;
+    for (var k = 0; k < 4; k++) {
+      p = new THREE.Vector3(t.x + Math.sin(th) * Math.sin(pp) * d, Math.cos(pp) * d, t.z + Math.cos(th) * Math.sin(pp) * d);
+      h = shutOut(p, best.w - w); if (w + h.length >= best.w) return;
+      if (offClear(p, t, own) <= o0 && offClear(p, t, own, null, 24) <= m0) { best = { w: w + h.length, t: t, p: p, pol: pp }; return; }
+      var sh = centreShift(p, t, own); if (sh) t.add(sh); if (k) { d *= 1.07; w += 0.01 * N; }   // its own in the middle, and a little further back
+    }
+  }
+  for (var a = 0; a <= turn; a += 0.1) [1, -1].forEach(function (sg) {
+    if (!a && sg < 0) return;
+    [0, -0.08, -0.16, -0.24, -0.32, 0.08].forEach(function (dp) {
+      var th = P.az + sg * a, pp = P.pol + dp, w = N * (0.01 * a + 0.03 * Math.abs(dp)); if (pp < 0.34 || w >= best.w) return;
+      w += roof(th, pp); if (w < best.w) view(th, pp, w);
+    });
+  });
+  return best.t ? best : null;
 }
 // how much of the ground from (x, y) out along (dx, dy), 12 to r metres, is under buildings taller than 8 m
 function builtFrac(x, y, dx, dy, r) {
@@ -6589,11 +6801,15 @@ function builtFrac(x, y, dx, dy, r) {
 }
 // is the point (x, y) at height h hidden from a camera at (cx, cy), height ch, by a building? (map metres)
 function hiddenBy(cx, cy, ch, x, y, h) {
-  var L = Math.hypot(x - cx, y - cy); if (L < 4) return false;
+  var L = Math.hypot(x - cx, y - cy), gi = null, gj = null, cell = null; if (L < 4) return false;
   // finer near the figure, where the ray climbs past the corner of the block beside it
   for (var d = 1.5; d < Math.min(L, 260); d += d < 30 ? 1.5 : 3) {
     var f = 1 - d / L, px = cx + (x - cx) * f, py = cy + (y - cy) * f, ph = ch + (h - ch) * f; if (ph >= BTOP && ch >= h) return false;   // over every roof from here on
-    var cell = BGRID[Math.floor(px / 100) + ',' + Math.floor(py / 100)]; if (!cell) continue;
+    var ni = Math.floor(px / 100), nj = Math.floor(py / 100);
+    if (ni !== gi || nj !== gj) {   // the houses of this square of the map, and the height of the tallest
+      gi = ni; gj = nj; cell = BGRID[ni + ',' + nj]; if (cell && cell.top == null) { cell.top = 0; cell.forEach(function (r) { cell.top = Math.max(cell.top, r.h); }); }
+    }
+    if (!cell || cell.top <= ph) continue;
     for (var j = 0; j < cell.length; j++) {
       var rec = cell[j], b = rec.b, rh = hallOn && rec.id === hallOn.bid && hallOn.inStrip(px, py) ? hallOn.Hlow : rec.h;   // cut away over a hall
       if (rh > ph && px >= b[0] && px <= b[2] && py >= b[1] && py <= b[3] && inRing(rec.r, px, py) && !rec.holes.some(function (q) { return inRing(q, px, py); })) return true;
@@ -6623,7 +6839,7 @@ function flyTo(fr, dur) {
   drift = null;
   if (REDUCED || !dur) { flight = null; controls.target.copy(fr.target); camera.position.copy(fr.pos); controls.update(); driftFrom(fr, 1.2); return; }
   var A = polar(camera.position, controls.target), B = polar(fr.pos, fr.target), u = Math.hypot(fr.target.x - controls.target.x, fr.target.z - controls.target.z);
-  var F = { t0: performance.now(), dur: dur, fromT: controls.target.clone(), toT: fr.target.clone(), toP: fr.pos.clone(), A: A, B: B, u: u, turn: wrapAngle(B.az - A.az), fr: fr }, R2 = 1.7;   // rho squared: how far it draws back on the way
+  var F = { z: userZoom, t0: performance.now(), dur: dur, fromT: controls.target.clone(), toT: fr.target.clone(), toP: fr.pos.clone(), A: A, B: B, u: u, turn: wrapAngle(B.az - A.az), fr: fr }, R2 = 1.7;   // rho squared: how far it draws back on the way
   if (u > 0.4 * Math.min(A.d, B.d)) {
     var w0 = A.d, w1 = B.d, b0 = (w1 * w1 - w0 * w0 + R2 * R2 * u * u) / (2 * w0 * R2 * u), b1 = (w1 * w1 - w0 * w0 - R2 * R2 * u * u) / (2 * w1 * R2 * u);
     F.r0 = Math.log(Math.sqrt(b0 * b0 + 1) - b0); F.S = (Math.log(Math.sqrt(b1 * b1 + 1) - b1) - F.r0); F.R2 = R2;
@@ -6638,10 +6854,10 @@ function flightStep(now) {
     q = Math.max(0, Math.min(1, F.A.d / (F.R2 * F.u) * (c * Math.tanh(x) - Math.sinh(F.r0))));
   } else { q = k; d = F.A.d * Math.pow(F.B.d / F.A.d, k); }
   var over = Math.max(0, d / Math.max(F.A.d, F.B.d) - 1), pol = F.A.pol + (F.B.pol - F.A.pol) * k; pol += (0.62 - pol) * Math.min(0.85, over * 0.6);   // high over the roofs while it crosses
-  var az = F.A.az + F.turn * k;
+  var az = F.A.az + F.turn * k; d *= Math.pow(userZoom / F.z, 1 - k) * Math.pow(userZoom, k);   // closer or further off, as the reader's wheel has asked
   controls.target.lerpVectors(F.fromT, F.toT, q);
   camera.position.set(controls.target.x + Math.sin(az) * Math.sin(pol) * d, controls.target.y + Math.cos(pol) * d, controls.target.z + Math.cos(az) * Math.sin(pol) * d);
-  if (t >= 1) { controls.target.copy(F.toT); camera.position.copy(F.toP); flight = null; driftFrom(F.fr, 0.2); }
+  if (t >= 1) { controls.target.copy(F.toT); camera.position.copy(F.toP).sub(F.toT).multiplyScalar(userZoom).add(F.toT); flight = null; driftFrom(F.fr, 0.2); }
 }
 // A held view is not a frozen one: it goes slowly round, a few degrees, and a little closer, until the next shot or
 // until the reader takes the camera.
@@ -6649,18 +6865,18 @@ var drift = null, driftSide = 1;
 function driftFrom(fr, wait) {
   if (REDUCED || intro) return;
   driftSide = -driftSide; var o = polar(fr.pos, fr.target); if (o.d > 900) return;
-  drift = { t0: performance.now() + (wait || 0) * 1000, o: o, target: fr.target.clone(), turn: driftSide * (fr.hall ? 0.05 : fr.tight ? 0.16 : 0.10), push: fr.hall ? 0.03 : fr.tight ? 0.08 : 0.04, last: 0 };
+  drift = { t0: performance.now() + (wait || 0) * 1000, o: o, target: fr.target.clone(), turn: driftSide * (fr.hall ? 0.05 : fr.tight ? 0.16 : 0.10), push: fr.hall ? 0.05 : fr.tight ? 0.16 : fr.site ? 0.12 : 0.05, last: 0 };
 }
 function driftStep(now) {
   var D = drift, t = (now - D.t0) / 14000; if (t <= 0) return;
-  var k = t >= 1 ? 1 : t * t * (3 - 2 * t), az = D.o.az + D.turn * k, d = D.o.d * (1 - D.push * k), pol = D.o.pol;
+  var k = t >= 1 ? 1 : t * t * (3 - 2 * t), az = D.o.az + D.turn * k, d = D.o.d * (1 - D.push * k) * userZoom, pol = D.o.pol;
   controls.target.copy(D.target); camera.position.set(D.target.x + Math.sin(az) * Math.sin(pol) * d, D.target.y + Math.cos(pol) * d, D.target.z + Math.cos(az) * Math.sin(pol) * d);
   if (t >= 1) drift = null;
 }
 function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
 
 // ---------- walking ----------
-var walk = null, scene0 = 0, sceneDur = 0;
+var walk = null, scene0 = 0, sceneDur = 0, openView = null;
 function readMs(e) {
   var words = [e.title, e.sum, e.q].join(' ').split(/\s+/).length;
   return (words / 3.2 + 3) * 1000;   // about 190 words a minute, plus a breath
@@ -6775,9 +6991,94 @@ function startWalk(e) {
   movers = mine.map(moverOf);
   if (!mine.length) { walk = null; return; }
   var longest = Math.max.apply(null, mine.map(function (o) { return o.m.draw === 'street' ? o.total : Math.min(o.total, 3000); }));
-  walk = { t0: performance.now(), dur: walkMs(e, longest) / speed };
+  walk = { t0: performance.now(), dur: walkMs(e, longest) / speed, legs: [], leg: -1 };
   movers.forEach(function (mv) { trailTo(mv.o, 0); });
   if (REDUCED) { movers.forEach(function (mv) { mv.f = 1; fullTrail(mv.o); }); walk = null; }
+}
+
+// The walks, marches and rides of a scene go one after another, in the order the scene gives them, so that the camera
+// can go with each: Reed on his way there, then the car he watches drive off. Those that take the same way together,
+// or scatter from the same spot, go together. Where Reed gives no way (an arc) the body is there in a few
+// seconds; only to a gate on the edge of the plain does it come the last of the way on foot. And men who lie in wait for
+// a car take their places before it sets out.
+function planWalk(e) {
+  if (!walk) return;
+  var at = 0, wait = 0, legs = [], K = 1 / speed;
+  function ends(mv) { var p = mv.o.pts, q = p[p.length - 1]; return [p[0].x, -p[0].z, q.x, -q.z]; }
+  function together(a, b) {
+    if (a.arc !== b.arc) return false;
+    if (a.m.who === b.m.who && a.m.to === b.m.from) return false;   // on from where it got to
+    if (a.arc) return true;
+    var p = ends(a), q = ends(b), d0 = Math.hypot(p[0] - q[0], p[1] - q[1]), d1 = Math.hypot(p[2] - q[2], p[3] - q[3]);
+    return d0 < 130 && (d1 < 130 || a.m.who === b.m.who);
+  }
+  movers.forEach(function (mv) {
+    var L = legs[legs.length - 1]; mv.chain = null;
+    if (L && L.movers.every(function (o) { return together(o, mv); })) L.movers.push(mv); else legs.push({ movers: [mv] });
+    legs.some(function (l) { return l.movers.some(function (o) { if (o !== mv && o.m.who === mv.m.who && o.m.to === mv.m.from) { mv.chain = o; return true; } }); });
+  });
+  GROUPS.forEach(function (g) { if (g.eng && !g.eng.flee && (g.carRush || (g.foe && g.foe.arrival))) { g.eng.t0 = walk.t0 / 1000 + 2.2; wait = Math.max(wait, 2.2 + g.eng.dur); } });
+  at = Math.min(9000, wait * 1000);
+  var after = peopleAt(e);   // more to see when it is over
+  legs.forEach(function (L, i) {
+    var tot = 0, arc = L.movers[0].arc, gate = false, reed = L.movers.every(function (mv) { return mv.m.who === 'reed'; }), ms;
+    L.movers.forEach(function (mv) {
+      tot = Math.max(tot, mv.o.total); if (!arc) return;
+      var q = ends(mv), op = outpostAt(q[2], q[3]); if (op && op[4] != null && !mv.veh && mv.list.length > 3) gate = true;
+    });
+    if (arc) ms = gate ? 12000 : 4200;
+    else {
+      ms = walkMs(e, tot);
+      if (legs.length > 1 || after) ms = Math.min(ms, Math.max(reed && L.movers.every(function (mv) { return mv.m.rc === 'inferred'; }) ? 8000 : 10000, tot / 45 * 1000));   // not so long that what it leads to waits; no faster than 45 m a second over the map
+      ms = Math.max(ms, Math.min(6000, 2500 + tot * 25));
+    }
+    if (i && !arc) at += 1300 * K;   // the camera is there first
+    L.a = at; L.b = at = at + ms * K; L.total = tot; L.arc = arc;
+    // whom the camera goes with: the largest body, or Reed
+    L.star = null; if (!arc) L.movers.forEach(function (mv) { var w = mv.m.who === 'reed' ? 2 : mv.list.length + mv.guns * 8 + (mv.veh ? 6 : 0); if (mv.o.total >= 45 && (!L.star || w > L.star.w)) L.star = { mv: mv, w: w }; });
+    L.star = L.star && L.star.mv;
+    L.scatter = !arc && L.movers.length > 1 && (function () { var q = L.movers.map(ends); return q.some(function (a) { return Math.hypot(a[2] - q[0][2], a[3] - q[0][3]) > 130; }); })();   // cabs off every way at once: seen from one place
+  });
+  walk.legs = legs; walk.dur = Math.max(1, at); walk.leg = -1;
+  legStep(0);
+}
+// each mover's place on its way, `w` milliseconds into the walks. A vehicle held up by people is not there yet: the body laid out
+// at its end takes its place only when it is
+function legStep(w) {
+  walk.legs.forEach(function (L) {
+    var f = Math.max(0, Math.min(1, (w - L.a) / Math.max(1, L.b - L.a))), g = f >= 1 ? 1 : gait(f, L.b - L.a);
+    L.movers.forEach(function (mv) { mv.f = g >= 1 && mv.veh && mv.handover && mv.lag > 0.6 && (L.held || 0) < 8000 && w < walk.dur + 9000 ? 0.999 : g; mv.off = !!(mv.chain && mv.chain.f < 1); if (mv.chain && g > 0) mv.chain.off = true; });   // one man walking on: seen once
+  });
+}
+function peopleAt(e) { return GROUPS.some(function (g) { return g.cx != null && !g.reed && near(g.place, e.loc, 260); }); }
+function legAt(w) { for (var i = walk.legs.length - 1; i >= 0; i--) if (w >= walk.legs[i].a - (i ? 1300 / speed : 0)) return i; return -1; }
+// the camera goes with a leg: down to where it sets out, before a march so that it comes on, behind and beside a vehicle or
+// Reed; the faster it goes, the further off
+function followLeg(L, e, instant, over) {
+  var mv = L.star; if (!mv) return false;
+  if (L.scatter) {
+    var ps = [], cx = 0, cy = 0, r = 0; L.movers.forEach(function (o) { (PHONE ? [0, 40, 80, 120] : [0, 40, 80, 130, 180]).forEach(function (d) { if (d > o.o.total) return; var q = pointAt(o.o, d); ps.push([q.a.x + (q.b.x - q.a.x) * q.t, -(q.a.z + (q.b.z - q.a.z) * q.t)]); }); });
+    ps.forEach(function (q) { cx += q[0] / ps.length; cy += q[1] / ps.length; }); ps.forEach(function (q) { r = Math.max(r, Math.hypot(q[0] - cx, q[1] - cy)); });
+    var fr = siteFrame({ x: cx, y: cy, r: r, pts: ps });
+    for (var k = 0; k < 10 && offClear(fr.pos, fr.target, ps); k++) fr.pos.sub(fr.target).multiplyScalar(1.1).add(fr.target);
+    follow = null; flyTo(fr, instant ? 0 : 1600); return true;
+  }
+  var a0 = mv.o.pts[0], a1 = mv.o.pts[mv.o.pts.length - 1], mps = mv.o.total / Math.max(1, (L.b - L.a) / 1000), reed = mv.m.who === 'reed' && !mv.veh, long = mv.m.who === 'reed' && (mv.o.total > 1500 || !!mv.veh);
+  var d = long ? Math.min(PHONE ? 380 : 300, Math.max(PHONE ? 200 : 120, mps * 1.6)) : reed ? Math.max(PHONE ? 150 : 74, Math.min(PHONE ? 190 : 110, mps * 2.4)) : PHONE ? 190 : mv.veh ? 88 : 96;
+  if (mv.veh && !long) d = Math.max(d, Math.min(PHONE ? 220 : 125, mps * 1.1));
+  follow = { mv: mv, d: d, pol: mv.veh ? 1.0 : 1.08, mps: mps };
+  if (over && long) { flyTo(frameFor(e), instant ? 0 : 1800); return true; }   // a long ride: its whole way first
+  var sgn = mv.veh || reed ? 1 : -1, hx = (a1.x - a0.x) * sgn, hy = -(a1.z - a0.z) * sgn;
+  // from the side from which the houses hide the least of the way, turning as little as will do
+  var f0 = frameAt(a0.x, -a0.z, d, follow.pol, hx, hy), h0 = Math.atan2(f0.pos.x - f0.target.x, f0.pos.z - f0.target.z), best = null, hh = Math.cos(follow.pol) * d, rr = Math.sin(follow.pol) * d;
+  [0, 1, -1, 2, -2, 3, -3, 4].forEach(function (k) {
+    var th = h0 + k * Math.PI / 4, n = 0; [0, 0, 0.12, 0.25, 0.4, 0.55, 0.7, 0.85, 1].forEach(function (f) { var q = pointAt(mv.o, f * mv.o.total), x = q.a.x + (q.b.x - q.a.x) * q.t, y = -(q.a.z + (q.b.z - q.a.z) * q.t); if (hiddenBy(x + Math.sin(th) * rr, y - Math.cos(th) * rr, hh, x, y, 3)) n++; });
+    n += Math.abs(k) * 0.35; if (!best || n < best.n) best = { n: n, th: th };
+  });
+  f0 = { target: new THREE.Vector3(a0.x, 0, a0.z), pos: new THREE.Vector3(a0.x + Math.sin(best.th) * rr, hh, a0.z + Math.cos(best.th) * rr) };
+  if (hiddenBy(f0.pos.x, -f0.pos.z, f0.pos.y, a0.x, -a0.z, 3)) { follow.steep = true; follow.hd = best.th; f0.pos.set(a0.x + Math.sin(best.th) * Math.sin(0.42) * d, Math.cos(0.42) * d, a0.z + Math.cos(best.th) * Math.sin(0.42) * d); }   // out of a courtyard: from above
+  flyTo(f0, instant ? 0 : 1600);
+  return true;
 }
 
 // ---------- off the map ----------
@@ -6836,32 +7137,25 @@ function select(id, opts) {
   // a ride of Reed's with no route (an arc: he just turns up), or on a route of ours, is not the scene when
   // there are people at its place to look at
   var close = closeFrame(e), long = MOVES.some(function (o) { return o.e === e && !o.m.done && o.line.visible && o.total > 650 && !(o.m.draw !== 'street' && (local || people)) && !(o.m.who === 'reed' && o.m.rc !== 'stated' && people && !VEH[o.m.mode]); });   // a ride of his by car is followed, wherever it goes
-  var act = REDUCED ? null : actionMover(e);
-  closeAfter = null; follow = null;
-  if (act) {
-    // the scene's own action is a body on the move ("came through the Red Arch at a jingling trot"):
-    // the camera picks it up where it sets out, keeps pace with it, then comes down to the scene
-    var a0 = act.o.pts[0], a1 = act.o.pts[act.o.pts.length - 1];
-    follow = { mv: act, d: PHONE ? 190 : act.veh ? 88 : 96, pol: act.veh ? 1.0 : 1.08 };   // before a march, so that it comes on; behind and beside a vehicle
-    var hx = (a1.x - a0.x) * (act.veh ? 1 : -1), hy = -(a1.z - a0.z) * (act.veh ? 1 : -1);
-    var f0 = frameAt(a0.x, -a0.z, follow.d, follow.pol, hx, hy); if (hiddenBy(f0.pos.x, -f0.pos.z, f0.pos.y, a0.x, -a0.z, 3)) { follow.steep = true; f0 = frameAt(a0.x, -a0.z, follow.d, 0.42, hx, hy); }   // out of a courtyard: from above
-    flyTo(f0, opts.instant ? 0 : 1800);
-    // then down to the scene, if that is where it ends, or it has gone on out of it, or Reed watched it from
-    // there; else it stays with the body where it got to
-    closeAfter = close && (act.fileOn || e.witness === 'seen' || Math.hypot(close.target.x - a1.x, close.target.z - a1.z) < 150) ? close : null;
-  } else if (close && !long) flyTo(close, opts.instant ? 0 : 1800);
-  else {
-    flyTo(frameFor(e), opts.instant ? 0 : 1800);
-    follow = REDUCED ? null : followMover(e);
-    // after a followed ride, stay where it ended unless the scene's place has people to look at
-    closeAfter = follow && !GROUPS.some(function (g) { return g.cx != null && !g.reed && near(g.place, e.loc, 260); }) ? null : close;
+  follow = null; bcam = null; camAfterWalk = null; userZoom = 1; setMine(false);
+  planWalk(e);
+  var legs = walk ? walk.legs : [], went = false;
+  if (legs.some(function (L) { return L.star; })) {
+    // somebody walks, marches or rides on the streets: the camera goes with each in turn, then comes down to the scene
+    camAfterWalk = { e: e };
+    if (legs[0].star && legs[0].a < 100) { walk.leg = 0; went = followLeg(legs[0], e, opts.instant, true); }
   }
+  if (!went) {   // the whole of it first
+    var whole = close && !(long && !camAfterWalk) ? close : frameFor(e), few = whole === close || whole.dist > 2600 ? null : lastFew(whole.target, whole.pos, whole.own, 1.6);   // from further off nobody can be told from the roofs
+    flyTo(few ? { target: few.t, pos: few.p } : whole, opts.instant ? 0 : 1800);
+  }
+  openView = close;
   scene0 = performance.now();
-  sceneDur = Math.max((walk ? walk.dur : 0) + 3500 / speed, readMs(e) / speed, ENG.dur ? (ENG.dur + 4.5) * 1000 : 0);   // the fight plays out, at its own pace whatever the speed (the speed is the walks')
-  bcam = null; camAfterWalk = null; dayCard(e, opts);
-  if (follow || act || (walk && movers.some(function (mv) { return !mv.arc && !mv.m.done && mv.o.total > 30; }))) camAfterWalk = { e: e };   // close in when the walks and rides on the streets are done, where they end
-  else sceneCam(e, scene0 / 1000 + (opts.instant ? 0.3 : 4.2), sceneDur / 1000 - 4.2);   // the opening frame held a moment before the close shots
-  if (bcam) sceneDur = Math.max(sceneDur, (bcam.steps[bcam.steps.length - 1].at - scene0 / 1000 + 4) * 1000);
+  var opens = (opts.instant ? 0.3 : (flight ? flight.dur / 1000 : 0) + 2.4), arcs = walk && !camAfterWalk && !legs.some(function (L) { return L.b - L.a > 8000 / speed; }) ? walk.dur / 1000 + 0.2 : 0;   // the opening frame held a moment, and till those it waits for are there
+  sceneDur = Math.max((walk ? walk.dur : 0) + 3500 / speed, readMs(e) / speed);
+  dayCard(e, opts);
+  if (camAfterWalk) sceneDur = Math.max(sceneDur, walk.dur + 1000 * planShots(e).secs);
+  else { sceneCam(e, scene0 / 1000 + Math.max(opens, opts.instant ? 0 : arcs)); if (bcam) sceneDur = Math.max(sceneDur, (bcam.end - scene0 / 1000) * 1000); }
   try { history.replaceState(null, '', '#' + e.id); } catch (err) { }
 }
 function step(dir) { var i = seq.indexOf(cur) + dir; if (i < 0 || i >= seq.length) return false; select(seq[i].id); return true; }
@@ -6878,7 +7172,7 @@ function play() {
 function stop() { playing = false; setPlayIcon(); $('prog').hidden = true; }
 function setSpeed(v) {
   var now = performance.now(), r = speed / v;
-  if (walk) { var f = (now - walk.t0) / walk.dur; walk.dur *= r; walk.t0 = now - f * walk.dur; }
+  if (walk) { var f = (now - walk.t0) / walk.dur; walk.dur *= r; walk.t0 = now - f * walk.dur; walk.legs.forEach(function (L) { L.a *= r; L.b *= r; }); }
   var g = (now - scene0) / sceneDur; sceneDur *= r; scene0 = now - g * sceneDur;
   speed = v; $('b-speed').textContent = (v === 0.5 ? '½' : v) + '×';
 }
@@ -7048,7 +7342,40 @@ window.addEventListener('keydown', function (ev) {
   else if (ev.key === 'ArrowLeft') { stop(); step(-1); ev.preventDefault(); }
   else if (ev.key === ' ' && tag !== 'BUTTON') { playing ? stop() : play(); ev.preventDefault(); }
 });
-controls.addEventListener('start', function () { flight = null; drift = null; closeAfter = null; follow = null; bcam = null; camAfterWalk = null; if (intro) intro.user = true; });
+// The reader's hand on the map. A click is not a wish to steer, and the wheel only asks for the same shots closer or further
+// off: the camera goes on with the scene. A drag, or two fingers, takes it, until the button gives it back.
+var mine = false, userZoom = 1, grab = null, camBtn = $('t-cam');
+function setMine(on) { mine = on; camButton(); }
+function takeCamera() {
+  flight = null; drift = null; follow = null; bcam = null; camAfterWalk = null; if (intro) intro.user = true;
+  if (cur && !intro) { setMine(true); if (!walk) releaseFights(performance.now() / 1000 + 0.2); }
+}
+function directed() { return !!cur && !intro && !mine && !!(flight || drift || follow || bcam || camAfterWalk); }
+canvas.addEventListener('pointerdown', function (ev) { grab = grab ? { two: true } : { x: ev.clientX, y: ev.clientY }; });
+window.addEventListener('pointermove', function (ev) { if (grab && !mine && (grab.two || Math.hypot(ev.clientX - grab.x, ev.clientY - grab.y) > 5)) { takeCamera(); grab = null; } });
+['pointerup', 'pointercancel'].forEach(function (k) { window.addEventListener(k, function () { grab = null; }); });
+canvas.parentElement.addEventListener('wheel', function (ev) {
+  if (ev.target !== canvas || !directed()) return;
+  ev.preventDefault(); ev.stopPropagation();
+  var was = userZoom, d0 = camera.position.distanceTo(controls.target); userZoom = Math.max(0.35, Math.min(3.5, userZoom * Math.pow(ev.deltaY > 0 ? 1 / 0.95 : 0.95, 1.2)));
+  if (d0 * userZoom / was < 16) userZoom = was;
+  else if (!flight && !follow) camera.position.sub(controls.target).multiplyScalar(userZoom / was).add(controls.target);
+}, { capture: true, passive: false });
+// the button: "Follow the scene" while the reader has the camera; "Watch again" once what happens in the scene is over
+function camButton() {
+  if (!camBtn) return;
+  var over = !mine && !!cur && !intro && !REDUCED && !playing && !walk && !camAfterWalk && bcam && bcam.i >= bcam.steps.length && performance.now() - scene0 > sceneDur - 1500 && sceneMoves();
+  var txt = mine ? 'Follow the scene' : over ? 'Watch again' : '';
+  if (camBtn.dataset.k !== txt) { camBtn.dataset.k = txt; camBtn.hidden = !txt; camBtn.textContent = txt; chromeCache = null; }
+}
+function sceneMoves() { return movers.length > 0 || !!hallOn || GROUPS.some(function (g) { return g.eng || g.assault || g.carRush; }); }
+camBtn.onclick = function () {
+  if (!mine) { select(cur.id); return; }
+  setMine(false); userZoom = 1;
+  if (walk && walk.legs.some(function (L) { return L.star; })) { camAfterWalk = { e: cur }; walk.leg = -2; return; }
+  var H0 = hallOn && hallOn.t0; sceneCam(cur, performance.now() / 1000 + 0.05);
+  if (H0 != null && H0 > -1e8 && hallOn) { var by = hallOn.t0 - H0; hallOn.t0 = H0; if (bcam) { bcam.steps.forEach(function (q) { q.at -= by; }); bcam.end -= by; while (bcam.steps.length > 1 && bcam.steps[1].at < performance.now() / 1000) bcam.steps.shift(); } }   // the hall goes on where it had got to
+};
 
 // ---------- introduction ----------
 var intro = null, INTRO_KEY = 'tendays-intro-seen';
@@ -7142,10 +7469,12 @@ function frame(now) {
   if (intro) introFrame(now);
   if (flight) {
     flightStep(now);
+  } else if (bcam && bcam.go && hallOn) {
+    hallGoStep(now);
   } else if (drift && !follow) {
     driftStep(now);
   } else if (follow && walk && follow.mv.lx != null) {
-    var real = Math.min(2, (now - (follow.last || now)) / 1000), kf = 1 - Math.exp(-real * 2.2), kt = 1 - Math.exp(-real * 6); follow.last = now;
+    var real = Math.min(2, (now - (follow.last || now)) / 1000), kf = 1 - Math.exp(-real * 2.2), kt = 1 - Math.exp(-real * (6 + 0.2 * (follow.mps || 0))); follow.last = now;
     // close on its heels: the aim keeps up with a fast ride, the height and distance ease in
     // where it will be this frame (its place is from the last one; on a slow device a fast ride would leave the picture)
     var pv = follow.pv, vx = 0, vy = 0;
@@ -7154,7 +7483,7 @@ function frame(now) {
     var want = new THREE.Vector3(follow.mv.lx + vx * real, 0, -(follow.mv.ly + vy * real)), off = camera.position.clone().sub(controls.target);
     var flat = new THREE.Vector3(off.x, 0, off.z); if (flat.lengthSq() < 1) flat.set(0, 0, 1);
     flat.normalize();
-    var dd = off.length() + (follow.d - off.length()) * kf, pp = Math.acos(Math.max(-1, Math.min(1, off.y / off.length())));
+    var dd = off.length() + (follow.d * userZoom - off.length()) * kf, pp = Math.acos(Math.max(-1, Math.min(1, off.y / off.length())));
     pp += ((follow.steep ? Math.min(follow.pol, 0.42) : follow.pol) - pp) * kf;
     follow.chk = (follow.chk || 0) - real;
     if (follow.chk <= 0) {   // twice a second: hidden behind the houses? then round to a side it can be seen from
@@ -7183,28 +7512,33 @@ function frame(now) {
   Object.keys(pinMeshes).forEach(function (k) { var p = pinMeshes[k]; p.visible = camD > 420;   // close in, the place is its people
     p.scale.y = p.scale.x = p.scale.z = (cur && k === rootOf(cur.loc) ? 1.5 : (dayLocs[k] ? 1 : 0.7)) * psc; });
   if (walk) {
-    var f = Math.min(1, (now - walk.t0) / walk.dur), s = gait(f, walk.dur);
-    movers.forEach(function (mv) { mv.f = s; trailTo(mv.o, mv.veh && mv.vd != null && mv.o.total ? Math.min(s, mv.vd / mv.o.total) : s); });   // a vehicle's route draws itself behind the vehicle, not ahead of it
-    var heldUp = f >= 1 && now - walk.t0 < walk.dur + 8000 && movers.some(function (mv) { return mv.veh && mv.lag > 1; });   // a car still held up by people
-    if (f >= 1 && !heldUp) {
-      movers.forEach(function (mv) { mv.f = 1; fullTrail(mv.o); if (mv.veh) { mv.vd = null; mv.atEnd = true; } }); walk = null;   // held up past the wait: put at its journey's end
+    var w = now - walk.t0, li = legAt(w), Lg = walk.legs[li];
+    // a car still held up by people at the end of its way: the next to set out wait for it (eight seconds at most)
+    if (Lg && w >= Lg.b && w < walk.dur + 9000 && (Lg.held || 0) < 8000 && Lg.movers.some(function (mv) { return mv.veh && mv.lag > 1; })) { var hd = Math.min(250, now - (walk.last || now)); Lg.held = (Lg.held || 0) + hd; walk.t0 += w - Lg.b; w = Lg.b; }
+    walk.last = now;
+    legStep(w);
+    movers.forEach(function (mv) { trailTo(mv.o, mv.veh && mv.vd != null && mv.o.total ? Math.min(mv.f, mv.vd / mv.o.total) : mv.f); });   // a vehicle's route draws itself behind the vehicle, not ahead of it
+    if (camAfterWalk && li !== walk.leg && li >= 0) { walk.leg = li; if (Lg.star) followLeg(Lg, cur); else if (follow) follow = null; }   // on to the next
+    if (w >= walk.dur && !(Lg && Lg.held && Lg.held < 8000 && Lg.movers.some(function (mv) { return mv.veh && mv.lag > 1; }))) {
+      var over = camAfterWalk && cur === camAfterWalk.e && !REDUCED, went = follow && follow.mv;
+      movers.forEach(function (mv) { mv.f = 1; mv.off = movers.some(function (o) { return o.chain === mv; }); fullTrail(mv.o); if (mv.veh) { mv.vd = null; mv.atEnd = true; } }); walk = null;   // held up past the wait: put at its journey's end
       if (now - scene0 + 3500 / speed > sceneDur) sceneDur = now - scene0 + 3500 / speed;   // a walk that ran late: the scene still has its time after it
       if (ctlWait) { ctlWait = false; applyControl(cur.t); hereGlow(); }   // the change of hands, and the scene's own building still lit
-      if (camAfterWalk && cur === camAfterWalk.e && !REDUCED) {   // the walk done, down close to the scene, or to where the ride ended
-        var endAt = closeAfter ? null : movers.filter(function (mv) { return follow && mv === follow.mv; }).map(function (mv) { var q = mv.o.pts[mv.o.pts.length - 1]; return [q.x, -q.z]; });
-        sceneCam(cur, now / 1000 + 0.1, Math.max(6, (sceneDur - (now - scene0)) / 1000), endAt && endAt.length ? endAt : null);
-        if (bcam) sceneDur = Math.max(sceneDur, (bcam.steps[bcam.steps.length - 1].at + 4) * 1000 - scene0);   // and the scene lasts till they are over
-        if (!bcam && closeAfter && !flight) flyTo(closeAfter, 2400);
-        camAfterWalk = null;
-      } else if (closeAfter && !flight) flyTo(closeAfter, 2400);   // the walk done, down to the scene
-      closeAfter = null; follow = null;
+      follow = null; camAfterWalk = null;
+      if (over) {   // the walks done, down close to the scene, or to where the ride ended
+        var q9 = went && went.o.pts[went.o.pts.length - 1], people9 = peopleAt(cur);
+        sceneCam(cur, now / 1000 + 0.1, q9 && !people9 ? [[q9.x, -q9.z]] : null);
+        if (bcam) sceneDur = Math.max(sceneDur, bcam.end * 1000 - scene0);   // and the scene lasts till they are over
+        else if (openView && !flight) flyTo(openView, 2400);
+      } else if (ENG.t0 === Infinity) releaseFights(now / 1000 + 0.4);   // the reader has the camera: the fight does not wait for it
     }
   } else if (playing && now - scene0 > sceneDur) {
     if (!step(1)) stop();
   }
   if (playing) $('prog-i').style.width = (Math.min(1, (now - scene0) / sceneDur) * 100).toFixed(2) + '%';
   darkNow = !!(lightTarget && lightTarget.el < 1);
-  battleCamStep(now / 1000); engage(now / 1000, FS); drawPeople(now, FS); battle(now / 1000, FS); drawLamps(now / 1000, controls.target.x, -controls.target.z, cur); drawFx(now / 1000, FS);
+  if (cur && !flight && !intro && now - scene0 > 900) layAhead();
+  battleCamStep(now / 1000); if ((now - scene0) % 500 < 40) camButton(); engage(now / 1000, FS); drawPeople(now, FS); battle(now / 1000, FS); drawLamps(now / 1000, controls.target.x, -controls.target.z, cur); drawFx(now / 1000, FS);
   // after dark the scene's own ground is lit, so that its people can be seen: a pool of light round where the
   // camera looks, wider as it draws back, dimmer and colder where Reed says there was none
   var unlit = darkNow && cur && !hallOn && UNLIT.some(function (u) { return cur.t >= u[3] && cur.t < u[4] && Math.hypot(controls.target.x - u[0], -controls.target.z - u[1]) < u[2]; });
@@ -7263,12 +7597,13 @@ if (/[?&]debug\b/.test(location.search)) window.__td = { renderer: renderer, sce
   hallFloor: function (x, y, top) { if (!hallOn || !hallOn.shell) return null; hallOn.shell.updateMatrixWorld(true); var hit = new THREE.Raycaster(new THREE.Vector3(x, top, -y), new THREE.Vector3(0, -1, 0)).intersectObjects(hallOn.shell.children, false)[0]; return hit ? hit.point.y : null; },   // the height of what is drawn under a point, below `top`
   shots: function () { var s = cur ? sceneSites(cur) : [], out = []; s.forEach(function (st) { var a = siteFrame(st), c = closer(st, cur); out.push([a.seen, a.pol, st.pts.length, Math.round(st.r)]); if (c) { c.not = st.th; a = siteFrame(c); out.push([a.seen, a.pol, c.pts.length, Math.round(c.r), 'near']); } }); return out; },   // the share of its people each close shot shows
   hallShots: function () { if (!hallOn || !cur) return null; var keep = hallOn.t0; hallCam(hallOn, cur, performance.now() / 1000); var start = hallOn.t0; hallOn.t0 = keep; var b = bcam; bcam = null; if (b) b.start = start; return b; },
+  wide: function () { return frameFor(cur); },   // the view of the whole of the scene, from where the camera now is
   clearBox: function () { return clearBox(canvas.clientWidth, canvas.clientHeight); },   // the clear part of the screen the frames fit to, [x0, x1, y0, y1]
   hallGo: function (secs) { if (hallOn) hallOn.t0 = performance.now() / 1000 - secs; },   // the hall's clock, as if the camera came down `secs` ago
   finish: function () { if (walk) walk.t0 = -1e9; movers.forEach(function (mv) { mv.vd = null; mv.lag = 0; }); engageFinish(); }, groups: function () { return GROUPS; }, letters: function () { return Object.keys(letterPool).map(function (t) { return t + ':' + letterPool[t].map(function (g) { return g.visible + '@' + g.position.x.toFixed(0) + ',' + g.position.z.toFixed(0); }).join(';'); }); }, flyClose: function () { var c = cur && closeFrame(cur); if (c) flyTo(c, 0); }, frame: function () { var c = cur && closeFrame(cur); return c && { far: c.far, look: c.look, fit: c.fit, off: c.off, offWho: c.offWho, mustN: c.mustN, dist: c.dist, pol: c.pol, seen: c.seen, hidOwn: c.hidOwn, hall: !!c.hall, x: c.target.x, y: -c.target.z }; },
-  movers: function () { return movers; }, openWho: function (r) { openWho(r); }, trains: function () { return trains.map(function (T) { return { n: T.n, total: Math.round(T.r.total), a: T.r.pts[0].map(Math.round), b: T.r.pts[T.r.pts.length - 1].map(Math.round) }; }); }, still: function () { drift = null; follow = null; closeAfter = null; bcam = null; camAfterWalk = null; }, wallAt: wallAt, insts: function () { return instList; }, walk: function () { return walk && { dur: walk.dur, at: performance.now() - walk.t0 }; }, cur: function () { return cur; }, arm: function () { armFights(); }, hold: function (id) { return holdAt(id, cur.t); }, blocOf: blocOf, AC: AC,
+  movers: function () { return movers; }, openWho: function (r) { openWho(r); }, trains: function () { return trains.map(function (T) { return { n: T.n, total: Math.round(T.r.total), a: T.r.pts[0].map(Math.round), b: T.r.pts[T.r.pts.length - 1].map(Math.round) }; }); }, still: function () { drift = null; follow = null; bcam = null; camAfterWalk = null; }, wallAt: wallAt, sees: function (x, y, h) { return !hiddenBy(camera.position.x, -camera.position.z, camera.position.y, x, y, h); }, follow: function () { return follow; }, flying: function () { return !!flight; }, scene0: function () { return scene0; }, insts: function () { return instList; }, walk: function () { return walk && { dur: walk.dur, at: performance.now() - walk.t0 }; }, cur: function () { return cur; }, arm: function () { armFights(); }, hold: function (id) { return holdAt(id, cur.t); }, blocOf: blocOf, AC: AC,
   // stage the open scene again with Reed's words for its bodies changed: {who: {form, fire, assault, ...}}
-  restage: function (spec) { var idx = seq.indexOf(cur); (S.presence || []).forEach(function (p) { if (spec[p.who] && p.from <= idx && (p.to == null || idx < p.to) && near(p.place, cur.loc, 300)) { Object.assign(p, spec[p.who]); p.from = idx; } }); stageScene(cur); return GROUPS.map(function (g) { return g.label + (g.form ? ':' + g.form : '') + (g.fire ? ' fire=' + g.fire : '') + (g.secs ? ' secs=' + g.secs.length : '') + (g.windows ? ' windows=' + g.windows.length : '') + ' n=' + (g.members || []).length; }).join('; '); },
+  pre: function () { var o = {}; Object.keys(PRE).forEach(function (k) { o[k] = PRE[k].i >= PRE[k].places.length; }); return o; }, restage: function (spec) { PRE = {}; var idx = seq.indexOf(cur); (S.presence || []).forEach(function (p) { if (spec[p.who] && p.from <= idx && (p.to == null || idx < p.to) && near(p.place, cur.loc, 300)) { Object.assign(p, spec[p.who]); p.from = idx; } }); stageScene(cur); releaseFights(performance.now() / 1000 + 1.4); return GROUPS.map(function (g) { return g.label + (g.form ? ':' + g.form : '') + (g.fire ? ' fire=' + g.fire : '') + (g.secs ? ' secs=' + g.secs.length : '') + (g.windows ? ' windows=' + g.windows.length : '') + ' n=' + (g.members || []).length; }).join('; '); },
   // run the fighting for the last `secs` seconds at 60 frames a second, as a real browser would, so a slow test renderer shows its steady state
   fight: function (secs) { var T = performance.now() / 1000, FS = Math.max(2.0, Math.min(7, camera.position.distanceTo(controls.target) / 85)); fightLast = 0; for (var t = T - secs; t < T; t += 1 / 60) { battle(t, FS); drawFx(t, FS); } return puffs.length; } };
 // in a Claude artifact viewer, keep the open scene across republishes

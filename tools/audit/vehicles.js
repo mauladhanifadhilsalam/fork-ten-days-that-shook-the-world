@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// node tools/audit/vehicles.js [--secs 14] [--only ID,ID] — vehicles and what is in their way, as the scenes
+// node tools/audit/vehicles.js [--only ID,ID] — vehicles and what is in their way, as the scenes
 // play: every scene with a vehicle moving (on a route, coming up into a fight, or patrolling), from the scene
-// before, sampled four times a second for --secs seconds. For each moving vehicle in each sample:
+// before, whole and ten seconds more, sampled four times a second. For each moving vehicle in each sample:
 //   inside   someone stands inside its drawn outline
 //   overlap  its outline overlaps a gun, barricade, trench, heap, fire or other vehicle
 //   held     it is stopped by someone or something in its way
@@ -10,11 +10,11 @@
 // Exits 1 if, over all samples, more than 2.5% have someone inside, 1% overlap something, or 15% are held,
 // or if any vehicle is still short of its end after its walk.
 'use strict';
-const { open, play, sceneIds } = require('./page');
+const { open, watch, sceneIds } = require('./page');
 const LIMITS = { inside: 0.025, overlap: 0.01, held: 0.15 };
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 (async () => {
-  const secs = +opt('--secs', 14), all = sceneIds(), { page, errors, close } = await open({ hash: all[0], norender: true });
+  const all = sceneIds(), { page, errors, close } = await open({ hash: all[0], norender: true, clock: true });
   let ids = opt('--only') ? opt('--only').split(',') : [];
   if (!ids.length) for (const id of all) {   // the scenes with a vehicle that moves
     if (await page.evaluate((id) => { const td = window.__td; td.select(id, { instant: true });
@@ -22,12 +22,8 @@ const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k);
   }
   const T = { samples: 0, inside: 0, overlap: 0, held: 0, late: 0 }, rows = [];
   for (const id of ids) {
-    await play(page, id, all);
-    await page.evaluate(() => { window.__va = { samples: 0, inside: 0, overlap: 0, held: 0, last: {}, walkEnd: null, late: 0 }; });
-    for (let k = 0; k < secs * 4; k++) {
-      await page.waitForTimeout(250);
-      await page.evaluate(() => {
-        const td = window.__td, V = window.__va, C = 2, folk = td.folk(), HL = td.halfLen;
+    const v = await watch(page, id, all, { samples: 0, inside: 0, overlap: 0, held: 0, last: {}, walkEnd: null, late: 0 }, (V) => {
+        const td = window.__td, C = 2, folk = td.folk(), HL = td.halfLen;
         const OB = td.obst || { barricade: [2.9, 0.65], barricade2: [2.9, 0.65], gun: [0.9, 1.9], mg: [0.45, 0.7], armoured: [1.05, 2.7], truck: [1.05, 2.9], car: [0.95, 2.3], cab: [0.8, 2.4], trench: [3.0, 1.0], logs: [0.8, 0.8], rifles: [0.9, 0.9] };
         const HW = td.halfW || { car: 0.95, truck: 1.05, armoured: 1.05, cab: 0.8, tram: 1.2 };
         // boxes a tenth smaller than drawn, so grazing does not count
@@ -37,7 +33,7 @@ const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k);
         const inBox = (B, x, y) => { const dx = x - B.x, dy = y - B.y; return Math.abs(dx * B.ax[0] + dy * B.ax[1]) < B.w && Math.abs(dx * B.bx[0] + dy * B.bx[1]) < B.l; };
         const cars = [], things = [];
         td.movers().forEach(mv => {
-          if (!mv.veh || mv.arc || mv.lx == null || (mv.handover && mv.f >= 1)) return;
+          if (!mv.veh || mv.arc || mv.lx == null || (mv.handover && mv.f >= 1)) return;   // handed over: the one standing there is drawn now
           const L = V.last[mv.m.who + mv.m.from]; let yaw = mv.yawNow;
           if (yaw == null && L && Math.hypot(mv.lx - L[0], mv.ly - L[1]) > 0.05) yaw = Math.atan2(mv.lx - L[0], -(mv.ly - L[1]));
           if (yaw == null) yaw = L ? L[2] : 0; V.last[mv.m.who + mv.m.from] = [mv.lx, mv.ly, yaw];
@@ -56,9 +52,7 @@ const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k);
           if (folk.some(f => !f.walker && f.m && f.m.pose !== 'fallen' && inBox(c.B, f.x, f.y))) V.inside++;
           if (things.some(p => p.pr !== c.self && hit(c.B, p.B))) V.overlap++;
         });
-      });
-    }
-    const v = await page.evaluate(() => window.__va);
+    }, { after: 10 });
     ['samples', 'inside', 'overlap', 'held', 'late'].forEach(k => { T[k] += v[k]; });
     rows.push([id, v]);
   }

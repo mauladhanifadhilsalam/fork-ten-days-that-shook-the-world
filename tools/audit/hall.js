@@ -21,7 +21,8 @@
 //   squeeze   a sample of someone passing within 0.7 m of one who stays seated in the same row: squeezing
 //             past their knees to the aisle (counted, not a failure: the row's other end had more in the way)
 //   exit      one walking out still in the hall at the end, or one walking in not in its seat
-//   frame     the camera's hall shots leaving out the hall (overview), the walkers' way (walk), or the
+//   frame     the camera's hall shots leaving out the hall (overview), the voters' way over a floor (walk; the shots that
+//             go with those who walk are measured as they play, by events.js), or the
 //             speaker (front), in the part of the screen beside the card
 // Exits 1 on any seat, stand, platform, speaker, exit, react, table, short or frame finding, or more than 1% bench, wall or float
 // samples, 3% through or 5% crowd.
@@ -82,7 +83,7 @@ const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k);
       const bad = [];
       bc.steps.forEach((s, i) => {
         cam.position.copy(s.fr.pos); cam.lookAt(s.fr.target); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
-        const kind = s.kind; if (kind === 'outside') return;   // the scene's own outside the hall: frames.js measures that
+        const kind = s.kind; if (kind === 'outside' || s.go) return;   // the scene's own outside the hall: frames.js measures that; and a shot that goes with those who walk: events.js
         const folk = []; gs.forEach(g => g.members.forEach(m => { if (!m.enter) folk.push([m.x, m.y, m.hy || 0]); }));
         const pts = kind === 'over' ? (H.floor ? folk : [at(-H.L / 2, H.W / 2), at(-H.L / 2, -H.W / 2), at(H.L / 2, H.W / 2), at(H.L / 2, -H.W / 2)])   // a floor: the people, not its far ends
           : kind === 'walk' ? walkers.filter((p, k) => k % 2 === 0) : speaker ? [[speaker.members[0].x, speaker.members[0].y]] : [];

@@ -1,30 +1,26 @@
 #!/usr/bin/env node
-// node tools/audit/motion.js [--secs 20] [--only ID,ID] — people on the move, as the scenes play: every scene
+// node tools/audit/motion.js [--only ID,ID] — people on the move, as the scenes play: every scene
 // where a fight is acted out (bodies coming up, running off, a sortie, envoys, men rushing a car), from the
-// scene before, sampled four times a second. For each person moving in each sample (coming up, running off,
+// scene before, whole, sampled four times a second. For each person moving in each sample (coming up, running off,
 // going out and back, stepping out of a vehicle's way), drawn where the page draws them:
 //   wall     standing in a building (not men storming into one: "poured through windows, doors and holes")
 //   through  within 0.7 m of a person of another body (walking through them)
 // The crowd.js audit measures where everybody ends; this one measures the way there.
 // Exits 1 if more than 1% of the moving samples are in a wall, or 3% walk through another body.
 'use strict';
-const { open, play, sceneIds } = require('./page');
+const { open, watch, sceneIds } = require('./page');
 const LIMITS = { wall: 0.01, through: 0.03 };
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 (async () => {
-  const secs = +opt('--secs', 20), all = sceneIds(), { page, errors, close } = await open({ hash: all[0], norender: true });
+  const all = sceneIds(), { page, errors, close } = await open({ hash: all[0], norender: true, clock: true });
   let ids = opt('--only') ? opt('--only').split(',') : [];
   if (!ids.length) for (const id of all) {
     if (await page.evaluate((id) => { const td = window.__td; td.select(id, { instant: true }); return td.groups().some(g => g.eng || g.sortie || g.carRush); }, id)) ids.push(id);
   }
   const T = { moving: 0, wall: 0, through: 0 }, rows = [];
   for (const id of ids) {
-    await play(page, id, all);
-    await page.evaluate(() => { window.__mo = { moving: 0, wall: 0, through: 0, who: {} }; });
-    for (let k = 0; k < secs * 4; k++) {
-      await page.waitForTimeout(250);
-      await page.evaluate(() => {
-        const td = window.__td, V = window.__mo, folk = td.folk().filter(f => f.m && !f.m.gone && f.m.pose !== 'fallen');
+    const v = await watch(page, id, all, { moving: 0, wall: 0, through: 0, who: {} }, (V) => {
+        const td = window.__td, folk = td.folk().filter(f => f.m && !f.m.gone && f.m.pose !== 'fallen');
         const grid = {}, key = (x, y) => Math.floor(x / 2) + ',' + Math.floor(y / 2);
         folk.forEach(f => { (grid[key(f.x, f.y)] = grid[key(f.x, f.y)] || []).push(f); });
         folk.forEach(f => {
@@ -36,9 +32,7 @@ const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k);
           for (let dy = -1; dy <= 1 && !near; dy++) for (let dx = -1; dx <= 1 && !near; dx++) (grid[(gx + dx) + ',' + (gy + dy)] || []).forEach(o => { if (!near && o.g !== f.g && Math.hypot(o.x - f.x, o.y - f.y) < 0.7) near = o; });
           if (near) { V.through++; const w = f.g.who + ' through ' + near.g.who; V.who[w] = (V.who[w] || 0) + 1; }
         });
-      });
-    }
-    const v = await page.evaluate(() => window.__mo);
+    });
     ['moving', 'wall', 'through'].forEach(k => { T[k] += v[k]; });
     rows.push([id, v]);
   }

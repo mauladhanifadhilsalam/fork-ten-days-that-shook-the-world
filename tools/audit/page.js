@@ -65,12 +65,22 @@ async function open(opts = {}) {
   page.on('pageerror', e => errors.push(`${e.message} ${((e.stack || '').split('\n')[1] || '').trim()}`));
   page.on('requestfailed', r => { if (!FONT_RE.test(r.url())) errors.push(`request failed: ${r.url()}`); });
   await page.addInitScript(() => { try { localStorage.setItem('tendays-intro-seen', '1'); } catch (e) {} });
+  // clock: the page's time stands still but for window.__clock.run(seconds, dt, each), which
+  // plays it on frame by frame as fast as the machine can, the same every time however busy the machine is
+  if (opts.clock) await page.addInitScript(() => {
+    const now = performance.now.bind(performance), raf = window.requestAnimationFrame.bind(window), C = window.__clock = { on: false, t: 0, q: [], wall: now };
+    performance.now = () => C.on ? C.t : now();
+    window.requestAnimationFrame = (cb) => C.on ? C.q.push(cb) : raf(cb);
+    C.start = () => { C.t = now(); C.on = true; };
+    C.run = (secs, dt, each) => { for (let n = Math.round(secs / dt); n > 0; n--) { C.t += dt * 1000; const q = C.q; C.q = []; q.forEach(cb => cb(C.t)); if (each && each() === false) return; } };
+  });
   await page.goto(`${srv.url}index.html?debug${opts.hash ? '#' + opts.hash : ''}`, { waitUntil: 'load', timeout: 120000 });
   await page.waitForFunction(() => document.getElementById('loading').hidden, null, { timeout: 180000 });
   // norender: the page's clock runs without drawing, at full speed (headless Chromium draws this page at
   // about four frames a second, which stretches every walk, fight and camera move); for measuring, not
   // for screenshots. A check that projects onto the screen must update the camera's matrices itself.
   if (opts.norender) await page.evaluate(() => { window.__td.norender = true; });
+  if (opts.clock) { await page.evaluate(() => window.__clock.start()); await page.waitForTimeout(700); }   // (the frame already asked for is of the browser's own clock)
   return { page, errors, close: async () => { await browser.close(); srv.close(); } };
 }
 
@@ -81,10 +91,25 @@ async function play(page, id, all) {
   if (prev) { await page.evaluate((p) => { window.__td.select(p, { instant: true }); window.__td.finish(); }, prev); await page.waitForTimeout(800); }
   await page.evaluate((id) => window.__td.select(id), id);
 }
+// the scene played whole on the audit's own clock (open with `clock`), from the scene before it, for as long as Play gives it
+// and `after` seconds more: each(V, t, over), a function that runs in the page, is called `hz` times a second with an
+// object of its own, V, and the scene's seconds; it may return false to stop. Returns V
+async function watch(page, id, all, V, each, { hz = 4, after = 0 } = {}) {
+  return page.evaluate(({ id, prev, V, src, hz, after }) => {
+    const td = window.__td, C = window.__clock, f = (0, eval)('(' + src + ')'), n = Math.round(15 / hz); let k = 0;
+    if (prev) { td.select(prev, { instant: true }); td.finish(); C.run(0.8, 1 / 15); }
+    td.select(id); const t0 = C.t / 1000;
+    C.run(240, 1 / 15, () => {
+      const t = C.t / 1000 - t0, dur = td.sceneDur() / 1000; if (t > dur + after) return false;
+      if (++k % n === 0) return f(V, t, t > dur);
+    });
+    return V;
+  }, { id, prev: all[all.indexOf(id) - 1], V, src: each.toString(), hz, after });
+}
 // the scene staged at once, its walks finished, the camera at its close frame and held there
 async function stage(page, id, wait = 600) {
   await page.evaluate((id) => { const td = window.__td; td.select(id, { instant: true }); td.finish(); td.flyClose(); td.still(); }, id);
   await page.waitForTimeout(wait);
 }
 
-module.exports = { ROOT, open, serve, stage, play, sceneIds };
+module.exports = { ROOT, open, serve, stage, play, watch, sceneIds };
