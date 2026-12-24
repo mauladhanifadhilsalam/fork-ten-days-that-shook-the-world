@@ -279,6 +279,18 @@ scenes, no finding on either; `vehicles.js` someone inside 0.1%, overlapping 0.0
 0.0% through; `camera.js` 128 of 131 within 250 m, 0 of 947 close-shot samples under 70%; on a phone 126 of 131 within
 360 m, 3 of 950.
 
+Then `duma-besieged-crowd` by itself, the slowest of them. The 82 ms above was one click, and one click says little here: what
+it costs depends on the side the camera comes from, since from some sides the first view leaves a few people behind a
+corner and hundreds more are tried. From 16 sides, three times each, old and new builds in turn: the click held the page a
+median 19 ms and 68 at worst, now 9 and 21 (on a phone's screen 23 and 48, now 10 and 21). On a page just opened, where
+nothing is compiled yet, 30 and now 16, and the press before it 25 and now 16. Nothing was left out for it: a house is held
+against the whole of a line of sight once, not at each of its points; a heading is judged when the search comes to it, not all
+24 beforehand (1,650 lines of sight, now 195); and whoever the last view hid is asked about first in the next, so that a view
+no better is given up at once. The other scenes gain too (`up-the-morskaya-nov5` from a median 28 ms to 10): over the whole tour, one click a scene, the slowest
+was 73 ms and is 27, on a phone's screen 62 and now 44 (`zagorodny-homecoming`). The results are the
+same: 34,045 figures in 132 scenes to the last digit, the opening view of every scene from 16 sides on a desktop and a phone to
+the centimetre, and 5.2 million random lines of sight, most of them with a hall open.
+
 `shot.js --film ID` takes a scene as it plays (at 2, 6, 10, 14 and 18 s): the way to look at a fight.
 
 These numbers say where to look, not that a scene is right: a body can pass every test and still stand

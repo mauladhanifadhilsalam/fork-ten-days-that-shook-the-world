@@ -994,16 +994,15 @@ function prepGround() {
   BRIDGES = M.br.map(function (p) { return ring(p[0]); });
 }
 function fillRing(R, r, v) {   // cells whose centres lie inside ring r (even-odd) take the value v
-  var n = r.length / 2, ya = 1e9, yb = -1e9, xs = [];
-  for (var i = 0; i < n; i++) { ya = Math.min(ya, r[2 * i + 1]); yb = Math.max(yb, r[2 * i + 1]); }
-  var j0 = Math.max(0, Math.floor((ya - R.y0) / R.cs)), j1 = Math.min(R.h - 1, Math.ceil((yb - R.y0) / R.cs));
-  for (var j = j0; j <= j1; j++) {
-    var y = R.y0 + (j + 0.5) * R.cs; xs.length = 0;
-    for (var a = 0, b = n - 1; a < n; b = a++) {
-      var y1 = r[2 * a + 1], y2 = r[2 * b + 1];
-      if ((y1 > y) !== (y2 > y)) xs.push(r[2 * a] + (y - y1) / (y2 - y1) * (r[2 * b] - r[2 * a]));
-    }
-    xs.sort(function (p, q) { return p - q; });
+  var n = r.length / 2, bb = r.box || (r.box = ringBox(r)); if (bb[2] < R.x0 - R.cs || bb[0] > R.x0 + (R.w + 1) * R.cs) return;
+  var j0 = Math.max(0, Math.floor((bb[1] - R.y0) / R.cs)), j1 = Math.min(R.h - 1, Math.ceil((bb[3] - R.y0) / R.cs)), rows = [], j;
+  for (var a = 0, b = n - 1; a < n; b = a++) {   // where each side crosses the rows of cells
+    var y1 = r[2 * a + 1], y2 = r[2 * b + 1]; if (y1 === y2) continue;
+    var ja = Math.max(j0, Math.floor((Math.min(y1, y2) - R.y0) / R.cs - 1.5)), jb = Math.min(j1, Math.ceil((Math.max(y1, y2) - R.y0) / R.cs + 0.5));
+    for (j = ja; j <= jb; j++) { var y = R.y0 + (j + 0.5) * R.cs; if ((y1 > y) !== (y2 > y)) (rows[j] || (rows[j] = [])).push(r[2 * a] + (y - y1) / (y2 - y1) * (r[2 * b] - r[2 * a])); }
+  }
+  for (j = j0; j <= j1; j++) {
+    var xs = rows[j]; if (!xs) continue; if (xs.length > 2) xs.sort(function (p, q) { return p - q; }); else if (xs[0] > xs[1]) xs.reverse();
     for (var k = 0; k + 1 < xs.length; k += 2) {
       var i0 = Math.max(0, Math.ceil((xs[k] - R.x0) / R.cs - 0.5)), i1 = Math.min(R.w - 1, Math.floor((xs[k + 1] - R.x0) / R.cs - 0.5));
       for (var c = i0; c <= i1; c++) R.a[j * R.w + c] = v;
@@ -1225,6 +1224,7 @@ var FULL_RE = /all the people|whole street|blocked the|filling (all )?the street
 var FIREWOOD = { 'winter-palace': 'Over the barricade of firewood we clambered', 'gogol-corner': 'Some sailors ambushed behind wood-piles' };
 function barKind(g, id, i) { return (FIREWOOD[g.place || id] || FIREWOOD[rootOf(g.place || id)] ? ['woodpile', 'woodpile2'] : ['barricade', 'barricade2'])[i % 2]; }
 function sceneText(e) { if (!e) return ''; return [].concat(e.q || []).concat((e.also || []).map(function (a) { return a.q; })).join(' '); }
+var SIGHT12 = []; for (var _a = 0; _a < 12; _a++) SIGHT12.push([Math.cos(_a * Math.PI / 6), Math.sin(_a * Math.PI / 6)]);
 function layoutPlace(id, groups, t, loc, scene) {
   var G = openGround(id, false); if (!G) return;
   var used = new Uint8Array(G.R.w * G.R.h), W = G.R.w, owner = holderBloc(id, t);
@@ -1538,8 +1538,8 @@ function layoutPlace(id, groups, t, loc, scene) {
     if (!G.shut) G.shut = new Int8Array(W * G.R.h).fill(-1);
     if (G.shut[k] < 0) {
       var x0 = cellX(G, k), y0 = cellY(G, k), clear = 0;
-      for (var a = 0; a < 12; a++) {
-        var ux = Math.cos(a * Math.PI / 6), uy = Math.sin(a * Math.PI / 6), hit = false;
+      for (var a = 0; a < 12 && clear < 2; a++) {   // the second clear one settles it
+        var ux = SIGHT12[a][0], uy = SIGHT12[a][1], hit = false;
         for (var d = 1.8; d <= 32 && !hit; d += 1.8) { var kq = cellAt(x0 + ux * d, y0 + uy * d); if (kq < 0) break; if (G.R.a[kq] === 1) hit = true; }
         if (!hit) clear++;
       }
@@ -1732,12 +1732,12 @@ function layoutPlace(id, groups, t, loc, scene) {
     if (!aord && !g.form && /doorway/i.test(g.size || '')) {
       var wallC = [], doors = [];
       for (var kd = 0; kd < W * G.R.h; kd++) {
-        if (!G.ok[kd] || used[kd]) continue;
+        if (!G.ok[kd] || used[kd] || !within(cellX(G, kd) - G.cx, cellY(G, kd) - G.cy, 70)) continue;
         var dxk = kd % W, dyk = (kd / W) | 0, nearB = false;
         for (var oy2 = -1; oy2 <= 1 && !nearB; oy2++) for (var ox2 = -1; ox2 <= 1 && !nearB; ox2++) { var nk = (dyk + oy2) * W + dxk + ox2; if (nk >= 0 && nk < W * G.R.h && G.R.a[nk] === 1) nearB = true; }
-        if (nearB && Math.hypot(cellX(G, kd) - G.cx, cellY(G, kd) - G.cy) < 70) wallC.push(kd);
+        if (nearB) wallC.push(kd);
       }
-      wallC.sort(function (a, b) { return Math.hypot(cellX(G, a) - G.cx, cellY(G, a) - G.cy) - Math.hypot(cellX(G, b) - G.cx, cellY(G, b) - G.cy); });
+      wallC = wallC.map(function (kk) { return [kk, Math.hypot(cellX(G, kk) - G.cx, cellY(G, kk) - G.cy)]; }).sort(function (a, b) { return a[1] - b[1]; }).map(function (q) { return q[0]; });
       wallC.forEach(function (kd) { if (doors.length * 2 < figs.length - fi && doors.every(function (d) { return Math.hypot(cellX(G, d) - cellX(G, kd), cellY(G, d) - cellY(G, kd)) > 8; })) doors.push(kd); });
       if (doors.length) { aord = []; doors.forEach(function (d) { aord.push(d); var x2 = d % W, y2 = (d / W) | 0; [[1, 0], [0, 1], [-1, 0], [0, -1]].some(function (o) { var nk = (y2 + o[1]) * W + x2 + o[0]; if (G.ok[nk] && !used[nk] && wallC.indexOf(nk) >= 0) { aord.push(nk); return true; } }); }); }
     }
@@ -1779,12 +1779,12 @@ function layoutPlace(id, groups, t, loc, scene) {
       while (iw < cand.length) { var kw = cand[iw++]; if (atWall(kw)) return kw; }
       return -1;
     };
-    var near = {}, nb = function (x, y) { return Math.floor(x / spc) + ',' + Math.floor(y / spc); };
+    var near = new Map(), nb = function (bx, by) { return bx * 100000 + by; };   // those of the body stood so far, by squares of `spc`
     function roomAt(x, y) {
       var bx = Math.floor(x / spc), by = Math.floor(y / spc);
       for (var oy = -1; oy <= 1; oy++) for (var ox = -1; ox <= 1; ox++) {
-        var L = near[(bx + ox) + ',' + (by + oy)]; if (!L) continue;
-        for (var q = 0; q < L.length; q++) if (Math.hypot(L[q][0] - x, L[q][1] - y) < spc) return false;
+        var L = near.get(nb(bx + ox, by + oy)); if (!L) continue;
+        for (var q = 0; q < L.length; q++) if (within(L[q][0] - x, L[q][1] - y, spc)) return false;
       }
       return true;
     }
@@ -1792,7 +1792,7 @@ function layoutPlace(id, groups, t, loc, scene) {
       k = nextCell(); if (k < 0) break; if (!free(k)) continue;
       var x = cellX(G, k) + (hash(seed + fi * 3.1 + ci2 * 0.13) - 0.5) * 0.9, y = cellY(G, k) + (hash(seed + fi * 5.7 + ci2 * 0.29) - 0.5) * 0.9;
       if (!roomAt(x, y)) { x = cellX(G, k); y = cellY(G, k); if (!roomAt(x, y)) continue; }
-      take(k, 0); (near[nb(x, y)] = near[nb(x, y)] || []).push([x, y]);
+      take(k, 0); var nk1 = nb(Math.floor(x / spc), Math.floor(y / spc)); if (near.has(nk1)) near.get(nk1).push([x, y]); else near.set(nk1, [[x, y]]);
       var wy = watched.length ? faceWatch(x, y) : null;
       g.members.push({ k: figs[fi], x: x, y: y, yaw: wy != null ? wy : yawAt(x, y), idle: g.brief ? 0.8 : 0.35 });
       fi++;
@@ -1936,11 +1936,14 @@ function stageScene(e, noReed) {
 // than its room, so the crowd stays so many people and does not run together into one dark mass. A gun's
 // or machine gun's crew (placed round the gun at its scale) and Reed keep the full size.
 function roomOf() {
-  var B = {}, all = [];
-  GROUPS.forEach(function (g) { if (g.ship || g.inside) return; (g.members || []).forEach(function (m) { if (m.ox != null || m.k === 'reed') return; all.push(m); var key = Math.floor(m.x / 5) + ',' + Math.floor(m.y / 5); (B[key] = B[key] || []).push(m); }); });
+  var B = new Map(), all = [];
+  GROUPS.forEach(function (g) { if (g.ship || g.inside) return; (g.members || []).forEach(function (m) { if (m.ox != null || m.k === 'reed') return; all.push(m); var key = Math.floor(m.x / 5) * 100000 + Math.floor(m.y / 5); if (B.has(key)) B.get(key).push(m); else B.set(key, [m]); }); });
   all.forEach(function (m) {
     var bx = Math.floor(m.x / 5), by = Math.floor(m.y / 5), best = 99;
-    for (var oy = -1; oy <= 1; oy++) for (var ox = -1; ox <= 1; ox++) (B[(bx + ox) + ',' + (by + oy)] || []).forEach(function (o) { if (o !== m) best = Math.min(best, Math.hypot(o.x - m.x, o.y - m.y)); });
+    for (var oy = -1; oy <= 1; oy++) for (var ox = -1; ox <= 1; ox++) {
+      var L = B.get((bx + ox) * 100000 + by + oy);
+      if (L) for (var q = 0; q < L.length; q++) { var o = L[q], dx = o.x - m.x, dy = o.y - m.y; if (o !== m && within(dx, dy, best)) best = Math.hypot(dx, dy); }
+    }
     m.room = best;
   });
 }
@@ -3090,6 +3093,7 @@ function ringRows(r) {
   for (i = 0; i < n; i++) { var a = r[2 * i + 1], b = r[2 * (i ? i - 1 : n - 1) + 1]; if (a !== b) for (var k = Math.floor((Math.min(a, b) - y0) / h), k1 = Math.floor((Math.max(a, b) - y0) / h); k <= k1; k++) (L[k] = L[k] || []).push(i); }
   return (r.rows = { y0: y0, y1: y1, h: h, L: L });
 }
+function within(dx, dy, r) { var d2 = dx * dx + dy * dy, r2 = r * r; return d2 < r2 * 0.999999 || (d2 < r2 * 1.000001 && Math.hypot(dx, dy) < r); }   // Math.hypot(dx, dy) < r, seldom asked for the root
 function segDist(px, py, ax, ay, bx, by) { var ex = bx - ax, ey = by - ay, L2 = ex * ex + ey * ey, t = L2 ? Math.max(0, Math.min(1, ((px - ax) * ex + (py - ay) * ey) / L2)) : 0; return Math.hypot(ax + ex * t - px, ay + ey * t - py); }
 function ringDist(r, x, y) {
   if (inRing(r, x, y)) return 0;
@@ -3102,7 +3106,9 @@ function nearestOn(recs, x, y) {   // the nearest point on these outlines to (x,
   recs.forEach(function (rec) {
     var r = rec.r, n = r.length / 2;
     for (var i = 0, j = n - 1; i < n; j = i++) {
-      var ax = r[2 * j], ay = r[2 * j + 1], ex = r[2 * i] - ax, ey = r[2 * i + 1] - ay, L2 = ex * ex + ey * ey, t = L2 ? Math.max(0, Math.min(1, ((x - ax) * ex + (y - ay) * ey) / L2)) : 0;
+      var ax = r[2 * j], ay = r[2 * j + 1], ex = r[2 * i] - ax, ey = r[2 * i + 1] - ay;
+      var ox = Math.max(ex > 0 ? ax - x : ax + ex - x, ex > 0 ? x - ax - ex : x - ax, 0), oy = Math.max(ey > 0 ? ay - y : ay + ey - y, ey > 0 ? y - ay - ey : y - ay, 0); if (ox * ox + oy * oy > best.d * best.d * 1.000001) continue;   // its box is further off than the nearest so far
+      var L2 = ex * ex + ey * ey, t = L2 ? Math.max(0, Math.min(1, ((x - ax) * ex + (y - ay) * ey) / L2)) : 0;
       var px = ax + ex * t, py = ay + ey * t, d = Math.hypot(px - x, py - y);
       if (d < best.d) best = { d: d, x: px, y: py };
     }
@@ -5221,26 +5227,29 @@ function closeFrame1(e) {
   ends.forEach(function (q) { pts.push([q[0], q[1], 1.3, 0.5, -1]); });
   pts.forEach(function (q) { wSum += q[3]; });
   // the share of the people seen from (cx, cy, hh), and how many of the scene's own bodies are more than half hidden
-  // (need, first: a view that cannot come to that share is given up, those hidden from the view it must beat tried first)
-  function seenFrom(cx, cy, hh, F, need, first) {
-    if (first) for (var lost = 0, k = 0; k < first.length; k++) { var q0 = first[k]; if (hiddenBy(cx, cy, hh, q0[0], q0[1], q0[2] * (q0[5] ? figScale({ room: q0[5] }, F) : F))) { lost += q0[3]; if (lost > (1 - need + 1e-6) * wSum) return { s: 0, bad: nOwn }; } }
-    var s = 0, ob = []; for (var i = 0; i < nOwn; i++) ob.push([0, 0]);
-    pts.forEach(function (q) { var v = !hiddenBy(cx, cy, hh, q[0], q[1], q[2] * (q[5] ? figScale({ room: q[5] }, F) : F)); if (v) s += q[3]; if (q[4] >= 0) { ob[q[4]][1]++; if (v) ob[q[4]][0]++; } });
-    return { s: wSum ? s / wSum : 1, bad: ob.filter(function (o) { return o[0] < o[1] / 2; }).length };
-  }
-  var cands = [];
-  if (pts.length) {
-    var base = Math.atan2(dir.x, dir.z), tries = [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6];
-    // and from the open side if there is one, not over a roof that fills the near half of the picture
-    for (var ti = 0; ti < tries.length; ti++) {
-      var th = base + tries[ti] * Math.PI / 6, roofs = builtFrac(target.x, -target.z, Math.sin(th), -Math.cos(th), Math.min(100, Math.sin(pol) * dist));
-      [pol, Math.min(pol, 0.62)].forEach(function (pp, pj) {
-        if (pj && pp === pol) return;
-        var hh = Math.cos(pp) * dist, rr = Math.sin(pp) * dist, v = seenFrom(target.x + Math.sin(th) * rr, -(target.z + Math.cos(th) * rr), hh, FSc);
-        var pen = Math.abs(tries[ti]) * 0.03 + pj * 0.04 + roofs * 0.3;
-        cands.push({ sc: v.s - pen - 0.1 * v.bad, pen: pen, th: th, pp: pp, seen: v.s, roofs: roofs, good: v.s >= 0.85 && !v.bad && roofs < 0.25 });
-      });
+  // (need: a view that cannot come to that share is given up. Those found hidden go to the front, to be asked about first from the next)
+  var turnsOf = null;
+  function seenFrom(cx, cy, hh, F, need) {
+    for (var L = turnsOf || (turnsOf = pts.slice()), lost = 0, k = 0, n = 0; k < L.length; k++) {
+      var p = L[k]; p[6] = hiddenBy(cx, cy, hh, p[0], p[1], p[2] * (p[5] ? Math.min(F, Math.max(2, p[5] / 0.8)) : F)); if (!p[6]) continue;
+      L[k] = L[n]; L[n++] = p; lost += p[3]; if (need && lost > (1 - need + 1e-6) * wSum) return null;
     }
+    var s = 0, ob = [], bad = 0; for (var i = 0; i < nOwn; i++) ob.push([0, 0]);
+    pts.forEach(function (q) { if (!q[6]) s += q[3]; if (q[4] >= 0) { ob[q[4]][1]++; if (!q[6]) ob[q[4]][0]++; } });
+    ob.forEach(function (o) { if (o[0] < o[1] / 2) bad++; });
+    return { s: wSum ? s / wSum : 1, bad: bad };
+  }
+  // the headings to look from, turning as little as will do, each from two angles; judged one at a time as the search comes to them,
+  // since it mostly ends at one of the first
+  var base = Math.atan2(dir.x, dir.z), tries = [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6], pps = pol > 0.62 ? [pol, 0.62] : [pol], roofAt = {}, nCand = pts.length ? tries.length * pps.length : 0;
+  function candAt(i, quick) {   // quick: null, and at less cost, if it is not one of the good ones
+    var ti = Math.floor(i / pps.length), pj = i % pps.length, pp = pps[pj], th = base + tries[ti] * Math.PI / 6;
+    // and from the open side if there is one, not over a roof that fills the near half of the picture
+    var roofs = roofAt[ti] != null ? roofAt[ti] : (roofAt[ti] = builtFrac(target0.x, -target0.z, Math.sin(th), -Math.cos(th), Math.min(100, Math.sin(pps[0]) * dist0)));
+    if (quick && roofs >= 0.25) return null;
+    var hh = Math.cos(pp) * dist0, rr = Math.sin(pp) * dist0, v = seenFrom(target0.x + Math.sin(th) * rr, -(target0.z + Math.cos(th) * rr), hh, FSc, quick ? 0.85 : 0); if (!v) return null;
+    var pen = Math.abs(tries[ti]) * 0.03 + pj * 0.04 + roofs * 0.3;
+    return { sc: v.s - pen - 0.1 * v.bad, pen: pen, th: th, pp: pp, seen: v.s, roofs: roofs, good: v.s >= 0.85 && !v.bad && roofs < 0.25 };
   }
   // what shows from where the camera ends, once it is fitted (further back, the target moved): the
   // figures drawn as large as they are from there
@@ -5322,12 +5331,13 @@ function closeFrame1(e) {
   // the people show first; each judged where its fitting leaves the camera (turned, if 1b turned it), not where the
   // search began (a heading clear from 200 m can look over a block at its sailors once it has drawn back to 680 m),
   // and by whether the scene's own are then on the screen at all
-  if (!cands.length) fitNow();
+  if (!nCand) fitNow();
   else {
-    var order = cands.filter(function (c) { return c.good; }).concat(cands.filter(function (c) { return !c.good; }).sort(function (a, b) { return b.sc - a.sc; }));
-    var pick = null, back = function (p, d) { return 0.4 * Math.max(0, Math.hypot(p.x - px0, p.y, p.z + py0) / d - 1); };   // the scene's own place at the far end of the picture
-    for (var ki = 0; ki < order.length; ki++) {
-      var c = order[ki]; if (pick && c.roofs >= 0.25 && pick.sc1 > 1 - c.pen) continue;   // could not win if it showed everybody
+    var order = [], others = [], pick = null, back = function (p, d) { return 0.4 * Math.max(0, Math.hypot(p.x - px0, p.y, p.z + py0) / d - 1); };   // the scene's own place at the far end of the picture
+    for (var ki = 0; ki < nCand + others.length; ki++) {   // the good ones as they come, then the others, the best first
+      if (ki === nCand) order = others.map(function (i) { return candAt(i); }).sort(function (a, b) { return b.sc - a.sc; });
+      var c = ki < nCand ? candAt(ki, true) : order[ki - nCand]; if (ki < nCand && !(c && c.good)) { others.push(ki); continue; }
+      if (pick && c.roofs >= 0.25 && pick.sc1 > 1 - c.pen) continue;   // could not win if it showed everybody
       dir.set(Math.sin(c.th), 0, Math.cos(c.th)); pol = c.pp; fitNow();
       var v1 = seenAt(pos, target.distanceTo(pos)), o1 = offClear(pos, target, own);
       var r1 = { c: c, s1: v1.s, bad: v1.bad, sc1: v1.s - c.pen - 0.1 * v1.bad - 0.05 * o1 - back(pos, dist), t: target.clone(), d: dist, steps: fitSteps, dir: dir.clone(), pol: pol };
@@ -5339,13 +5349,13 @@ function closeFrame1(e) {
     if (pick.s1 < 0.985) {
       var fine = [], F3 = Math.max(2, Math.min(7, pick.d / 85)), base3 = Math.atan2(pick.dir.x, pick.dir.z), p3 = pick.t.clone().add(pick.dir.clone().multiplyScalar(Math.sin(pick.pol) * pick.d)).setY(Math.cos(pick.pol) * pick.d), o3 = offClear(p3, pick.t, own), m3 = offClear(p3, pick.t, own, null, 24);
       var worth = function (s, bad, pen, o) { return 4 * s - pen - 0.1 * bad - 0.05 * o; }, r3 = builtFrac(pick.t.x, -pick.t.z, pick.dir.x, -pick.dir.z, Math.min(100, Math.sin(pick.pol) * pick.d)) * 0.2, best3 = worth(pick.s1, pick.bad, r3 + back(p3, pick.d), o3), at3 = pick;
-      var hid3 = pts.filter(function (q) { return hiddenBy(p3.x, -p3.z, p3.y, q[0], q[1], q[2] * (q[5] ? figScale({ room: q[5] }, F3) : F3)); }); hid3 = hid3.concat(pts.filter(function (q) { return hid3.indexOf(q) < 0; }));
+      seenFrom(p3.x, -p3.z, p3.y, F3);   // those hidden from there, to be asked about first
       for (var k3 = 0; k3 < 24; k3++) {
         var th3 = base3 + k3 * Math.PI / 12, turn3 = Math.abs(wrapAngle(th3 - base3)) / (Math.PI / 6), rf3 = builtFrac(pick.t.x, -pick.t.z, Math.sin(th3), -Math.cos(th3), Math.min(100, Math.sin(pick.pol) * pick.d));
         [pick.pol, 0.78, 0.62, 0.5].forEach(function (pp, pj, a) {
           if (pj && pp >= a[0] - 0.05) return;
           var pen3 = turn3 * 0.03 + Math.max(0, pick.pol - pp) * 0.12 + rf3 * 0.2;
-          var v3 = seenFrom(pick.t.x + Math.sin(th3) * Math.sin(pp) * pick.d, -(pick.t.z + Math.cos(th3) * Math.sin(pp) * pick.d), Math.cos(pp) * pick.d, F3, (best3 + pen3) / 4, hid3);
+          var v3 = seenFrom(pick.t.x + Math.sin(th3) * Math.sin(pp) * pick.d, -(pick.t.z + Math.cos(th3) * Math.sin(pp) * pick.d), Math.cos(pp) * pick.d, F3, (best3 + pen3) / 4) || { s: 0, bad: nOwn };
           fine.push({ th: th3, pp: pp, pen: pen3, s: v3.s, bad: v3.bad });
         });
       }
@@ -5380,17 +5390,19 @@ function closeFrame1(e) {
 function lastFew(target, pos, own, turn) {
   var every = [], dist = target.distanceTo(pos), FE = Math.max(2, Math.min(7, dist / 85)), P = polar(pos, target);
   GROUPS.forEach(function (g) { if (g.cx == null || g.inside || g.ship || !g.members || Math.hypot(g.cx - target.x, g.cy + target.z) > 320) return; g.members.forEach(function (m) { if (!m.gone && !m.away) every.push([m.x, m.y, 1.5 * (m.room ? figScale(m, FE) : FE)]); }); });
-  function shutOut(p, stop) { var h = []; for (var i = 0; i < every.length && h.length <= stop; i++) if (hiddenBy(p.x, -p.z, p.y, every[i][0], every[i][1], every[i][2])) h.push(i); return h; }
-  var N = every.length, hid = shutOut(pos, 1e9); if (hid.length < 3 || hid.length < 0.01 * N) return null;
-  hid.slice().reverse().forEach(function (i) { every.unshift(every.splice(i, 1)[0]); });   // those now hidden first: a view no better for them is soon given up
-  function roof(th, pp) { return 0.05 * N * builtFrac(target.x, -target.z, Math.sin(th), -Math.cos(th), Math.min(100, Math.sin(pp) * dist)); }
-  var o0 = offClear(pos, target, own), m0 = offClear(pos, target, own, null, 24), best = { w: hid.length + roof(P.az, P.pol) };
+  // how many are hidden from p, counted no further than one past `stop`. Those found hidden go to the front, to be asked about first
+  // from the next view: from close by it hides much the same ones, and a view no better is given up after a few
+  function shutOut(p, stop) { var n = 0; for (var i = 0; i < every.length && n <= stop; i++) { var q = every[i]; if (hiddenBy(p.x, -p.z, p.y, q[0], q[1], q[2])) { every[i] = every[n]; every[n++] = q; } } return n; }
+  var N = every.length, hid = shutOut(pos, 1e9); if (hid < 3 || hid < 0.01 * N) return null;
+  var roofT = null, roofR = 0, roofV = 0;   // the last one asked for: the same for most angles of a heading
+  function roof(th, pp) { var r = Math.min(100, Math.sin(pp) * dist); if (th !== roofT || r !== roofR) { roofT = th; roofR = r; roofV = builtFrac(target.x, -target.z, Math.sin(th), -Math.cos(th), r); } return 0.05 * N * roofV; }
+  var o0 = offClear(pos, target, own), m0 = offClear(pos, target, own, null, 24), best = { w: hid + roof(P.az, P.pol) };
   function view(th, pp, w) {
     var t = target.clone(), d = dist, p, h;
     for (var k = 0; k < 4; k++) {
       p = new THREE.Vector3(t.x + Math.sin(th) * Math.sin(pp) * d, Math.cos(pp) * d, t.z + Math.cos(th) * Math.sin(pp) * d);
-      h = shutOut(p, best.w - w); if (w + h.length >= best.w) return;
-      if (offClear(p, t, own) <= o0 && offClear(p, t, own, null, 24) <= m0) { best = { w: w + h.length, t: t, p: p, pol: pp }; return; }
+      h = shutOut(p, best.w - w); if (w + h >= best.w) return;
+      if (offClear(p, t, own) <= o0 && offClear(p, t, own, null, 24) <= m0) { best = { w: w + h, t: t, p: p, pol: pp }; return; }
       var sh = centreShift(p, t, own); if (sh) t.add(sh); if (k) { d *= 1.07; w += 0.01 * N; }   // its own in the middle, and a little further back
     }
   }
@@ -5407,28 +5419,47 @@ function lastFew(target, pos, own, turn) {
 function builtFrac(x, y, dx, dy, r) {
   var n = 0, b = 0;
   for (var d = 12; d <= r; d += 6) {
-    var px = x + dx * d, py = y + dy * d, cell = BGRID[Math.floor(px / 100) + ',' + Math.floor(py / 100)]; n++;
-    if (cell && cell.some(function (rec) { var bb = rec.b; return rec.h > 8 && px >= bb[0] && px <= bb[2] && py >= bb[1] && py <= bb[3] && inRing(rec.r, px, py) && !rec.holes.some(function (q) { return inRing(q, px, py); }); })) b++;
+    var px = x + dx * d, py = y + dy * d, cell = houses(Math.floor(px / 100), Math.floor(py / 100)); n++; if (!cell) continue;
+    for (var N = cell.num, j = 0; j < N.length && N[j] > 8; j += 5) if (px >= N[j + 1] && px <= N[j + 3] && py >= N[j + 2] && py <= N[j + 4]) {
+      var rec = cell.recs[j / 5], bb = rec.b; if (px >= bb[0] && px <= bb[2] && py >= bb[1] && py <= bb[3] && inRing(rec.r, px, py) && !rec.holes.some(function (q) { return inRing(q, px, py); })) { b++; break; }
+    }
   }
   return n ? b / n : 0;
 }
 // is the point (x, y) at height h hidden from a camera at (cx, cy), height ch, by a building? (map metres)
+// The line is tried at points 1.5 m apart near the figure, where it climbs past the corner of the block beside it, and 3 m further
+// out. Each house of the squares it crosses is first held against the whole of it: only where it passes over the house's box,
+// below its roof, are the points tried
 function hiddenBy(cx, cy, ch, x, y, h) {
-  var L = Math.hypot(x - cx, y - cy), gi = null, gj = null, cell = null; if (L < 4) return false;
-  // finer near the figure, where the ray climbs past the corner of the block beside it
-  for (var d = 1.5; d < Math.min(L, 260); d += d < 30 ? 1.5 : 3) {
-    var f = 1 - d / L, px = cx + (x - cx) * f, py = cy + (y - cy) * f, ph = ch + (h - ch) * f; if (ph >= BTOP && ch >= h) return false;   // over every roof from here on
-    var ni = Math.floor(px / 100), nj = Math.floor(py / 100);
-    if (ni !== gi || nj !== gj) {   // the houses of this square of the map, the tallest first
-      gi = ni; gj = nj; cell = BGRID[ni + ',' + nj]; if (cell) cell = cell.tall || (cell.tall = cell.slice().sort(function (p, q) { return q.h - p.h; }));
-    }
-    if (!cell) continue;
-    for (var j = 0; j < cell.length && cell[j].h > ph; j++) {
-      var rec = cell[j], b = rec.b, rh = hallOn && rec.id === hallOn.bid && hallOn.inStrip(px, py) ? hallOn.Hlow : rec.h;   // cut away over a hall
-      if (rh > ph && px >= b[0] && px <= b[2] && py >= b[1] && py <= b[3] && inRing(rec.r, px, py) && !rec.holes.some(function (q) { return inRing(q, px, py); })) return true;
+  var dx = cx - x, dy = cy - y, L = Math.hypot(dx, dy); if (L < 4) return false;
+  var up = (ch - h) / L, end = L < 260 ? L : 260; if (up > 0 && h + up * end > BTOP) end = (BTOP - h) / up + 1e-6;   // over every roof from there on
+  if (end < 1.5) return false;
+  var ux = dx / L, uy = dy / L, flatX = Math.abs(ux) < 1e-9, flatY = Math.abs(uy) < 1e-9, vx = flatX ? 0 : 1 / ux, vy = flatY ? 0 : 1 / uy, ex = x + ux * end, ey = y + uy * end;
+  var gx0 = Math.floor((x < ex ? x : ex) / 100 - 1e-8), gx1 = Math.floor((x < ex ? ex : x) / 100 + 1e-8), gy0 = Math.floor((y < ey ? y : ey) / 100 - 1e-8), gy1 = Math.floor((y < ey ? ey : y) / 100 + 1e-8);
+  for (var gx = gx0; gx <= gx1; gx++) for (var gy = gy0; gy <= gy1; gy++) {
+    var cell = houses(gx, gy); if (!cell) continue;
+    for (var N = cell.num, j = 0, k = 0; j < N.length; j += 5, k++) {   // the tallest first: how high, and its box
+      var H = N[j], a = 1.499999, b = end, t1, t2, t; if (H <= h && up >= 0) break;
+      if (up > 0) { t = (H - h) / up + 1e-6; if (t < b) b = t; }
+      if (b < a) break;   // nor any after it
+      if (flatX) { if (x < N[j + 1] || x > N[j + 3]) continue; } else { t1 = (N[j + 1] - x) * vx; t2 = (N[j + 3] - x) * vx; if (t1 > t2) { t = t1; t1 = t2; t2 = t; } if (t1 > a) a = t1; if (t2 < b) b = t2; if (a > b) continue; }
+      if (flatY) { if (y < N[j + 2] || y > N[j + 4]) continue; } else { t1 = (N[j + 2] - y) * vy; t2 = (N[j + 4] - y) * vy; if (t1 > t2) { t = t1; t1 = t2; t2 = t; } if (t1 > a) a = t1; if (t2 < b) b = t2; if (a > b) continue; }
+      for (var rec = cell.recs[k], q = rec.b, d = a <= 30 ? Math.ceil(a / 1.5 - 1e-6) * 1.5 : 30 + Math.ceil((a - 30) / 3 - 1e-6) * 3; d <= b + 1e-6 && d < L && d < 260; d += d < 30 ? 1.5 : 3) {
+        var f = 1 - d / L, px = cx + (x - cx) * f, py = cy + (y - cy) * f, ph = ch + (h - ch) * f, rh = hallOn && rec.id === hallOn.bid && hallOn.inStrip(px, py) ? hallOn.Hlow : H;   // cut away over a hall
+        if (H > ph && rh > ph && px >= q[0] && px <= q[2] && py >= q[1] && py <= q[3] && inRing(rec.r, px, py) && !(rec.holes.length && rec.holes.some(function (o) { return inRing(o, px, py); }))) return true;
+      }
     }
   }
   return false;
+}
+// the houses of one 100 m square of the map, the tallest first: the records, and in one row of numbers each one's height and box (a millionth of a metre wider)
+var HOUSES = null;
+function houses(gx, gy) {
+  if (!HOUSES || HOUSES.of !== BGRID) { HOUSES = new Map(); HOUSES.of = BGRID; }
+  var key = gx * 100000 + gy, c = HOUSES.get(key); if (c !== undefined) return c;
+  var cell = BGRID[gx + ',' + gy]; c = null;
+  if (cell) { var recs = cell.slice().sort(function (p, q) { return q.h - p.h; }), num = new Float64Array(recs.length * 5); recs.forEach(function (rec, i) { num.set([rec.h || 0, rec.b[0] - 1e-6, rec.b[1] - 1e-6, rec.b[2] + 1e-6, rec.b[3] + 1e-6], i * 5); }); c = { recs: recs, num: num }; }
+  HOUSES.set(key, c); return c;
 }
 // how open the ground is within r metres of (x, y), and the direction it runs
 function groundLie(G, x, y, r) {
