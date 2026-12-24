@@ -1,8 +1,8 @@
 """Build the 3D map's geometry (local metres, see mapconf) and a street graph from the OSM tiles.
 
-usage: python3 -I tools/build_map.py CACHE_DIR DATA_DIR OUT_JSON
-Reads CACHE_DIR/osm_raw, CACHE_DIR/osm_rel and DATA_DIR/places.json; writes OUT_JSON and
-CACHE_DIR/build/graph.pkl. Needs Shapely.
+usage: python3 -I tools/build_map.py CACHE_DIR DATA_DIR OUT_JSON [PART]
+Reads the part's tiles (mapconf.PARTS; `core`, the default, from CACHE_DIR/osm_raw), CACHE_DIR/osm_rel and
+DATA_DIR/places.json; writes OUT_JSON and, for the core, CACHE_DIR/build/graph.pkl. Needs Shapely.
 
 Adapted from Raskolnikov Wandering's build_map.py, with these changes:
 - the extent and origin come from mapconf;
@@ -13,7 +13,8 @@ Adapted from Raskolnikov Wandering's build_map.py, with these changes:
   the merged mesh and written separately under `key`, so the page can light it up and tint it by
   who holds it;
 - rings lose consecutive duplicate vertices after rounding to whole metres;
-- railway lines are kept, faintly, for the trains Reed takes.
+- railway lines are kept, faintly, for the trains Reed takes;
+- the southern part leaves out what is plainly later than 1917 (mapconf.LATER), and small sheds and kiosks.
 """
 import sys, os, glob, json, math, pickle
 import xml.etree.ElementTree as ET
@@ -26,12 +27,14 @@ from shapely.ops import unary_union, polygonize
 from shapely.validation import make_valid
 
 S, DATA, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
-x0, y0, x1, y1 = mapconf.extent_m()
+PART = sys.argv[4] if len(sys.argv) > 4 else 'core'
+SOUTH = PART == 'south'
+x0, y0, x1, y1 = mapconf.extent_m(PART)
 EXT = box(x0, y0, x1, y1)
 print('extent m', round(x0), round(y0), round(x1), round(y1), f'= {(x1 - x0) / 1000:.1f} x {(y1 - y0) / 1000:.1f} km')
 
 os.makedirs(os.path.join(S, 'build'), exist_ok=True)
-nodes, ways, rels = load(os.path.join(S, 'osm_raw'), os.path.join(S, 'build/osm_all.pkl'))
+nodes, ways, rels = load(os.path.join(S, mapconf.PARTS[PART][1]), os.path.join(S, 'build/osm_south.pkl' if SOUTH else 'build/osm_all.pkl'))
 for f in glob.glob(os.path.join(S, 'osm_rel/*.osm')):   # full water relations win over the tiles' cut ones
     for ev, el in ET.iterparse(f):
         if el.tag == 'node':
@@ -166,7 +169,19 @@ def levels(t, area):
     return max(1, min(lv, 6))   # capped: the 1917 skyline had few tall buildings
 
 
+def later(ref, t, area):
+    """in the southern part: not standing in 1917, or too small to matter"""
+    if ref in KEY:
+        return False
+    years = [t.get(k, '')[:4] for k in ('start_date', 'year_of_construction', 'building:year_built')]
+    lv = t.get('building:levels', '').split(';')[0].split('.')[0]
+    return (ref in mapconf.LATER or any(y.isdigit() and int(y) > 1917 for y in years) or (lv.isdigit() and int(lv) > mapconf.LATER_LEVELS)
+            or t.get('building') in ('garage', 'garages', 'kiosk', 'service', 'shed', 'garbage_shed', 'storage_tank', 'guardhouse') or area < 60
+            or t.get('railway') in ('station', 'subway_entrance') or t.get('station') == 'subway')
+
+
 blds = []
+YARD = box(*mapconf.WARSAW_YARD)
 for wid, w in ways.items():
     t = w['t']
     if 'building' not in t or t.get('building') in ('no', 'roof', 'construction', 'ruins'):
@@ -189,10 +204,12 @@ for ref, g, t in blds:
     g = g.intersection(EXT)
     if g.is_empty or g.area < 25:
         continue
+    if SOUTH and (later(ref, t, g.area) or (ref not in KEY and g.intersects(YARD))):
+        continue
     g = g.simplify(0.9, preserve_topology=True)
     kind = 1 if t.get('building') in ('church', 'cathedral', 'chapel') or t.get('amenity') == 'place_of_worship' else 0
     for poly in q(g, 25):
-        lv = levels(t, Polygon(poly[0]).area)
+        lv = mapconf.LEVELS_1917.get(ref) or levels(t, Polygon(poly[0]).area)
         rec = {'o': poly[0], 'h': poly[1:], 'l': lv, 'k': kind}
         if ref in KEY:
             rec['id'] = KEY[ref]['id']
@@ -258,6 +275,8 @@ for wid, w in ways.items():
     elif t.get('railway') == 'rail' and t.get('service') not in ('yard', 'siding', 'spur') and t.get('tunnel') != 'yes':
         for p in lines_in(c):
             rail.append(clean(p.simplify(2.0).coords))
+if SOUTH:   # the Warsaw Station's, which are gone
+    rail += [clean(t) for t in mapconf.WARSAW_TRACKS]
 streets = [s for s in streets if len(s['c']) >= 2]
 rail = [r for r in rail if len(r) >= 2]
 print('street segs', len(streets), 'rail segs', len(rail))
@@ -290,8 +309,9 @@ for wid, w in ways.items():
         if t.get('name') and t.get('highway') not in ('footway', 'path', 'cycleway', 'steps', 'service'):
             names[(a, b) if a < b else (b, a)] = t['name']
 print('graph nodes', len(adj), 'named edges', len(names))
-with open(os.path.join(S, 'build/graph.pkl'), 'wb') as f:
-    pickle.dump({'adj': adj, 'nodes': {n: nodes[n] for n in adj}, 'names': names}, f)
+if not SOUTH:   # the routes keep to the core
+    with open(os.path.join(S, 'build/graph.pkl'), 'wb') as f:
+        pickle.dump({'adj': adj, 'nodes': {n: nodes[n] for n in adj}, 'names': names}, f)
 
 data = {
     'origin': list(mapconf.ORIGIN), 'k': [mapconf.KX, mapconf.KY],

@@ -405,7 +405,8 @@ body.intro-on .mast .readout, body.intro-on #panel, body.intro-on #tools, body.i
       <h3>The city and its light</h3>
       <ul>
         <li>The streets and the houses’ outlines are today’s, from OpenStreetMap, less the bridges built since. The houses’ height comes from their number of floors where the map data has it. Their windows, cornices, colours, roofs and chimneys, and the paving and the street-lamps, are the map’s own, drawn for the look of the city and not house by house from any record. The great landmarks have their published heights, but for the Saviour on the Blood and the arch of the General Staff, whose heights are ours: no source we found gives them.</li>
-        <li>Five of Reed’s places lie past the edge of the mapped houses. No streets are made up for them: the Moscow and Narva gates stand on bare ground, and at the Obukhov Works “the gaunt brick walls of a huge unfinished building”, its girders, its lumber and bricks and the “scaffolding draped in red” are Reed’s, their size and plan the map’s. The Baltic and Warsaw stations are a pin.</li>
+        <li>Three of Reed’s places lie past the edge of the mapped houses. No streets are made up for them: the Moscow and Narva gates stand on bare ground, and at the Obukhov Works “the gaunt brick walls of a huge unfinished building”, its girders, its lumber and bricks and the “scaffolding draped in red” are Reed’s, their size and plan the map’s.</li>
+        <li>Reed names the Baltic and Warsaw stations and says nothing of how they looked. Their outlines are today’s; the Warsaw’s front is drawn after the old postcard on its card, the Baltic’s from written descriptions of the building of 1857, its heights ours. What the map data shows round them that is plainly later than 1917 is left out, but newer houses it does not date may remain. The Warsaw’s tracks are gone, and the ones drawn are the map’s.</li>
         <li>After dark the city is lit as Reed lit it. “The street-lights were few and far between; in private dwellings and apartment-houses the electricity was turned on from six o’clock until midnight, with candles forty cents apiece”: so few lamps, and lit windows in the evening and a rare candle after. On the nights he says so Smolny is “bright with lights”, light streams “out of all the Winter Palace windows”, the Duma is “brilliantly illuminated”, there are no lights in most of Peter-Paul’s windows, and round the Palace it is “absolutely dark”, but for “one flickering street-light on the corner of the Nevsky”. Which windows are lit, the lamps’ places and the lamps of the cars are the map’s.</li>
       </ul>
 
@@ -427,7 +428,7 @@ body.intro-on .mast .readout, body.intro-on #panel, body.intro-on #tools, body.i
       <ul>
         <li>The base map is today’s OpenStreetMap, its houses capped at six storeys. Bridges built after 1917 (Betancourt, Alexander Nevsky) are removed.</li>
         <li>The tour stays in Petrograd. Reed’s scenes at the front (Pulkovo, Tsarskoye Selo, Gatchina) and in Moscow are in the data and its checks, but not on this map; a move that leaves the city is drawn as an arc toward where it went, and the camera keeps to the city.</li>
-        <li>The detailed city runs from the Petrograd Side to Smolny. Beyond it is a bare plain: the southern gates stand on it, and other places out there are pins.</li>
+        <li>The detailed city runs from the Petrograd Side to Smolny, and south as far as the Baltic and Warsaw stations. Beyond it is a bare plain: the southern gates stand on it, and other places out there are pins.</li>
         <li>Reed never says where he lodged, so his walks from home start nowhere on the map.</li>
       </ul>
 
@@ -590,7 +591,7 @@ sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.6;
 scene.add(sun); scene.add(sun.target);
 
 // ---------- ground ----------
-var EXT = M.ext; // x0,y0,x1,y1
+var EXT = M.ext, SOUTH = M.south; // x0,y0,x1,y1: the city, and the quarter of the Baltic and Warsaw stations below it
 function shapesFrom(list) {
   var shapes = [];
   list.forEach(function (p) {
@@ -624,7 +625,7 @@ function buildGround() {
   wm.geometry.rotateX(-Math.PI / 2); wm.position.y = -EMB + 0.6; wm.receiveShadow = true; flat(waterMat); wm.renderOrder = 0.15; scene.add(wm);
   // beyond the detailed city: a plain, schematic surround on which the far places are pins
   var B = 120000, outer = new THREE.Shape([new THREE.Vector2(EXT[0] - B, EXT[1] - B), new THREE.Vector2(EXT[2] + B, EXT[1] - B), new THREE.Vector2(EXT[2] + B, EXT[3] + B), new THREE.Vector2(EXT[0] - B, EXT[3] + B)]);
-  outer.holes.push(new THREE.Path([new THREE.Vector2(EXT[0], EXT[1]), new THREE.Vector2(EXT[0], EXT[3]), new THREE.Vector2(EXT[2], EXT[3]), new THREE.Vector2(EXT[2], EXT[1])]));
+  outer.holes.push(new THREE.Path([[EXT[0], EXT[1]], [EXT[0], EXT[3]], [EXT[2], EXT[3]], [EXT[2], EXT[1]], [SOUTH[2], SOUTH[3]], [SOUTH[2], SOUTH[1]], [SOUTH[0], SOUTH[1]], [SOUTH[0], SOUTH[3]]].map(function (q) { return new THREE.Vector2(q[0], q[1]); })));
   var og = new THREE.ShapeGeometry(outer, 1); og.rotateX(-Math.PI / 2);
   surroundMat = new THREE.MeshLambertMaterial({ color: C.surround });
   var surround = new THREE.Mesh(og, surroundMat); surround.position.y = -0.05; surround.receiveShadow = true; flat(surroundMat); surround.renderOrder = 0.1; scene.add(surround);
@@ -685,27 +686,39 @@ var CHURCH = new THREE.Color('#d9d2c2');
 // [the model, x, y, the way its front faces (radians, as a figure's yaw), the place whose building it stands on]
 var LANDMARKS = [
   ['alexander-column', -1488, -51, 0.93], ['peter-paul-cathedral', -1452, 1190, -2.02], ['admiralty-spire', -1893, -217, 2.48], ['st-isaacs-cathedral', -2027, -603, 0.62],
-  ['kazan-dome', -1011, -592, 0.27], ['smolny-cathedral', 2948, 1046, 0], ['savior-on-blood', -763, 64, -0.2], ['duma-tower', -719, -533, 0.4]
+  ['kazan-dome', -1011, -592, 0.27], ['smolny-cathedral', 2948, 1046, 0], ['savior-on-blood', -763, 64, -0.2], ['duma-tower', -719, -533, 0.4],
+  ['baltic-station', -2436, -3574.5, 3.097], ['warsaw-station', -1958, -3477.5, 3.134]
 ];
+// the buildings nobody is drawn at, seen from before their front: [the middle of it, the heading it is seen from, how far off]
+var FRONTS = { 'baltic-station': [-2437, -3582, 2.72, 122], 'warsaw-station': [-1958, -3486, 3.62, 128] };
+function frontFrame(id, wide) {
+  var f = FRONTS[id], d = f[3] * (PHONE ? 1.6 : 1) * (wide ? 2.6 : 1), pol = wide ? 1.05 : 1.3, t = new THREE.Vector3(f[0], wide ? 0 : 12, -f[1]), th = PHONE ? Math.PI + (f[2] - Math.PI) * 0.45 : f[2];   // more square on where the picture is narrow, so that the place's own mark, further in, shows as well
+  var pos = t.clone().add(new THREE.Vector3(Math.sin(th) * Math.sin(pol) * d, Math.cos(pol) * d, Math.cos(th) * Math.sin(pol) * d));
+  var sh = centreShift(pos, t, [[f[0] - 28, f[1]], [f[0] + 28, f[1]], PL[id].p]); if (sh) { t.add(sh); pos.add(sh); }
+  return { target: t, pos: pos, seen: 1, pol: pol };
+}
 // Reed's scenes past the edge of the drawn city. There are no houses for them here, and the map makes none up: each
 // has a patch of ground, and what Reed says stood there or what still does, and is seen from the side that has the
 // city behind it, or its gate. [place, x, y, the side it is seen from (as a camera's heading), the way its road runs, model, its x, y, yaw]
 var OUTPOSTS = [
   ['obukhov-works', 6330, -8182, 0.12, null, 'obukhov-hall', 6330, -8182, 0], ['moskovsky-gate', -1290, -5353, -1.0, 0, 'moscow-gate', -1290, -5353, 0],
-  ['narvskaya-zastava', -3792, -4230, 1.9, -0.42, 'narva-gate', -3842, -4312, -0.42], ['baltic-station', -2453, -3596, 0.1, null], ['warsaw-station', -1960, -3608, 0.1, null]
+  ['narvskaya-zastava', -3792, -4230, 1.9, -0.42, 'narva-gate', -3842, -4312, -0.42]
 ];
 function outpostAt(x, y) { return OUTPOSTS.filter(function (q) { return Math.hypot(q[1] - x, q[2] - y) < 190; })[0] || null; }
 var landMat2 = null;
 function buildLandmarks() {
   landMat2 = new THREE.MeshLambertMaterial({ vertexColors: true });
   function place(g, x, y, yaw) { var m = new THREE.Mesh(g, landMat2); m.position.set(x, 0, -y); m.rotation.y = yaw; m.castShadow = true; m.receiveShadow = true; scene.add(m); return m; }
-  LANDMARKS.forEach(function (q) { place(CITY.LAND[q[0]]().geometry(), q[1], q[2], q[3]); });
+  LANDMARKS.forEach(function (q) {
+    var m = place(CITY.LAND[q[0]]().geometry(), q[1], q[2], q[3]);
+    if (FRONTS[q[0]] && KEYM[q[0]]) { m.material = CITY.frontMaterial(); KEYM[q[0]].front = m.material; }   // lit and coloured with the building it is part of
+  });
   var gm = CITY.groundMaterial(C.land, 5), rm = CITY.groundMaterial(C.road, 1);
   [gm, rm].forEach(function (mt) { mt.vertexColors = true; mt.transparent = true; mt.depthWrite = false; });
   OUTPOSTS.forEach(function (q) {
-    var pt = CITY.patch(q[5] ? 330 : 420, q[4]);
+    var pt = CITY.patch(330, q[4]);
     [[pt.ground, gm, 0.12], [pt.road, rm, 0.13]].forEach(function (w) { if (!w[0]) return; var m = new THREE.Mesh(w[0], w[1]); m.position.set(q[1], 0.02, -q[2]); m.renderOrder = w[2]; m.receiveShadow = true; scene.add(m); });
-    if (q[5]) place(CITY.LAND[q[5]]().geometry(), q[6], q[7], q[8]);
+    place(CITY.LAND[q[5]]().geometry(), q[6], q[7], q[8]);
   });
   // the arch stands where the street leaves the Staff's building for the square, between its two wings
   place(CITY.staffArch(21.4).geometry(), -1408, -159, Math.atan2(-0.6, -0.8));
@@ -782,6 +795,7 @@ function applyControl(t, skipEv) {
     if (o) {
       var tint = col ? o.base.clone().lerp(col, 0.4) : o.base;
       if (o.wallMat) { o.wallMat.color.copy(tint); o.wallMat.emissive.setRGB(0, 0, 0); }
+      if (o.front) o.front.userData.tint = [tint.r / o.base.r, tint.g / o.base.g, tint.b / o.base.b];
       if (o.roofMat) { o.held = !!col; o.roofMat.color.copy(col || ROOF); }
       if (o.areaMat) { o.areaMat.color.copy(col || o.base); o.areaMat.opacity = col ? 0.38 : 0; }
       if (by) pulseList.push({ o: o, by: by });
@@ -794,7 +808,7 @@ function applyControl(t, skipEv) {
 // the scene's own building, faintly lit
 function hereGlow() {
   var hereId = cur ? rootOf(cur.loc) : null;
-  Object.keys(KEYM).forEach(function (k) { var o = KEYM[k]; if (o.wallMat) o.wallMat.emissive.setRGB(k === hereId ? 0.18 : 0, k === hereId ? 0.12 : 0, k === hereId ? 0.06 : 0); });
+  Object.keys(KEYM).forEach(function (k) { var o = KEYM[k]; if (o.wallMat) o.wallMat.emissive.setRGB(k === hereId ? 0.18 : 0, k === hereId ? 0.12 : 0, k === hereId ? 0.06 : 0); if (o.front) { var ft = o.front.userData.tint || [1, 1, 1]; o.front.color.setRGB(ft[0], ft[1], ft[2]); o.front.userData.here.value = k === hereId ? 0.24 : 0; } });
 }
 
 // ---------- routes ----------
@@ -960,13 +974,14 @@ function person(m, k, pose, x, y, z, yaw, sc, seed, wk, t, o) {
 // Where people can stand around a place: a small raster of the plan (buildings and water closed,
 // bridges open), searched outward from the open ground nearest the place. A crowd so fills the
 // square or the street in front of a building, never its inside or a courtyard shut within it.
-var BGRID = null, WATER = null, BRIDGES = null, GROUND = {}, KEYR = {};   // KEYR: place id -> the outlines of Reed's building
+var BGRID = null, BTOP = 0, WATER = null, BRIDGES = null, GROUND = {}, KEYR = {};   // KEYR: place id -> the outlines of Reed's building
 function prepGround() {
-  BGRID = {};
+  BGRID = {}; BTOP = 0;
   function add(r, h, id, holes) {
     var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     for (var i = 0; i < r.length; i += 2) { x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); y0 = Math.min(y0, r[i + 1]); y1 = Math.max(y1, r[i + 1]); }
     var rec = { r: r, b: [x0, y0, x1, y1], h: h, id: id, holes: (holes || []).filter(function (q) { return q.length >= 6; }) };
+    BTOP = Math.max(BTOP, rec.h || 0);   // the highest roof
     for (var gx = Math.floor(x0 / 100); gx <= Math.floor(x1 / 100); gx++) for (var gy = Math.floor(y0 / 100); gy <= Math.floor(y1 / 100); gy++) (BGRID[gx + ',' + gy] = BGRID[gx + ',' + gy] || []).push(rec);
     if (id) (KEYR[id] = KEYR[id] || []).push(rec);
   }
@@ -3591,6 +3606,7 @@ function sitePref(site) {
   return { th: Math.atan2(fx, -fy) + (war ? Math.PI : 0), off: war ? 0.42 : 0.55, w: war ? 0.22 : 0.16 };
 }
 function siteFrame(site) {
+  if (site.front) return frontFrame(site.front);
   // close enough to see what they are doing; a site wider than about 70 m is seen in part on a phone, for further back it would not be close
   var d = PHONE ? Math.max(120, Math.min(350, site.r * 3.6 + 80)) : Math.max(site.tight ? 40 : 58, Math.min(200, site.r * 2.1 + (site.tight ? 28 : 42)));
   if (site.r < 8 && !site.tight && outpostAt(site.x, site.y)) d = Math.max(d, PHONE ? 260 : 170);   // nobody there yet: the gate, and the road they come by
@@ -3614,7 +3630,7 @@ function siteFrame(site) {
   // frame keeps its middle there
   var pts = site.pts.filter(function (q) { return Math.hypot(q[0] - site.x, q[1] - site.y) <= site.r + 0.5; }).map(function (q) { return [q[0], q[1]]; });
   for (var it = 0; it < 2; it++) { var sh = centreShift(pos, t, pts); if (!sh) break; t.add(sh); pos.add(sh); }
-  return { target: t, pos: pos, tight: !!site.tight };
+  return { target: t, pos: pos, tight: !!site.tight, seen: best.seen, pol: best.pp };
 }
 // where the scene's own are: its bodies, the ones at its place, the fights, Reed, a ride's end
 function sceneSites(e, extra) {
@@ -3637,8 +3653,7 @@ function sceneSites(e, extra) {
     add(pts, g.eng ? g.eng.dur : 0, atPlace || !!g.reed);
   });
   (extra || []).forEach(function (q) { add([q], 0, true); });
-  var op = here && here.p && outpostAt(here.p[0], here.p[1]);
-  if (!sites.length && here && here.p && !(op && !op[5])) add([here.p], 0, true);   // nobody drawn there: the place itself
+  if (!sites.length && here && here.p) { add([here.p], 0, true); if (FRONTS[rootOf(e.loc)]) sites[0].front = rootOf(e.loc); }   // nobody drawn there: the place itself
   sites.forEach(function (st) {
     var cx = 0, cy = 0; st.pts.forEach(function (q) { cx += q[0]; cy += q[1]; }); st.x = cx / st.pts.length; st.y = cy / st.pts.length;
     // and whoever else stands close by is in the shot whole, not cut in half at its edge
@@ -4332,7 +4347,8 @@ function mkLabel(text, cls, pos3, key) {
 function buildLabels() {
   Object.keys(PL).forEach(function (k) {
     var l = PL[k]; if (!located(k) || l.kind === 'room') return;
-    mkLabel(shortName(l), l.conf === 'conjectural' ? 'conj' : '', new THREE.Vector3(l.p[0], 36, -l.p[1]), k);
+    var f = FRONTS[k];   // over the front of a long building, not over its middle
+    mkLabel(shortName(l), l.conf === 'conjectural' ? 'conj' : '', new THREE.Vector3(f ? f[0] : l.p[0], 36, f ? -f[1] : -l.p[1]), k);
   });
 }
 function shortName(l) { return l.name.replace(/ \(.*\)$/, '').replace(/, .*$/, ''); }
@@ -4801,22 +4817,25 @@ function closeFrame(e) {
   var G = openGround(id, false), tx = G ? G.sx : l.p[0], ty = G ? G.sy : l.p[1], sx = 0, sy = 0, sw = 0, farOnes = [], must = [[tx, ty, 'the place', true]];
   GROUPS.forEach(function (g) {
     if (g.cx == null || Math.hypot(g.cx - tx, g.cy - ty) > reach(g)) return;
-    if (Math.hypot(g.cx - tx, g.cy - ty) > 260 && !taken(g)) { farOnes.push([g.cx, g.cy, extent(g), g.p && g.p.from === idx0]); must.push([g.cx, g.cy, g.label + '@' + g.place, !!(g.p && g.p.from === idx0)]); return; }   // far ones widen the view, not move it: all of them, not just their middle
+    if (Math.hypot(g.cx - tx, g.cy - ty) > 260 && !taken(g)) { farOnes.push([g.cx, g.cy, extent(g), g.p && g.p.from === idx0]); must.push([g.cx, g.cy, g.label + '@' + g.place, !!(g.p && g.p.from === idx0)]); if (g.p && g.p.from === idx0) edges(g); return; }   // far ones widen the view, not move it: all of them, not just their middle
     var w = g.reed ? 12 : Math.min(60, (g.members || []).length + (g.props || []).length * 3 + 1);   // Reed counts as his walk's end does
     if (g.p && g.p.from === seq.indexOf(e) && (g.pose || g.fire || g.assault || g.brief)) w *= 3;   // what happens in this scene before who stands by
     sx += g.cx * w; sy += g.cy * w; sw += w; must.push([g.cx, g.cy, g.label + '@' + g.place, !!(g.reed || (g.p && g.p.from === idx0))]);
-    // a body of the scene's own is in view to its edges, not just its middle: spread wide (a ring round a building), or
-    // packed in a mass that, its figures drawn large, is a third of a phone's width
-    if (g.p && g.p.from === idx0 && g.members && g.members.length > 3) {
+    if (g.p && g.p.from === idx0) edges(g);
+  });
+  // a body of the scene's own is in view to its edges, not just its middle: spread wide (a ring round a building), or
+  // packed in a mass that, its figures drawn large, is a third of a phone's width
+  function edges(g) {
+    if (g.members && g.members.length > 3) {
       // (and along the diagonals: from a heading at an angle the one furthest out on the screen is often neither)
       var ex = [], dv = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]];
       dv.forEach(function (d, k) { g.members.forEach(function (m) { if (!ex[k] || m.x * d[0] + m.y * d[1] > ex[k].x * d[0] + ex[k].y * d[1]) ex[k] = m; }); });
       ex.forEach(function (m) { must.push([m.ax != null ? m.ax : m.x, m.ay != null ? m.ay : m.y, g.label + ' edge', true]); });
     }
-  });
+  }
   // the bodies that arrive in the scene count where they end up
   var ends = [], op = outpostAt(l.p[0], l.p[1]);
-  if (op && op[5] && Math.hypot(op[6] - tx, op[7] - ty) > 40) { var od2 = [op[6] - tx, op[7] - ty]; must.push([op[6] + od2[0] * 0.15, op[7] + od2[1] * 0.15, 'its gate', true]); }   // and room above it for its height
+  if (op && Math.hypot(op[6] - tx, op[7] - ty) > 40) { var od2 = [op[6] - tx, op[7] - ty]; must.push([op[6] + od2[0] * 0.15, op[7] + od2[1] * 0.15, 'its gate', true]); }   // and room above it for its height
   movers.forEach(function (mv) {
     if (!mv.o.pts || !mv.o.pts.length) return;
     if (mv.m.who === 'reed') {   // where Reed watches from, when he saw it
@@ -4832,10 +4851,7 @@ function closeFrame(e) {
   });
   // the trains pulling out ("hurled trainload after trainload"): the first stretch of the line they leave by
   trains.forEach(function (T) { [120, 330].forEach(function (d) { var q = railAt(T.r, d); ends.push([q[0], q[1]]); must.push([q[0], q[1], 'train', true]); sx += q[0] * 20; sy += q[1] * 20; sw += 20; }); });
-  if (!sw && e.witness !== 'seen') {   // nobody drawn there: a place past the city's edge is seen low, with the city beyond it
-    if (!op) return null;
-    var od = new THREE.Vector3(Math.sin(op[3]), 0, Math.cos(op[3])), ot = new THREE.Vector3(op[1], 0, -op[2]); return { target: ot.clone().addScaledVector(od, -420), pos: ot.addScaledVector(od, 620).setY(230) };
-  }
+  if (!sw && e.witness !== 'seen') return FRONTS[id] ? frontFrame(id, true) : null;   // nobody drawn there
   if (sw) { tx = tx * 0.2 + sx / sw * 0.8; ty = ty * 0.2 + sy / sw * 0.8; }   // mostly on the people, a little on the place
   // far enough back to take in every body of the scene's place
   var spread = 0;
@@ -4926,15 +4942,15 @@ function closeFrame(e) {
   // behind the houses is not made up for by a square of soldiers in full view)
   // (and none of the scene's own mostly hidden, however many others show: eight bodies in full view do not make
   // up for the sailors the scene is about, behind the hotel they have just retaken)
-  var FSc = Math.max(2, Math.min(7, dist / 85)), pts = [], wSum = 0, nOwn = 0;
+  var FSc = Math.max(2, Math.min(7, dist / 85)), pts = [], wSum = 0, nOwn = 0, px0 = G ? G.sx : l.p[0], py0 = G ? G.sy : l.p[1];
   GROUPS.forEach(function (g) {
-    if (g.cx == null || g.inside || Math.hypot(g.cx - tx, g.cy - ty) > 260) return;
-    var m = g.members || [], st = Math.max(1, Math.floor(m.length / 5)), q = [], own = (g.p && g.p.from === idx0) || rootOf(g.place) === rootOf(e.loc) || !!g.sortie;
+    if (g.cx == null || g.inside || Math.hypot(g.cx - tx, g.cy - ty) > 320 && Math.hypot(g.cx - px0, g.cy - py0) > reach(g)) return;
+    var m = g.members || [], st = Math.max(1, Math.floor(m.length / 24)), q = [], off = Math.hypot(g.cx - tx, g.cy - ty) > 260 && Math.hypot(g.cx - px0, g.cy - py0) > reach(g), own = (g.p && g.p.from === idx0) || rootOf(g.place) === rootOf(e.loc) || !!g.sortie;
     // each at the size it is drawn: a man in a packed crowd is drawn smaller, his head lower behind the block
     for (var i = 0; i < m.length; i += st) q.push(m[i].esort ? [m[i].esort.gx, m[i].esort.gy, 1.3] : [m[i].x, m[i].y, 1.3, 0, 0, m[i].ox == null ? m[i].room : 0]);
     (g.props || []).forEach(function (pr) { if (!pr.ship) q.push([pr.x, pr.y, 1.0]); });
     var b = own && q.length ? nOwn++ : -1;
-    q.forEach(function (p) { p[3] = (own ? 2 : 1) / q.length; p[4] = b; pts.push(p); });
+    q.forEach(function (p) { p[3] = (own ? 2 : off ? 0.4 : 1) / q.length; p[4] = b; pts.push(p); });
   });
   ends.forEach(function (q) { pts.push([q[0], q[1], 1.3, 0.5, -1]); });
   pts.forEach(function (q) { wSum += q[3]; });
@@ -5040,13 +5056,43 @@ function closeFrame(e) {
   if (!cands.length) fitNow();
   else {
     var order = cands.filter(function (c) { return c.good; }).concat(cands.filter(function (c) { return !c.good; }).sort(function (a, b) { return b.sc - a.sc; }));
-    var pick = null;
+    var pick = null, back = function (p, d) { return 0.4 * Math.max(0, Math.hypot(p.x - px0, p.y, p.z + py0) / d - 1); };   // the scene's own place at the far end of the picture
     for (var ki = 0; ki < order.length; ki++) {
       var c = order[ki]; dir.set(Math.sin(c.th), 0, Math.cos(c.th)); pol = c.pp; fitNow();
       var v1 = seenAt(pos, target.distanceTo(pos)), o1 = offClear(pos, target, own);
-      var r1 = { c: c, s1: v1.s, bad: v1.bad, sc1: v1.s - c.pen - 0.1 * v1.bad - 0.05 * o1, t: target.clone(), d: dist, steps: fitSteps, dir: dir.clone(), pol: pol };
+      var r1 = { c: c, s1: v1.s, bad: v1.bad, sc1: v1.s - c.pen - 0.1 * v1.bad - 0.05 * o1 - back(pos, dist), t: target.clone(), d: dist, steps: fitSteps, dir: dir.clone(), pol: pol };
       if (!pick || r1.sc1 > pick.sc1) pick = r1;
-      if (v1.s >= 0.85 && !v1.bad && !o1 && c.roofs < 0.25) { pick = r1; break; }
+      if (v1.s >= 0.85 && !v1.bad && !o1 && c.roofs < 0.25 && back(pos, dist) < 0.06) { pick = r1; break; }
+    }
+    // still a few behind the houses: from where that leaves the camera there is nearly always a view that shows
+    // everybody, a little further round or a little steeper: turned on the spot, or fitted afresh. One is taken if it shows more, and puts no more of the scene's own off the screen or against its edge
+    if (pick.s1 < 0.985) {
+      var fine = [], F3 = Math.max(2, Math.min(7, pick.d / 85)), base3 = Math.atan2(pick.dir.x, pick.dir.z), p3 = pick.t.clone().add(pick.dir.clone().multiplyScalar(Math.sin(pick.pol) * pick.d)).setY(Math.cos(pick.pol) * pick.d), o3 = offClear(p3, pick.t, own), m3 = offClear(p3, pick.t, own, null, 24);
+      for (var k3 = 0; k3 < 24; k3++) {
+        var th3 = base3 + k3 * Math.PI / 12, turn3 = Math.abs(wrapAngle(th3 - base3)) / (Math.PI / 6), rf3 = builtFrac(pick.t.x, -pick.t.z, Math.sin(th3), -Math.cos(th3), Math.min(100, Math.sin(pick.pol) * pick.d));
+        [pick.pol, 0.78, 0.62, 0.5].forEach(function (pp, pj, a) {
+          if (pj && pp >= a[0] - 0.05) return;
+          var v3 = seenFrom(pick.t.x + Math.sin(th3) * Math.sin(pp) * pick.d, -(pick.t.z + Math.cos(th3) * Math.sin(pp) * pick.d), Math.cos(pp) * pick.d, F3);
+          fine.push({ th: th3, pp: pp, pen: turn3 * 0.03 + Math.max(0, pick.pol - pp) * 0.12 + rf3 * 0.2, s: v3.s, bad: v3.bad });
+        });
+      }
+      var worth = function (s, bad, pen, o) { return 4 * s - pen - 0.1 * bad - 0.05 * o; }, r3 = builtFrac(pick.t.x, -pick.t.z, pick.dir.x, -pick.dir.z, Math.min(100, Math.sin(pick.pol) * pick.d)) * 0.2, best3 = worth(pick.s1, pick.bad, r3 + back(p3, pick.d), o3), at3 = pick;
+      fine.sort(function (a, b) { return worth(b.s, b.bad, b.pen, 0) - worth(a.s, a.bad, a.pen, 0); });
+      var tryNow = function (c3) {
+        var v4 = seenAt(pos, target.distanceTo(pos)), o4 = offClear(pos, target, own), w4 = worth(v4.s, v4.bad, c3.pen + back(pos, dist), o4);
+        if (o4 > o3 || w4 <= best3 || offClear(pos, target, own, null, 24) > m3) return false;
+        best3 = w4; pick = { c: c3, s1: v4.s, bad: v4.bad, t: target.clone(), d: dist, steps: fitSteps, dir: dir.clone(), pol: pol }; return true;
+      };
+      for (var f3 = 0; f3 < 12 && worth(fine[f3].s, fine[f3].bad, fine[f3].pen, 0) > best3; f3++) {   // turned on the spot
+        dir.set(Math.sin(fine[f3].th), 0, Math.cos(fine[f3].th)); pol = fine[f3].pp; target = at3.t.clone(); dist = at3.d; pos = camAt(target, dist);
+        for (var g3 = 0; g3 < 2; g3++) { var sh3 = centreShift(pos, target, own); if (!sh3) break; target.add(sh3); pos = camAt(target, dist); }
+        // and further back, past the usual limit by up to a fifth, if the turn alone puts someone at the edge
+        for (g3 = 0; g3 < 8 && dist < fitCap * 1.2 && offClear(pos, target, own, null, 24) > m3; g3++) { dist = Math.min(fitCap * 1.2, dist * 1.07); pos = camAt(target, dist); sh3 = centreShift(pos, target, own); if (sh3) { target.add(sh3); pos = camAt(target, dist); } }
+        tryNow(fine[f3]);
+      }
+      for (f3 = 0; f3 < 5 && worth(fine[f3].s, fine[f3].bad, fine[f3].pen, 0) > best3; f3++) {   // or fitted afresh
+        dir.set(Math.sin(fine[f3].th), 0, Math.cos(fine[f3].th)); pol = fine[f3].pp; fitNow(); tryNow(fine[f3]);
+      }
     }
     dir.copy(pick.dir); pol = pick.pol; target = pick.t; dist = pick.d; fitSteps = pick.steps; pos = camAt(target, dist);
   }
@@ -5068,7 +5114,7 @@ function hiddenBy(cx, cy, ch, x, y, h) {
   var L = Math.hypot(x - cx, y - cy); if (L < 4) return false;
   // finer near the figure, where the ray climbs past the corner of the block beside it
   for (var d = 1.5; d < Math.min(L, 260); d += d < 30 ? 1.5 : 3) {
-    var f = 1 - d / L, px = cx + (x - cx) * f, py = cy + (y - cy) * f, ph = ch + (h - ch) * f;
+    var f = 1 - d / L, px = cx + (x - cx) * f, py = cy + (y - cy) * f, ph = ch + (h - ch) * f; if (ph >= BTOP && ch >= h) return false;   // over every roof from here on
     var cell = BGRID[Math.floor(px / 100) + ',' + Math.floor(py / 100)]; if (!cell) continue;
     for (var j = 0; j < cell.length; j++) {
       var rec = cell[j], b = rec.b, rh = hallOn && rec.id === hallOn.bid && hallOn.inStrip(px, py) ? hallOn.Hlow : rec.h;   // cut away over a hall
@@ -5690,7 +5736,6 @@ function frame(now) {
   stageLight.color.lerp(unlit ? STAGE_COLD : STAGE_WARM, Math.min(1, dt * 2.5));
   var sh = hallOn ? 30 : Math.max(22, Math.min(90, camD * 0.26)); stageLight.distance = hallOn ? 95 : Math.max(90, Math.min(460, camD * 1.0));
   stageLight.position.set(controls.target.x, sh, controls.target.z);
-  var opl = darkNow && cur && PL[cur.loc] && PL[cur.loc].p && outpostAt(PL[cur.loc].p[0], PL[cur.loc].p[1]); if (opl && !opl[5]) stageLight.position.set(opl[1], 60, -opl[2]);   // a station out on the plain: the light is at the station, not where the camera looks past it
   var lift = darkNow ? 0.05 : 0; figMat.emissive.setRGB(lift, lift * 0.95, lift * 0.9); kitMat.emissive.copy(figMat.emissive); if (hallOn) figUni.uRim.value.setRGB(0.16, 0.12, 0.08); else figUni.uRim.value.setRGB(0.20, 0.27, 0.42).multiplyScalar(CITY.U.uNight.value).addScalar(0.03);
   var pulse = 0.5 + 0.5 * Math.sin(now / 420);
   pulseList.forEach(function (p) {
@@ -5738,6 +5783,7 @@ function boot(state) {
 if (/[?&]debug\b/.test(location.search)) window.__td = { renderer: renderer, scene: scene, camera: camera, controls: controls, select: select, PL: PL, flyTo: flyTo, bgrid: function () { return BGRID; }, inRing: inRing, obst: OBST, halfW: HALF_W, sceneDur: function () { return sceneDur; }, norender: false, bcam: function () { return bcam; }, folk: function () { return FOLK.concat(WALK_PREV.map(function (w) { return { x: w.x, y: w.y, walker: true }; })); }, halfLen: HALF_LEN,
   hall: function () { return hallOn && { id: hallOn.id, t0: hallOn.t0, L: hallOn.L, W: hallOn.W, Hc: hallOn.Hc, Hp: hallOn.Hp, Dp: hallOn.Dp, ub: hallOn.ub, uf: hallOn.uf, rows: hallOn.rows, rp: hallOn.rp, bw: hallOn.bw, blocks: hallOn.blocks, aisles: hallOn.aisles, tribune: hallOn.tribune, tableU: hallOn.tableU, chairU: hallOn.chairU, view: hallOn.view, viewH: hallOn.viewH, f: hallOn.f, lf: hallOn.lf, c: hallOn.c, rise: hallOn.rise, land: hallOn.land, gal: hallOn.gal, Hg: hallOn.Hg, Dg: hallOn.Dg, floor: hallOn.floor, carTop: hallOn.carTop, car: hallOn.car, carA: hallOn.carA, carB: hallOn.carB, wallCars: hallOn.wallCars }; },
   hallFloor: function (x, y, top) { if (!hallOn || !hallOn.shell) return null; hallOn.shell.updateMatrixWorld(true); var hit = new THREE.Raycaster(new THREE.Vector3(x, top, -y), new THREE.Vector3(0, -1, 0)).intersectObjects(hallOn.shell.children, false)[0]; return hit ? hit.point.y : null; },   // the height of what is drawn under a point, below `top`
+  shots: function () { var s = cur ? sceneSites(cur) : [], out = []; s.forEach(function (st) { var a = siteFrame(st), c = closer(st, cur); out.push([a.seen, a.pol, st.pts.length, Math.round(st.r)]); if (c) { c.not = st.th; a = siteFrame(c); out.push([a.seen, a.pol, c.pts.length, Math.round(c.r), 'near']); } }); return out; },   // the share of its people each close shot shows
   hallShots: function () { if (!hallOn || !cur) return null; var keep = hallOn.t0; hallCam(hallOn, cur, performance.now() / 1000); var start = hallOn.t0; hallOn.t0 = keep; var b = bcam; bcam = null; if (b) b.start = start; return b; },
   clearBox: function () { return clearBox(canvas.clientWidth, canvas.clientHeight); },   // the clear part of the screen the frames fit to, [x0, x1, y0, y1]
   hallGo: function (secs) { if (hallOn) hallOn.t0 = performance.now() / 1000 - secs; },   // the hall's clock, as if the camera came down `secs` ago

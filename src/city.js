@@ -272,6 +272,27 @@ var CITY = (function (THREE, Model) {
     if (cross !== 0) { var c = cross || h * 0.4; m.box(GOLD, x, y + h + c / 2, z, 0.16 + c * 0.03, c, 0.16 + c * 0.03); m.box(GOLD, x, y + h + c * 0.62, z, c * 0.5, 0.14 + c * 0.03, 0.14 + c * 0.03); }
   }
   function columnsRound(m, col, x, y, z, r, n, d, h) { for (var i = 0; i < n; i++) { var a = i / n * Math.PI * 2; m.cyl(col, x + Math.cos(a) * r, y + h / 2, z + Math.sin(a) * r, d, h, 8); } }
+  // a round-headed panel, `t` thick, its foot at (x, y), and its back at z
+  function arched(m, col, x, y, z, w, h, t, lit) {
+    var sh = new THREE.Shape(), s = Math.max(0, h - w / 2); sh.moveTo(-w / 2, 0); sh.lineTo(-w / 2, s); sh.absarc(0, s, w / 2, Math.PI, 0, true); sh.lineTo(w / 2, 0); sh.lineTo(-w / 2, 0);
+    var g = new THREE.ExtrudeGeometry(sh, { depth: t, bevelEnabled: false, curveSegments: 14 }); g.translate(x, y, z); m.geo(g, col, lit);
+  }
+  // the paint of a front that is part of a mapped building; its window glass (part 1) is lit from within after dark
+  function frontMaterial() {
+    var mt = new THREE.MeshLambertMaterial({ vertexColors: true }), here = mt.userData.here = { value: 0 };   // here: how far it shows in the shade, as the scene's own place
+    mt.onBeforeCompile = function (sh) {
+      sh.uniforms.uNight = U.uNight; sh.uniforms.uHere = here;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aPart;\nvarying float vLit;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLit = aPart;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight, uHere;\nvarying float vLit;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * uHere + vLit * uNight * vec3(0.62, 0.36, 0.13);');
+    };
+    return mt;
+  }
+  // a clock's face `d` across, turned by a about the upright, and its hands
+  function dial(m, x, y, z, d, a) {
+    a = a || 0; var s = Math.sin(a), c = Math.cos(a);
+    m.cyl('#4b3f34', x, y, z, d * 1.16, 0.14, 20, Math.PI / 2, a, 0); m.cyl('#e4dcc6', x + s * 0.1, y, z + c * 0.1, d, 0.14, 20, Math.PI / 2, a, 0);
+    m.box('#1c1b1a', x + s * 0.2 + c * d * 0.08, y + d * 0.13, z + c * 0.2 - s * d * 0.08, 0.16, d * 0.3, 0.05, 0, a, -0.55); m.box('#1c1b1a', x + s * 0.2 - c * d * 0.17, y + d * 0.07, z + c * 0.2 + s * d * 0.17, 0.12, d * 0.4, 0.05, 0, a, 1.2);
+  }
   var LAND = {
     // 47.5 m to the head of the angel's cross; the shaft 25.5 m, 3.66 m across at its foot and 3.19 at its head
     'alexander-column': function () {
@@ -384,6 +405,56 @@ var CITY = (function (THREE, Model) {
       m.frustum(d, 0, y + 2.2, -1.4, 1.3, 0.7, 2.6, 8); m.ball(d, 0, y + 5.2, -1.4, 0.7); m.box(d, -1.3, y + 4.2, -2.0, 2.0, 2.2, 0.16, 0.2, 0.5, 0.3); m.box(d, 1.3, y + 4.2, -2.0, 2.0, 2.2, 0.16, 0.2, -0.5, -0.3); m.box(d, 0.9, y + 4.6, -1.0, 0.14, 4.0, 0.14);
       return m;
     },
+    // The Baltic Station's front (Krakau, 1857): between its two pavilions, 24 m apart, a gabled glass roof over the
+    // tracks, closed by a wall with a great half-round window, Buhre's clock in it, and a turret either side. The
+    // heights are the map's. The origin is the middle of the front, at the ground; it faces +z
+    'baltic-station': function () {
+      var m = new Model(), c = '#d9cfb4', iron = '#3c4642', gl = '#5d707a', hw = 12.4, e = 11.6, r = 20.4, L = 102, sh = new THREE.Shape(), i, k;
+      sh.moveTo(-hw, 0); sh.lineTo(-hw, e); sh.lineTo(0, r + 0.6); sh.lineTo(hw, e); sh.lineTo(hw, 0); sh.lineTo(-hw, 0);
+      var g = new THREE.ExtrudeGeometry(sh, { depth: 1.6, bevelEnabled: false }); g.translate(0, 0, -1.4); m.geo(g, c);
+      arched(m, WHITE, 0, 7.6, 0.2, 18.6, 9.4, 0.25); arched(m, gl, 0, 8.1, 0.4, 17.2, 8.65, 0.12, 1);   // the window, and its bars
+      for (i = 1; i < 8; i++) { var a = i * Math.PI / 8; m.box(iron, Math.cos(a) * 5.4, 8.1 + Math.sin(a) * 5.4, 0.58, 6.2, 0.2, 0.14, 0, 0, a); }
+      [2.3, 5.4].forEach(function (q) { for (i = 0; i < 10; i++) { var b = (i + 0.5) * Math.PI / 10; m.box(iron, Math.cos(b) * q, 8.1 + Math.sin(b) * q, 0.58, 2 * q * Math.sin(Math.PI / 20) + 0.1, 0.18, 0.14, 0, 0, b + Math.PI / 2); } });
+      m.box(WHITE, 0, 7.8, 0.4, 19.4, 0.55, 0.9); dial(m, 0, 10.4, 0.75, 2.7);
+      [-6.2, 0, 6.2].forEach(function (x) { arched(m, WHITE, x, 0, 0.2, 4.6, 7.0, 0.2); arched(m, '#3a3630', x, 0, 0.36, 3.5, 6.3, 0.12); m.box(iron, x, 3.1, 0.52, 0.16, 6.0, 0.08); m.box(iron, x, 4.5, 0.52, 3.4, 0.16, 0.08); });
+      [-1, 1].forEach(function (s) {
+        m.box(WHITE, s * hw / 2, (e + r) / 2 + 0.75, 0.2, Math.hypot(hw, r - e) + 0.6, 0.6, 1.0, 0, 0, -s * Math.atan2(r - e, hw));
+        var x = s * (hw + 1.9);   // the turret
+        m.box(c, x, 9.6, -0.6, 4.2, 19.2, 4.2); m.box(WHITE, x, 11.4, -0.6, 4.8, 0.5, 4.8); arched(m, '#45413a', x, 13.4, 1.52, 1.4, 3.6, 0.1); m.box(WHITE, x, 19.4, -0.6, 5.0, 0.6, 5.0); m.taper('#59605c', x, 21.0, -0.6, 0.5, 0.5, 4.6, 4.6, 2.6); m.cyl(iron, x, 23.3, -0.6, 0.18, 2.4, 6);
+        m.box(gl, s * hw / 2, (e + r) / 2 - 0.2, -1.4 - L / 2, Math.hypot(hw, r - e) + 0.5, 0.25, L, 0, 0, -s * Math.atan2(r - e, hw));   // the roof, and its ribs
+        for (k = 0; k <= 16; k++) m.box(iron, s * hw / 2, (e + r) / 2 + 0.02, -1.6 - k * (L - 0.4) / 16, Math.hypot(hw, r - e) + 0.5, 0.3, 0.32, 0, 0, -s * Math.atan2(r - e, hw));
+        m.box(c, s * (hw - 0.3), e - 1.2, -1.4 - L / 2, 0.8, 2.6, L);
+      });
+      m.box(iron, 0, r + 0.3, -1.4 - L / 2, 2.6, 0.9, L - 3);
+      return m;
+    },
+    // The Warsaw Station's front (Salmanovich, 1860), after the postcard on the scene's card: 54.4 m wide, two end
+    // pavilions, four arched windows either side of a gabled portal with the great window of stained glass, and on it
+    // a slender clock tower with a flagstaff; iron and glass over the platforms behind. The heights are measured off
+    // the postcard against the width (docs/schema.md). As above, it faces +z
+    'warsaw-station': function () {
+      var m = new Model(), c = '#d9cfb4', c2 = '#cabfa2', iron = '#3c4642', gl = '#5d707a', dk = '#4a463e', h = 13.6, D = 17, i, k;
+      m.box(c, 0, h / 2, -D / 2, 54, h, D); m.box(WHITE, 0, h + 0.1, -D / 2, 54.6, 0.5, D + 0.8); m.taper('#6b6c66', 0, h + 1.2, -D / 2, 40, 1, 50, D - 1, 1.8);
+      [-1, 1].forEach(function (s) {
+        m.box(c, s * 22.9, 7.6, -D / 2 + 0.2, 8.8, 15.2, D + 1.4); m.box(WHITE, s * 22.9, 15.3, -D / 2 + 0.2, 9.5, 0.5, D + 2.1); m.box(c, s * 22.9, 15.8, -D / 2 + 0.2, 8.4, 0.7, D + 1);   // an end pavilion, its one window
+        arched(m, c2, s * 22.9, 3.6, 0.9, 3.6, 6.2, 0.22); arched(m, gl, s * 22.9, 4.1, 1.08, 2.4, 5.0, 0.12, 1); m.box(iron, s * 22.9, 6.6, 1.24, 0.12, 4.4, 0.05); m.box(iron, s * 22.9, 6.8, 1.24, 2.3, 0.12, 0.05);
+        for (i = 0; i < 4; i++) { var x = s * (9.0 + i * 2.95); arched(m, c2, x, 1.5, 0, 2.95, 8.2, 0.24); arched(m, gl, x, 1.9, 0.2, 2.25, 7.4, 0.12, 1); m.box(iron, x, 5.4, 0.36, 0.12, 6.6, 0.05); [3.6, 5.6, 7.6].forEach(function (y) { m.box(iron, x, y, 0.36, 2.2, 0.12, 0.05); }); m.box(c2, x, 11.6, 0.02, 2.4, 1.7, 0.16); }   // the windows, and the blind panels over them
+        m.box(WHITE, s * 13.4, 10.2, 0.05, 11.8, 0.3, 0.4);
+      });
+      var z = 4.4, sh = new THREE.Shape(), g;   // the portal: two piers, a gable, the great window
+      sh.moveTo(-7, 0); sh.lineTo(-7, 15.4); sh.lineTo(0, 18.0); sh.lineTo(7, 15.4); sh.lineTo(7, 0); sh.lineTo(-7, 0);
+      g = new THREE.ExtrudeGeometry(sh, { depth: z + 7, bevelEnabled: false }); g.translate(0, 0, -7); m.geo(g, c);
+      [-1, 1].forEach(function (s) { m.box(c, s * 5.7, 7.6, z + 0.35, 2.6, 15.2, 0.9); m.box(WHITE, s * 5.7, 15.4, z + 0.3, 3.2, 0.5, 1.4); m.box(c2, s * 5.7, 1.0, z + 0.45, 3.0, 2.0, 1.1); m.box(WHITE, s * 3.5, 16.95, z + 0.2, 7.7, 0.55, 0.9, 0, 0, -s * Math.atan2(2.6, 7)); m.ball(c2, s * 6.2, 16.3, z + 0.2, 1.5); });
+      arched(m, WHITE, 0, 1.2, z, 8.0, 12.6, 0.3); arched(m, gl, 0, 1.6, z + 0.26, 6.8, 11.7, 0.12, 1);
+      [-2, -1, 0, 1, 2].forEach(function (q) { var t = 9.0 + Math.sqrt(Math.max(0, 11.5 - q * q * 1.44)); m.box(iron, q * 1.2, (1.6 + t) / 2, z + 0.44, 0.13, t - 1.6, 0.06); }); for (i = 0; i < 5; i++) m.box(iron, 0, 3.0 + i * 1.7, z + 0.44, 6.7, 0.13, 0.06);
+      var tz = 0.2; m.box(c, 0, 17.6, tz, 5.8, 1.6, 5.8); m.taper(c2, 0, 18.9, tz, 4.7, 4.7, 5.8, 5.8, 1.1); m.box(c, 0, 21.9, tz, 4.5, 5.2, 4.5);   // the tower
+      for (k = 0; k < 4; k++) { var a = k * Math.PI / 2, u = Math.sin(a), v = Math.cos(a); dial(m, u * 2.3, 22.2, tz + v * 2.3, 2.5, a); [-1, 1].forEach(function (s) { m.box(c2, u * 2.3 + s * v * 1.95, 21.9, tz + v * 2.3 - s * u * 1.95, 0.5, 5.0, 0.2, 0, a); }); }
+      m.box(WHITE, 0, 24.6, tz, 5.6, 0.6, 5.6); m.taper(dk, 0, 25.4, tz, 0.5, 0.5, 5.0, 5.0, 1.1); m.cyl('#8a8576', 0, 28.4, tz, 0.16, 5, 6);
+      var w = 13.4, e = 10.2, r = 15.4, L = 262;   // the roof over the platforms
+      [-1, 1].forEach(function (s) { var a = -s * Math.atan2(r - e, w), q = Math.hypot(w, r - e) + 0.5; m.box(gl, s * w / 2, (e + r) / 2, -D - L / 2, q, 0.25, L, 0, 0, a); for (k = 0; k <= 32; k++) m.box(iron, s * w / 2, (e + r) / 2 + 0.2, -D - 0.3 - k * (L - 0.6) / 32, q, 0.3, 0.34, 0, 0, a); });
+      m.box(iron, 0, r + 0.2, -D - L / 2, 2.8, 0.9, L - 4);
+      return m;
+    },
     // the meeting at Obukhov, as Reed has it: "between the gaunt brick walls of a huge unfinished building", "around a
     // scaffolding draped in red", "piles of lumber and bricks", "shadowy girders", "skeleton windows". Its size and plan
     // are the map's; the end towards +z is left open, to see in by
@@ -435,5 +506,5 @@ var CITY = (function (THREE, Model) {
     return m;
   }
 
-  return { U: U, NOISE: NOISE, wallMaterial: wallMaterial, roofMaterial: roofMaterial, raise: raise, chimneys: chimneys, groundMaterial: groundMaterial, streetGeometry: streetGeometry, lamp: lampModel, LAND: LAND, staffArch: staffArch, patch: patch };
+  return { U: U, NOISE: NOISE, wallMaterial: wallMaterial, roofMaterial: roofMaterial, raise: raise, chimneys: chimneys, groundMaterial: groundMaterial, streetGeometry: streetGeometry, lamp: lampModel, LAND: LAND, frontMaterial: frontMaterial, staffArch: staffArch, patch: patch };
 })(THREE, PEOPLE.Model);

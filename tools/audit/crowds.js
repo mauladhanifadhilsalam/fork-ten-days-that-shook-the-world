@@ -15,7 +15,7 @@
 'use strict';
 const fs = require('fs');
 const { open, stage, sceneIds } = require('./page');
-const LIMITS = { cross: 0, short: 0, over: 0.01, wall: 0.01, hid: 0.08 };   // counts, or fractions of all figures
+const LIMITS = { cross: 0, short: 0, over: 0.01, wall: 0.01, hid: 0.03 };   // counts, or fractions of all figures
 
 const args = process.argv.slice(2), opt = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : null; };
 (async () => {

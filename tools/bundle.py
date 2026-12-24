@@ -1,6 +1,6 @@
 """Pack the map geometry and the story into the page template.
 
-usage: python3 -I tools/bundle.py build/map.json build/story.json src/app.html OUT_DIR
+usage: python3 -I tools/bundle.py build/map.json build/story.json src/app.html OUT_DIR   (and build/south.json, beside the first)
 The models in src/people.js and the city's look in src/city.js (next to app.html) are inlined into the
 page's script. Writes OUT_DIR/index.html (the full document), OUT_DIR/artifact.html (the same page as a fragment,
 for a Claude artifact, whose host adds the document skeleton) and OUT_DIR/csp.txt (a
@@ -11,6 +11,12 @@ import sys, json, os, re, hashlib, base64
 
 with open(sys.argv[1], encoding='utf-8') as f:
     mp = json.load(f)
+# the southern part (mapconf.SOUTH) lies beside it: its things follow the city's, whose own places in the lists,
+# by which each house has its height and colour, stay as they are
+with open(os.path.join(os.path.dirname(sys.argv[1]), 'south.json'), encoding='utf-8') as f:
+    south = json.load(f)
+for k in ('land', 'water', 'parks', 'br', 'b', 'key', 's', 'rail'):
+    mp[k] = mp[k] + south[k]
 with open(sys.argv[2], encoding='utf-8') as f:
     st = json.load(f)
 with open(sys.argv[3], encoding='utf-8') as f:
@@ -33,7 +39,7 @@ def polys(ps):
 
 
 packed = {
-    'origin': mp['origin'], 'k': mp['k'], 'ext': mp['ext'],
+    'origin': mp['origin'], 'k': mp['k'], 'ext': mp['ext'], 'south': south['ext'],
     'land': polys(mp['land']), 'water': polys(mp['water']), 'parks': polys(mp['parks']), 'br': polys(mp['br']),
     'b': [[b['l'], b['k'], ring(b['o'])] + [ring(h) for h in b['h']] for b in mp['b']],
     'key': [[b['id'], b['l'], b['k'], ring(b['o'])] + [ring(h) for h in b['h']] for b in mp['key']],

@@ -52,7 +52,7 @@ that show it):
 
 It prints the totals, then each body where more than 30% run together, more than 15% stand in a wall
 or are hidden, or two or more stand in another body. It fails if any member stands in another body, any
-body is drawn short, or more than 1% of all figures run together, 1% stand in a wall, or 8% are hidden.
+body is drawn short, or more than 1% of all figures run together, 1% stand in a wall, or 3% are hidden.
 
 The scenes are taken in tour order from the first, because a frame depends a little on where the camera
 comes from: the numbers repeat only along the same path. On the build after the second review's fixes,
@@ -201,6 +201,20 @@ phone; the Morskaya yunkers, up the street from the corner) and Peter-Paul's ope
 is a speck. The rest of the suite: smoke 132 scenes, no error; `crowds.js` 270 of 5,613 hidden; `hall.js` 26 scenes,
 no finding; `vehicles.js` someone inside 0.0%, overlapping 0.0%, held 9.1%; `motion.js` 0.3% in a wall, 0.0%
 through; `camera.js` a median 127 m (129 of 131 within 250 m), 0 of 862 close-shot samples under 70%; on a phone a median 208 m, 0 of 413.
+
+Then the people behind the houses in the wide opening views. The view had been judged by five members of each body,
+and only of bodies near its middle, so a crowd half hidden round a corner passed. Now it is judged by up to 24 of
+each, of every body the view takes in; and where some are still hidden, the camera tries a turn or a steeper look
+from the same distance, drawing back by up to a fifth past its usual limit, and keeps it if more show and no more of
+the scene's own stand off the screen or against its edge. `crowds.js` went from 270 of 5,613 hidden (4.8%) to 59 of
+5,638 (1.0%), and its limit from 8% to 3%. Of those left, 19 are the Committee's men at the Telegraph Agency, a street
+from the scene that shows them, and 17 a corner of the 240 at the besieged Duma. On a phone, counted the same way, 63
+of 5,578 (1.1%). The rest of the suite on that build, which also has the Baltic and Warsaw stations: smoke 132 scenes,
+no error; frames 0 of 4,144 off on a desktop and a phone, 12 and 40 at the edge; `hall.js` 26 scenes, no finding on
+desktop or phone; `vehicles.js` someone inside 0.4%, overlapping 0.0%, held 9.2%; `motion.js` 0.2% in a wall, 0.0%
+through; `camera.js` 129 of 131 within 250 m, 0 of 812 close-shot samples under 70%; on a phone all 66 within 360 m,
+5 of 390 (the Warsaw Station's own mark, off the side of its view; mended after, 0 of 24 in the two stations' scenes).
+Choosing a scene holds the page about as long as before (a median 34 ms here, the worst 0.1 to 0.2 s).
 
 On one build the numbers still differ a little from run to run, since the audits sample the page's own clock: on
 phase 5's build `vehicles.js` gave held 6.5% in one run and 7.3% in another, someone inside 0.0% and 0.4%. And in

@@ -7,7 +7,7 @@ FROM mirror.gcr.io/library/python:3.12-slim AS build
 WORKDIR /src
 COPY tools/bundle.py tools/bundle.py
 COPY src/ src/
-COPY build/map.json build/story.json build/
+COPY build/map.json build/south.json build/story.json build/
 COPY deploy/nginx.conf.template deploy/nginx.conf.template
 RUN python3 -I tools/bundle.py build/map.json build/story.json src/app.html /out \
  && gzip -9 -k /out/index.html \

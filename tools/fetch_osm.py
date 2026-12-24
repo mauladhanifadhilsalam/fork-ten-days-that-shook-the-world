@@ -1,7 +1,8 @@
 """Download the OpenStreetMap data the 3D map is built from.
 
 usage: python3 -I tools/fetch_osm.py CACHE_DIR
-Writes CACHE_DIR/osm_raw/*.osm (bbox tiles over mapconf.CORE) and CACHE_DIR/osm_rel/*.osm (the full
+Writes CACHE_DIR/osm_raw/*.osm (bbox tiles over mapconf.CORE), CACHE_DIR/osm_south/*.osm (over
+mapconf.SOUTH) and CACHE_DIR/osm_rel/*.osm (the full
 versions of every water relation the tiles touch, so rivers and canals close properly).
 
 Adapted from Raskolnikov Wandering's fetcher. It uses the OSM editing API (Overpass and Geofabrik
@@ -15,11 +16,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mapconf
 
 CACHE = sys.argv[1]
-RAW = os.path.join(CACHE, 'osm_raw')
 REL = os.path.join(CACHE, 'osm_rel')
-os.makedirs(RAW, exist_ok=True)
 os.makedirs(REL, exist_ok=True)
-UA = {'User-Agent': 'ten-days-that-shook-the-world/0.2 (literary map; low volume)'}
+UA = {'User-Agent': 'osm-outline-reader/1.0 (low volume)'}
 API = 'https://api.openstreetmap.org/api/0.6'
 
 
@@ -44,8 +43,8 @@ def get(url, path):
     raise SystemExit('giving up on ' + url)
 
 
-def tile(name, w, s, e, n):
-    path = os.path.join(RAW, name + '.osm')
+def tile(name, w, s, e, n):   # name: its folder and its file
+    path = os.path.join(CACHE, name + '.osm')
     if os.path.exists(path) and os.path.getsize(path) > 1000:
         return
     if not get(f'{API}/map?bbox={w:.5f},{s:.5f},{e:.5f},{n:.5f}', path):
@@ -66,13 +65,14 @@ def grid(prefix, w, s, e, n, dx, dy):
         i += 1
 
 
-W, S, E, N = mapconf.CORE
-grid('core', W, S, E, N, 0.0075, 0.005)
+for part, (box, folder) in mapconf.PARTS.items():
+    os.makedirs(os.path.join(CACHE, folder), exist_ok=True)
+    grid(f'{folder}/{part}', *box, 0.0075, 0.005)
 
 # every water multipolygon the tiles touch, fetched whole
 WATER = {'water', 'riverbank'}
 rels = set()
-for f in sorted(glob.glob(os.path.join(RAW, '*.osm'))):
+for f in sorted(g for _, folder in mapconf.PARTS.values() for g in glob.glob(os.path.join(CACHE, folder, '*.osm'))):
     for _, el in ET.iterparse(f):
         if el.tag == 'relation':
             t = {x.get('k'): x.get('v') for x in el.findall('tag')}

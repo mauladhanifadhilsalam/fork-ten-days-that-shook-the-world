@@ -22,7 +22,7 @@ data: the body (a unit, a crowd, a ship) and Reed's phrase for its size decide t
 import sys, os, re, json, math, heapq, pickle
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import storylib as L
-from mapconf import P
+from mapconf import P, extent_m
 from shapely.geometry import Polygon as _Poly, LineString as _Line
 from shapely.strtree import STRtree
 
@@ -431,7 +431,8 @@ for p in T['places']:
         rec['core'] = in_core(xy)
         if dist > FAR_KM:
             rec['far'] = True
-        if not rec['core']:
+        sx0, sy0, sx1, sy1 = extent_m('south')   # drawn too, though no route is found there
+        if not rec['core'] and not (sx0 <= xy[0] <= sx1 and sy0 <= xy[1] <= sy1):
             bearing = (math.degrees(math.atan2(xy[0], xy[1])) + 360) % 360
             rec['off'] = {'km': round(dist), 'dir': ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'][int((bearing + 22.5) // 45) % 8]}
     PL[p['id']] = rec

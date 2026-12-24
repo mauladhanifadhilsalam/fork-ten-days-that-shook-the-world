@@ -30,7 +30,7 @@ A 3D map of John Reed's *Ten Days That Shook the World* (1919): Reed's own path 
 - **Reed's walks along the streets he names.** Routes with `rc: "stated"` are solid, routes we inferred are dashed, and moves Reed gives no route for (or that go by train or leave the city) are arcs. Reed is ink by day and pale by night; every other mover takes its bloc's colour.
 - **Who holds what.** The 22 buildings that are Reed's places stand out of the city, and the ones Reed reports as held take the holder's colour on the roof, as he reports it at that moment. A besieged building pulses in the besieger's colour.
 - **A sky for each scene** on the 1917 Petrograd clock (about UTC+3:01), and the city turns white after Reed's first snow on 13 November.
-- **The city's edge.** The detailed city runs from the Petrograd Side to Smolny. The southern gates and the factories beyond it are pins on a gridded plain.
+- **The city's edge.** The detailed city runs from the Petrograd Side to Smolny, and south as far as the Baltic and Warsaw stations. The Moscow and Narva gates and the Obukhov Works stand on bare ground beyond it.
 - Drag to pan, right-drag or two fingers to rotate, scroll or pinch to zoom. ←/→ step through scenes, space plays. `index.html#storming` opens a scene.
 
 ## What is here
@@ -60,7 +60,8 @@ tools/audit/           the page in a headless browser: every scene for errors, h
 .github/workflows/     the data checks and every page audit on each push
 
 tools/mapconf.py       the 3D extent, the projection, and the bridges that did not stand in 1917
-tools/fetch_osm.py     OSM API tiles over the city core, plus every water relation they touch -> cache/
+tools/fetch_osm.py     OSM API tiles over the city core and the stations' quarter, plus every water relation they
+                       touch -> cache/
 tools/build_map.py     land, water, parks, bridges, buildings (Reed's apart), streets, rail; the street graph
 tools/build_story.py   the data -> what the page draws: the Petrograd tour, places in metres, street routes,
                        control timelines, presence spans and the figures each body is drawn with
@@ -70,6 +71,7 @@ src/app.html           the page
 src/people.js          the people, their movements, vehicles, horses, kit and the Avrora (inlined by bundle.py)
 src/city.js            the city's look: walls, roofs, ground, lamps and landmarks (inlined by bundle.py)
 build/map.json         the built city (committed, so the page can be rebuilt without OSM)
+build/south.json       the quarter of the Baltic and Warsaw stations, built apart and added by bundle.py
 build/story.json       the built story
 index.html             the built page
 Dockerfile, deploy/    a small nginx container for Cloud Run, as in Raskolnikov Wandering
@@ -201,6 +203,6 @@ python3 -I tools/geocode.py --accept ID=way/123
 ## Sources and licences
 
 - John Reed, *Ten Days That Shook the World* (1919). Public domain. Text from [Project Gutenberg #3076](https://www.gutenberg.org/ebooks/3076); page numbers from the [Marxists Internet Archive PDF](https://www.marxists.org/ebooks/reed/ten-days-that-shook-the-world-reed.pdf).
-- Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The coordinates and element ids in `data/places.json`, and the geometry in `build/map.json`, are derived from OSM and are available under the [Open Database License](https://opendatacommons.org/licenses/odbl/).
+- Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The coordinates and element ids in `data/places.json`, and the geometry in `build/map.json` and `build/south.json`, are derived from OSM and are available under the [Open Database License](https://opendatacommons.org/licenses/odbl/).
 - The 3D engine, the OSM pipeline and the routing helpers are adapted from Raskolnikov Wandering, designed and developed by @altf4m8.
 - The other sources consulted are listed in `data/sources.json` and cited in the assessment.
