@@ -24,7 +24,7 @@ every audit below this way on each push, the audits side by side.
 | Script | What it checks or makes | Exit |
 |---|---|---|
 | `node tools/audit/smoke.js` | every scene, chosen from the timeline as a reader would: page errors, failed requests, figures, a camera or a light with a value that is not a number | 1 on any |
-| `node tools/audit/events.js [--phone] [--list] [--only ID,ID]` | every scene played whole: each thing that happens in it (a march or ride, men coming up or running off, a sortie, envoys, people falling, a walk in a hall, a fight), when, and whether the camera shows it, near enough and with no house before it; how long the camera stays on one spot | 1 if over 5% of what happens is missed, the camera stays anywhere 8 s while something it does not show goes on, or over 5% of the scenes hold one spot longer than 16 s |
+| `node tools/audit/events.js [--phone] [--list] [--only ID,ID]` | every scene played whole: each thing that happens in it (a march or ride, men coming up or running off, a sortie, envoys, people falling, a walk in a hall, a fight), when, and whether the camera shows it, near enough and with no house before it; how long the camera stays on one spot; and, while a fight or a marching column goes on, whether one is on the screen (half of its men, or eight) | 1 if over 5% of what happens is missed, a fight or a march is on the screen for under 60% of the time one goes on, the camera stays anywhere 8 s while something it does not show goes on, or over 5% of the scenes hold one spot longer than 16 s |
 | `node tools/audit/hand.js [--phone]` | the reader's hand while a scene plays: a click, the wheel, a drag, "Follow the scene", "Watch again", the speed button | 1 on any that does not do what it should |
 | `node tools/audit/crowds.js` | how the people stand in every scene, seen from its own close frame (below), but for the scenes framed down into a hall | 1 past the limits |
 | `node tools/audit/frames.js [--phone]` | each scene's own bodies (those it brings in, and Reed) in the clear part of the screen the page fits its close frame to (`td.clearBox()`: left of the card, between the title and the timeline, on a desktop; between the title and the map's buttons above the sheet on a phone), and how many more stand within 24 px of its edge | 1 if more than 2% are off (5% on a phone) |
@@ -254,6 +254,30 @@ at worst (about 180); on a phone's screen 8 and 87 (about 185 at worst). Everybo
 at the edge; `hall.js` 26 scenes, no finding on desktop or phone; `vehicles.js` someone inside 0.1%, overlapping 0.0%,
 held 5.8%; `motion.js` 0.2% in a wall, 0.0% through; `camera.js` 128 of 131 within 250 m, 0 of 934 close-shot samples under
 70%; on a phone 126 of 131 within 360 m, 4 of 930.
+
+Then what goes on for a whole scene: a fight, a storm, a column on the march. `events.js` now also says how much of the
+time one of them is under way the camera shows any of them, half of its men or eight; a column counts only while it
+marches, and the same body at two places is two things (so 106 things, not 102, on either build). Before: 63% of the time
+on a desktop, 65% on a phone; now 76% and 75%. Each fight or march by itself is seen 71% of its time (59 and 62%), or by the
+old measure, half of its men, 63 and 69% (55 and 58%). Still none of the 106 missed, no scene with the camera standing by,
+none held over 16 s, and the scenes no longer (26.7 s). It took a shot that goes along with the head of a march, a look
+at each side of a fight in turn, a march out of Reed's way that sets off when the camera turns to it, and a storm that
+waits while the camera is at another building. Tried and dropped: a shot of every second body that fires, which at the
+Vladimir school left the ring round it for nine men in a side street. The weakest are `vladimir-sortie` and
+`up-the-morskaya-nov5`, each about half: two sides, or two places, and one camera. In the sortie the time for those who fire
+is taken from the yunkers driven back, on a desktop in view 8.8 of their 18 s, where nearly all was.
+
+And a click with no warning, 0.4 s after the last one or to a scene far off, for which nothing was laid out ahead. The page
+was held a median 26 to 32 ms, on a phone's screen up to 150; now 6 or 7, a tenth of the clicks over 13 to 18, at worst 82
+(`duma-besieged-crowd`, where the search for the opening view is long). Part of it is moved, not saved: the people are
+laid out when the button goes down, a median 4 or 5 ms and at most 27, before the click; from the keyboard both come at once.
+These are this machine's times, and a real phone is slower. Everybody stands where they stood in 130 of the 132 scenes. The
+other two are changed on purpose: in `state-of-siege` the prisoners go in the middle of the company, unarmed, and in
+`council-dispersed` the soldiers march up behind the sailors, not into them. The rest of the suite: smoke 132 scenes, no
+error; crowds 10 of 5,683 figures hidden, 11 on a phone; frames 0 of 4,144 off on either, 12 and 92 at the edge; `hall.js` 26
+scenes, no finding on either; `vehicles.js` someone inside 0.1%, overlapping 0.0%, held 5.4%; `motion.js` 0.2% in a wall,
+0.0% through; `camera.js` 128 of 131 within 250 m, 0 of 947 close-shot samples under 70%; on a phone 126 of 131 within
+360 m, 3 of 950.
 
 `shot.js --film ID` takes a scene as it plays (at 2, 6, 10, 14 and 18 s): the way to look at a fight.
 

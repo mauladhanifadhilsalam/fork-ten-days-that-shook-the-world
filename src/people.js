@@ -448,6 +448,7 @@ var PEOPLE = (function (THREE) {
     redguard: ({ coat: '#2e2b27', len: 'mid', legs: '#24221f', hat: 'cap', hatCol: '#3b3732', rifle: true, armband: C.red, beltCol: C.leather }),
     redguard2: ({ coat: '#3a3833', len: 'short', legs: '#2a2825', hat: 'cap', hatCol: '#2d2b28', rifle: true, armband: C.red, skatka: '#4a4339' }),
     cossack: ({ coat: '#5f5b49', len: 'long', legs: '#252c42', hat: 'papakha', hatCol: C.fur, rifle: true, lampas: C.red, sabre: true }),
+    cossack0: ({ coat: '#5f5b49', len: 'long', legs: '#252c42', hat: 'papakha', hatCol: C.fur, lampas: C.red }),   // a prisoner: no rifle, no sabre
     womansoldier: ({ coat: C.shinel, len: 'long', hat: 'papakha', hatCol: '#cfcac0', rifle: true, skatka: '#5c5747' }),
     worker: ({ coat: '#4a443b', len: 'short', legs: '#2c2a27', hat: 'cap', hatCol: '#37332e' }),
     worker2: ({ coat: '#353531', len: 'mid', legs: '#272522', hat: 'cap', hatCol: '#454038', beard: '#4e3f30' }),
