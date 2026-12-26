@@ -5296,7 +5296,7 @@ function assault(g, t, dt) {
       var stopAt = R.fall || (carried ? 1 : R.back);
       if (f >= stopAt) {
         f = stopAt;
-        if (R.fall) { A.fell = t; m.dead = true; m.pose = 'fallen'; m.run = null; m.T = null; m.x = m.hx + (R.gx - m.hx) * f; m.y = m.hy + (R.gy - m.hy) * f; return; }
+        if (R.fall) { A.fell = t; m.dead = true; m.pose = 'fallen'; m.fellAt = performance.now(); m.run = null; m.T = null; m.x = m.hx + (R.gx - m.hx) * f; m.y = m.hy + (R.gy - m.hy) * f; return; }
         if (carried) { m.gone = true; m.run = null; m.back = t + 6 + Math.random() * 8; return; }
         R.out = 0; R.t0 = t; R.f0 = f; R.hurt = !carried && Math.random() < 0.22;   // hit, and on his feet
       }
@@ -5528,7 +5528,7 @@ function engage(t, FS) {
       if (m.ein) {   // coming up
         var E = m.ein; tau = t - e0 - E.delay;
         var dist = tau <= 0 ? 0 : E.mode === 'rush' ? Math.floor(tau / 3.2) * 10 + Math.min(tau % 3.2, 2.0) * 5.0 : tau * (E.mode === 'march' ? 2.4 : 1.3);
-        if (dist >= E.L) { m.x = m.ax; m.y = m.ay; m.yaw = m.ayaw; m.pose = m.apose; m.walk = 0; delete m.ein; return; }
+        if (dist >= E.L) { m.x = m.ax; m.y = m.ay; m.yaw = m.ayaw; m.pose = m.apose; if (m.pose === 'fallen') m.fellAt = performance.now(); m.walk = 0; delete m.ein; return; }
         var f = dist / E.L, dropped = E.mode === 'rush' && tau > 0 && tau % 3.2 > 2.0;
         m.x = E.sx + (m.ax - E.sx) * f; m.y = E.sy + (m.ay - E.sy) * f; m.yaw = facingYaw(m.x, m.y, m.ax + (m.ax - E.sx), m.ay + (m.ay - E.sy));
         m.pose = dropped ? (m.T ? 'kneel' : null) : (E.mode === 'rush' && tau > 0 ? 'charge' : null); m.walk = dropped || tau <= 0 ? 0 : 1;
@@ -5564,7 +5564,7 @@ function engage(t, FS) {
         var F = m.efall;
         if (F.by.arrival && F.by.arrival.f < 1) return;
         F.t = F.t || t;
-        if (t - F.t >= F.after) { m.pose = 'fallen'; m.yaw = hash(m.ax * 3.1) * 6.283; delete m.efall; }
+        if (t - F.t >= F.after) { m.pose = 'fallen'; m.fellAt = performance.now(); m.yaw = hash(m.ax * 3.1) * 6.283; delete m.efall; }
       }
     });
     (g.props || []).forEach(function (pr) {   // a gun hauled up, a car driving up
@@ -5648,30 +5648,37 @@ function siteFrame(site) {
   var d = PHONE ? Math.max(site.low ? 84 : 120, Math.min(350, site.r * 3.6 + (site.low ? 50 : 80))) : Math.max(site.low ? 28 : site.tight ? 40 : 58, Math.min(200, site.r * 2.1 + (site.low ? 15 : site.tight ? 28 : 42)));
   d *= site.wide || 1;
   if (site.r < 8 && !site.tight && outpostAt(site.x, site.y)) d = Math.max(d, PHONE ? 260 : 170);   // nobody there yet: the gate, and the road they come by
-  var cur3 = camera.position.clone().sub(controls.target), base0 = Math.atan2(cur3.x, cur3.z), best = null, pf = sitePref(site), n = site.pts.length, step = Math.max(1, Math.floor(n / 26));
+  var cur3 = camera.position.clone().sub(controls.target), base0 = Math.atan2(cur3.x, cur3.z), tried = [], pf = sitePref(site), n = site.pts.length, step = Math.max(1, Math.floor(n / 26)), tall = site.flat ? 0.6 : 2.6;
   var ths = pf ? [pf.th + pf.off, pf.th - pf.off, pf.th + 1.1, pf.th - 1.1, pf.th + 1.9, pf.th - 1.9, pf.th + 2.7, pf.th - 2.7, pf.th] : [0, 1, -1, 2, -2, 3, -3, 4].map(function (k) { return base0 + k * Math.PI / 4; });
   var cars = []; if (site.low) GROUPS.forEach(function (g) { (g.props || []).forEach(function (pr) { if (HALF_LEN[pr.k] && !pr.ship && Math.hypot(pr.x - site.x, pr.y - site.y) < 120) cars = cars.concat(pr.path ? pr.path.p.filter(function (q, i) { return i % 4 === 0; }) : [[pr.x, pr.y]]); }); });
   ths.forEach(function (th) {
     var roofs = builtFrac(site.x, site.y, Math.sin(th), -Math.cos(th), Math.min(90, 0.9 * d));   // not over a roof that fills the near half of the picture
     (site.low ? [1.33, 1.24, 1.12, 1.0, 0.86] : [1.24, 1.12, 1.0, 0.86, 0.70]).forEach(function (pp, pj) {   // low enough to see the people from the side, if the houses allow
       var hh = Math.cos(pp) * d, rr = Math.sin(pp) * d, cx = site.x + Math.sin(th) * rr, cy = site.y - Math.cos(th) * rr, seen = 0, all = 0;
-      for (var i = 0; i < n; i += step) { all++; if (!hiddenBy(cx, cy, hh, site.pts[i][0], site.pts[i][1], 2.6)) seen++; }
+      for (var i = 0; i < n; i += step) { all++; if (!hiddenBy(cx, cy, hh, site.pts[i][0], site.pts[i][1], tall)) seen++; }
       var sc = seen / Math.max(1, all) - pj * 0.03 - roofs * 0.35 * Math.sin(pp) - Math.abs(wrapAngle(th - base0)) * 0.02;
       if (pf) sc += pf.w * (1 - Math.abs(Math.abs(wrapAngle(th - pf.th)) - pf.off) / Math.PI);
       if (site.not != null && Math.abs(wrapAngle(th - site.not)) < 0.6) sc -= 0.2;   // the second look at a place is from another side
       if (hiddenBy(cx, cy, hh, cx + 0.5, cy, hh)) sc -= 1;
       if (cars.some(function (q) { return segDist(q[0], q[1], cx, cy, site.x + (cx - site.x) * 0.45, site.y + (cy - site.y) * 0.45) < 8; })) sc -= 0.45;   // nor where a car goes by between
-      if (!best || sc > best.sc) best = { sc: sc, th: th, pp: pp, seen: seen / Math.max(1, all) };
+      tried.push({ sc: sc, th: th, pp: pp, seen: seen / Math.max(1, all), i: tried.length });
     });
   });
+  tried.sort(function (a, b) { return b.sc - a.sc || a.i - b.i; });
+  var pts = site.pts.filter(function (q) { return Math.hypot(q[0] - site.x, q[1] - site.y) <= site.r + 0.5; }).map(function (q) { return [q[0], q[1]]; }), few = site.pts.filter(function (q, i) { return i % step === 0; }), d0 = d, best, t, pos, first = null;
+  for (var ti = 0; ti < tried.length && ti < 8; ti++) {
+    best = tried[ti]; d = d0; var pol = best.pp; if (first && best.sc < first.best.sc - 0.4) break;
+    if (best.seen < 0.35) { d = Math.max(d, (PHONE ? 260 : 190) * (site.wide ? 1.45 : 1)); pol = site.wide ? 0.8 : 0.62; }   // indoors, or shut in by houses: the place from above
+    t = new THREE.Vector3(site.x, 0, -site.y); pos = new THREE.Vector3(site.x + Math.sin(best.th) * Math.sin(pol) * d, Math.cos(pol) * d, -site.y + Math.cos(best.th) * Math.sin(pol) * d);
+    // in the clear part of the screen, beside the card and above the timeline; a body spread wider than the
+    // frame keeps its middle there
+    for (var it = 0; it < 2; it++) { var sh = centreShift(pos, t, pts); if (!sh) break; t.add(sh); pos.add(sh); }
+    if (!first) first = { best: best, t: t, pos: pos, pol: pol };
+    if (best.seen < 0.35 || veiled(pos, few, tall) <= (1 - best.seen + 0.15) * few.length) { first = null; break; }   // moved so, a house may have come between: the next best side
+  }
+  if (first) { best = first.best; t = first.t; pos = first.pos; pol = first.pol; }
   site.th = best.th;
-  if (best.seen < 0.35) { d = Math.max(d, (PHONE ? 260 : 190) * (site.wide ? 1.45 : 1)); best.pp = site.wide ? 0.8 : 0.62; }   // indoors, or shut in by houses: the place from above
-  var t = new THREE.Vector3(site.x, 0, -site.y), pos = new THREE.Vector3(site.x + Math.sin(best.th) * Math.sin(best.pp) * d, Math.cos(best.pp) * d, -site.y + Math.cos(best.th) * Math.sin(best.pp) * d);
-  // in the clear part of the screen, beside the card and above the timeline; a body spread wider than the
-  // frame keeps its middle there
-  var pts = site.pts.filter(function (q) { return Math.hypot(q[0] - site.x, q[1] - site.y) <= site.r + 0.5; }).map(function (q) { return [q[0], q[1]]; });
-  for (var it = 0; it < 2; it++) { var sh = centreShift(pos, t, pts); if (!sh) break; t.add(sh); pos.add(sh); }
-  return { target: t, pos: pos, site: true, tight: !!site.tight, seen: best.seen, pol: best.pp };
+  return { target: t, pos: pos, site: true, tight: !!site.tight, seen: best.seen, pol: pol, pts: few, tall: tall };
 }
 // where the scene's own are: its bodies, the ones at its place, the fights, Reed, a ride's end
 function sceneSites(e, extra) {
@@ -5772,16 +5779,17 @@ function firedAt(st) {
 // those of a place still on the move, wherever they have got to when the shot starts
 function comingOf(st) {
   return { x: st.x, y: st.y, r: st.r, pts: st.pts, dur: 0, own: true, tight: st.pts.length < 40, of: st, gs: [], live: function (now1) {   // now1: only where they are, not where they are going
-    var pts = []; st.gs.forEach(function (g) { (g.members || []).concat(g.props || []).forEach(function (m) { if (moving(m) && !m.gone) pts.push([m.x, m.y]); if (!now1 && moving(m) && m.ein) pts.push([m.ein.hx != null ? m.ein.hx : m.ax, m.ein.hy != null ? m.ein.hy : m.ay]); }); });
+    var pts = []; st.gs.forEach(function (g) { (g.members || []).concat(g.props || []).forEach(function (m) { if ((moving(m) || justFell(m)) && !m.gone) pts.push([m.x, m.y]); if (!now1 && moving(m) && m.ein) pts.push([m.ein.hx != null ? m.ein.hx : m.ax, m.ein.hy != null ? m.ein.hy : m.ay]); }); });
     return pts.length ? pts : null;
   } };
 }
+function justFell(m) { return m.fellAt != null && performance.now() - m.fellAt < 1800; }
 function moving(m) { return !!((m.ein || m.eout || m.env || m.esort) && !m.away); }
 // is something still happening at a place that began while the camera was on it?
 function busyAt(st, t) {
   var gs = st && (st.of || st).gs; return !!gs && gs.some(function (g) {
     if (g.assault === 'repulsed' && g.aw && (t - g.aw.fell < 1.6 || g.members.some(function (m) { return m.run && m.run.out; }))) return true;   // a wave is out: till it has broken
-    return g.eng && t > g.eng.t0 && t < g.eng.t0 + g.eng.dur + 6 && (g.members || []).concat(g.props || []).some(moving); });
+    return g.eng && t > g.eng.t0 && t < g.eng.t0 + g.eng.dur + 6 && ((g.members || []).concat(g.props || []).some(moving) || (g.members || []).some(justFell)); });
 }
 // the fights and arrivals that wait: let go
 function releaseFights(t, only) {
@@ -5829,7 +5837,7 @@ function closer(st, e, low) {   // low: eight of those who fire, from just behin
   var pts = ms.map(function (m) { return { p: [m.x, m.y], m: m, q: Math.hypot(m.x - m0.m.x, m.y - m0.m.y) }; }).sort(function (a, b) { return a.q - b.q; }).slice(0, low ? 8 : 14).filter(function (q) { return q.q < (low ? 12 : 22); }), who = pts.map(function (q) { return q.m; });
   if (pts.length < 4) return null; pts = pts.map(function (q) { return q.p; });
   var cx = 0, cy = 0, r = 0; pts.forEach(function (q) { cx += q[0] / pts.length; cy += q[1] / pts.length; }); pts.forEach(function (q) { r = Math.max(r, Math.hypot(q[0] - cx, q[1] - cy)); });
-  return { x: cx, y: cy, r: r, pts: pts, dur: 0, own: true, tight: true, low: !!low, of: st, who: who, gs: [] };
+  return { x: cx, y: cy, r: r, pts: pts, dur: 0, own: true, tight: true, low: !!low, flat: who.filter(function (m) { return m.pose === 'fallen'; }).length * 2 > who.length, of: st, who: who, gs: [] };
 }
 // a shot of those still on the move goes with them; where a house comes between, it is taken again from another side
 function liveStep(st, t, dt) {
@@ -5837,13 +5845,18 @@ function liveStep(st, t, dt) {
   var x = 0, y = 0, k = 1 - Math.exp(-dt * 1.2), n = 0; pts.forEach(function (p) { x += p[0] / pts.length; y += p[1] / pts.length; });
   if (st.lx == null) { st.lx = x; st.ly = y; }
   var dx = (x - st.lx) * k, dy = (y - st.ly) * k; st.lx += dx; st.ly += dy; st.x += dx; st.y += dy;
-  controls.target.x += dx; controls.target.z -= dy; camera.position.x += dx; camera.position.z -= dy; if (drift) { drift.target.x += dx; drift.target.z -= dy; }
+  controls.target.x += dx; controls.target.z -= dy; if (!st.halt) { camera.position.x += dx; camera.position.z -= dy; } if (drift) { drift.target.x += dx; drift.target.z -= dy; }
   if (t - (st.lookT || 0) < 0.4) return; st.lookT = t;
   pts = st.live(true); if (!pts) return;
-  pts.forEach(function (p) { if (hiddenBy(camera.position.x, -camera.position.z, camera.position.y, p[0], p[1], 1.5)) n++; });
+  n = veiled(camera.position, pts, 1.5);
+  // where it will be in a second and a half, going on as it does: if a house comes between there, it stays, and only looks after them
+  var c0 = camera.position, go = st.was && !st.halt ? c0.clone().sub(st.was).multiplyScalar(1.5 / Math.max(0.1, t - st.wasT)).add(c0) : null; st.was = c0.clone(); st.wasT = t;
+  if (go && go.distanceTo(c0) < 30 && veiled(go, pts, 1.5) > Math.max(n, pts.length * 0.2)) { st.halt = true; drift = null; }
   st.shut = n > pts.length * 0.6 ? (st.shut || 0) + 1 : 0;
-  if (st.shut >= 3 && t - (st.turned || 0) > 4) { st.turned = t; st.shut = 0; st.pts = pts; st.not = null; st.lx = null; frameLive(st); flyTo(siteFrame(st), 1300); }
+  if (st.shut >= 3 && t - (st.turned || 0) > 4) { st.turned = t; st.shut = 0; st.pts = pts; st.not = null; st.lx = null; frameLive(st); st.halt = false; st.was = null; flyTo(siteFrame(st), 1300); }
 }
+// how many of these a house hides from a camera there
+function veiled(c, pts, h) { var n = 0; pts.forEach(function (p) { if (hiddenBy(c.x, -c.z, c.y, p[0], p[1], h)) n++; }); return n; }
 function frameLive(st) { st.x = 0; st.y = 0; st.pts.forEach(function (p) { st.x += p[0] / st.pts.length; st.y += p[1] / st.pts.length; }); st.r = 0; st.pts.forEach(function (p) { st.r = Math.max(st.r, Math.min(60, Math.hypot(p[0] - st.x, p[1] - st.y))); }); }
 function battleCamStep(t) {
   var B = bcam; if (!B) return;
@@ -5882,7 +5895,7 @@ function shoot(B, q, again) {   // again: going round, all of it shown once
   if (again && q.fr && !B.hall && sameShot(q.fr)) return false;   // the opening view, and the camera is there already
   if (st) {
     if (st.who && st.who.filter(function (m) { return !m.gone && !m.away && Math.hypot(m.x - st.x, m.y - st.y) < st.r + 6; }).length < 4) return false;   // they have left since
-    if (st.live) { var pts = st.live(); st.lx = null; if (pts) { st.pts = pts; frameLive(st); } }
+    if (st.live) { var pts = st.live(); st.lx = null; st.halt = false; st.was = null; if (pts) { st.pts = pts; frameLive(st); } }
     // from another side than the last look at it; or, where the camera is on the same ground now, than the one it is on
     st.not = Math.hypot(controls.target.x - st.x, controls.target.z + st.y) < 40 ? Math.atan2(camera.position.x - controls.target.x, camera.position.z - controls.target.z) : st.th != null ? st.th : st.of ? st.of.th : null;
   }
@@ -7471,18 +7484,30 @@ function flyTo(fr, dur) {
     F.r0 = Math.log(Math.sqrt(b0 * b0 + 1) - b0); F.S = (Math.log(Math.sqrt(b1 * b1 + 1) - b1) - F.r0); F.R2 = R2;
     if (dur >= 1700) F.dur = Math.max(dur, Math.min(3000, 520 * F.S / Math.sqrt(R2)));   // a long way takes longer
   }
+  // between two close looks: where a roof would come between on the way, over it
+  if (fr.pts && !hallOn && A.d < 400) {
+    var least = null; [0, 0.5, 0.9].forEach(function (up) {
+      if (least && !least.n) return; F.lift = up; var n = 0; [0.25, 0.4, 0.55, 0.7, 0.85].forEach(function (k) { n += veiled(flightAt(F, k).pos, fr.pts, fr.tall); });
+      if (!least || n < least.n * 0.7) least = { n: n, up: up };
+    }); F.lift = least.up;
+  }
   flight = F;
 }
-function flightStep(now) {
-  var F = flight, t = Math.min(1, (now - F.t0) / F.dur), k = ease(t), d, q;   // k: how far along
+function flightAt(F, k) {   // k: how far along
+  var d, q;
   if (F.S) {
     var c = Math.cosh(F.r0), x = F.r0 + k * F.S; d = F.A.d * c / Math.cosh(x);
     q = Math.max(0, Math.min(1, F.A.d / (F.R2 * F.u) * (c * Math.tanh(x) - Math.sinh(F.r0))));
   } else { q = k; d = F.A.d * Math.pow(F.B.d / F.A.d, k); }
   var over = Math.max(0, d / Math.max(F.A.d, F.B.d) - 1), pol = F.A.pol + (F.B.pol - F.A.pol) * k; pol += (0.62 - pol) * Math.min(0.85, over * 0.6);   // high over the roofs while it crosses
+  if (F.lift && pol > 0.45) pol += (0.45 - pol) * F.lift * Math.sin(Math.PI * k);
   var az = F.A.az + F.turn * k; d *= Math.pow(userZoom / F.z, 1 - k) * Math.pow(userZoom, k);   // closer or further off, as the reader's wheel has asked
-  controls.target.lerpVectors(F.fromT, F.toT, q);
-  camera.position.set(controls.target.x + Math.sin(az) * Math.sin(pol) * d, controls.target.y + Math.cos(pol) * d, controls.target.z + Math.cos(az) * Math.sin(pol) * d);
+  var tg = new THREE.Vector3().lerpVectors(F.fromT, F.toT, q);
+  return { target: tg, pos: new THREE.Vector3(tg.x + Math.sin(az) * Math.sin(pol) * d, tg.y + Math.cos(pol) * d, tg.z + Math.cos(az) * Math.sin(pol) * d) };
+}
+function flightStep(now) {
+  var F = flight, t = Math.min(1, (now - F.t0) / F.dur), v = flightAt(F, ease(t));
+  controls.target.copy(v.target); camera.position.copy(v.pos);
   if (t >= 1) { controls.target.copy(F.toT); camera.position.copy(F.toP).sub(F.toT).multiplyScalar(userZoom).add(F.toT); flight = null; driftFrom(F.fr, 0.2); }
 }
 // A held view is not a frozen one: it goes slowly round, a few degrees, and a little closer, until the next shot or
@@ -7491,8 +7516,14 @@ var drift = null, driftSide = 1;
 function driftFrom(fr, wait) {
   if (REDUCED || intro) return;
   driftSide = -driftSide; var o = polar(fr.pos, fr.target); if (o.d > 900) return;
-  drift = { t0: performance.now() + (wait || 0) * 1000, o: o, target: fr.target.clone(), turn: driftSide * (fr.hall ? 0.05 : fr.tight ? 0.16 : 0.10), push: fr.hall ? 0.05 : fr.tight ? 0.16 : fr.site ? 0.12 : 0.05, last: 0 };
+  var turn = fr.hall ? 0.05 : fr.tight ? 0.16 : 0.10, push = fr.hall ? 0.05 : fr.tight ? 0.16 : fr.site ? 0.12 : 0.05;
+  if (fr.pts && !hallOn) {   // to the side where no house comes between; if one does on both, only closer; if there too, not at all
+    var hid = function (tn, ps, k) { return veiled(driftAt(o, fr.target, tn * k, ps * k), fr.pts, fr.tall); }, was = hid(0, 0, 0), ok = function (tn, ps) { return hid(tn, ps, 0.5) <= was && hid(tn, ps, 1) <= was; };
+    if (!ok(driftSide * turn, push)) { if (ok(-driftSide * turn, push)) driftSide = -driftSide; else { turn = 0; if (!ok(0, push)) return; } }
+  }
+  drift = { t0: performance.now() + (wait || 0) * 1000, o: o, target: fr.target.clone(), turn: driftSide * turn, push: push, last: 0 };
 }
+function driftAt(o, t, turn, push) { var az = o.az + turn, d = o.d * (1 - push) * userZoom; return new THREE.Vector3(t.x + Math.sin(az) * Math.sin(o.pol) * d, t.y + Math.cos(o.pol) * d, t.z + Math.cos(az) * Math.sin(o.pol) * d); }
 function driftStep(now) {
   var D = drift, t = (now - D.t0) / 14000; if (t <= 0) return;
   var k = t >= 1 ? 1 : t * t * (3 - 2 * t), az = D.o.az + D.turn * k, d = D.o.d * (1 - D.push * k) * userZoom, pol = D.o.pol;
