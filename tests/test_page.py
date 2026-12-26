@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import storylib as L
 
 # the tables of the page that give Reed's words, and how many quotations each has
-QUOTED = {'LIT': 7, 'UNLIT': 2, 'FLICKER': 1, 'SNOWS': 2, 'SNOWFALL': 2, 'HAZE': 3, 'FIREWOOD': 2}
+QUOTED = {'LIT': 7, 'UNLIT': 2, 'FLICKER': 1, 'SNOWS': 2, 'SNOWFALL': 2, 'HAZE': 3, 'FIREWOOD': 2, 'MANNER': 32, 'AIR': 19, 'QUIET': 1}
 
 
 def table_quotes(text, name):

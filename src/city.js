@@ -475,6 +475,42 @@ var CITY = (function (THREE, Model) {
       [[-26, -20, 0.1], [27, -8, -0.06], [-27, 8, 0.05], [26, 16, 0.12]].forEach(function (q, j) { for (i = 0; i < 4; i++) for (k = 0; k < 4 - (i > 2 ? 2 : 0); k++) m.box(wood[(i + k + j) % 3], q[0] + (k - 1.5) * 0.95, 0.24 + i * 0.44, q[1], 0.86, 0.38, 9 - i * 0.5, 0, q[2]); });   // lumber
       [[26, -24], [-26.5, -5], [28, 5], [-25.5, 21]].forEach(function (q, j) { m.box(b[j % 3], q[0], 0.8, q[1], 3.2, 1.6, 2.2); m.box(b[(j + 1) % 3], q[0] + 0.3, 1.9, q[1], 2.2, 0.6, 1.6, 0, 0.2); m.box(b[(j + 2) % 3], q[0] - 2.6, 0.4, q[1] + 1.4, 1.6, 0.8, 1.2, 0, 0.5); });   // bricks
       return m;
+    },
+    // the Cirque Moderne, as Reed has it: "bare, gloomy amphitheatre", "the ring", "the steep sweep of grimy benches to
+    // the very roof", "five tiny lights hanging from a thin wire". Its size, its plan and where it stands are the map's (src/app.html, CIRQUE,
+    // which has the same rows); a third of the round is left open, towards +z, to see in by
+    'cirque-moderne': function (Q) {
+      var m = new Model(), wood = ['#5d4f3d', '#67573f', '#54483a'], wall = '#6b665b', wall2 = '#5c574d', iron = '#33302d', a0 = Math.PI / 2 - Q.open + Math.PI * 2, a1 = Math.PI / 2 + Q.open, n = 44, i, k;
+      function at(r, a) { return [Math.cos(a) * r, Math.sin(a) * r]; }
+      function ring(c, r0, y0, r1, y1, up) {   // a band of the round, from one edge to the other, in flat pieces facing up or in
+        var P = [], N = [];
+        for (var q = 0; q < n; q++) {
+          var b0 = a1 + (a0 - a1) * q / n, b1 = a1 + (a0 - a1) * (q + 1) / n, p = [at(r0, b0), at(r0, b1), at(r1, b1), at(r1, b0)], mid = (b0 + b1) / 2, nx = up ? 0 : -Math.cos(mid), nz = up ? 0 : -Math.sin(mid), V = [[p[0][0], y0, p[0][1]], [p[1][0], y0, p[1][1]], [p[2][0], y1, p[2][1]], [p[3][0], y1, p[3][1]]];
+          var e1 = [V[1][0] - V[0][0], V[1][1] - V[0][1], V[1][2] - V[0][2]], e2 = [V[2][0] - V[0][0], V[2][1] - V[0][1], V[2][2] - V[0][2]], cx = e1[1] * e2[2] - e1[2] * e2[1], cy = e1[2] * e2[0] - e1[0] * e2[2], cz = e1[0] * e2[1] - e1[1] * e2[0];
+          (cx * nx + cy * (up ? 1 : 0) + cz * nz > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]).forEach(function (o) { P.push(V[o][0], V[o][1], V[o][2]); N.push(nx, up ? 1 : 0, nz); });
+        }
+        var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); m.geo(g, c);
+      }
+      m.frustum('#7a6a4e', 0, 0, 0, Q.ring * 2, Q.ring * 2, 0.06, 40);   // the ring, sanded
+      var R = Q.r0 + Q.rows * Q.step - Q.step * 0.5, top = Q.up0 + Q.rows * Q.rise;
+      ring(wood[0], Q.ring, 0, Q.ring, 0.75, false); ring(wood[1], Q.ring, 0.75, Q.ring + 0.35, 0.75, true); ring('#4c4438', Q.ring + 0.35, 0.1, Q.r0 - Q.step / 2, 0.1, true);
+      for (i = 0; i < Q.rows; i++) {   // each row: its riser, its floor, and the plank they sit on
+        var r = Q.r0 + (i - 0.5) * Q.step, y = Q.up0 + i * Q.rise;
+        ring(wood[i % 3], r, y - Q.rise, r, y, false); ring('#4a4236', r, y, r + Q.step, y, true);
+        ring(wood[(i + 1) % 3], r + Q.step * 0.40, y + 0.72, r + Q.step * 0.40, y + 0.86, false); ring(wood[(i + 1) % 3], r + Q.step * 0.40, y + 0.86, r + Q.step * 0.82, y + 0.86, true);
+      }
+      ring(wall, R, top - Q.rise, R, top + 4.4, false); ring(wall2, R, top + 4.4, R + 0.5, top + 4.4, true);
+      [a1, a0].forEach(function (a) {   // the cut ends: the steps seen from the side, and the wall
+        for (i = 0; i < Q.rows; i++) { var h = Q.up0 + i * Q.rise, c = at(Q.r0 + i * Q.step, a); m.box(wall2, c[0], h / 2, c[1], Q.step, h, 0.25, 0, -a); }
+        var w = at(R + 0.25, a); m.box(wall2, w[0], (top + 4.4) / 2, w[1], 0.5, top + 4.4, 0.5, 0, -a);
+      });
+      for (k = 0; k <= 8; k++) {   // the posts and the ribs of the roof, going up out of the light
+        var t = a1 + (a0 - a1) * k / 8, u = at(R - 0.2, t), v = at(R * 0.42, t); m.box(iron, u[0], (top + 4.4) / 2, u[1], 0.3, top + 4.4, 0.3, 0, -t);
+        m.rod(iron, [u[0], top + 4.4, u[1]], [v[0], top + 8.6, v[1]], 0.22, 5);
+      }
+      for (i = 0; i < Q.lights.length - 1; i++) m.rod(iron, Q.lights[i].map(function (q, j) { return j === 1 ? q + 0.45 : q; }), Q.lights[i + 1].map(function (q, j) { return j === 1 ? q + 0.45 : q; }), 0.05, 4);   // the wire, and the five lights
+      Q.lights.forEach(function (q, j) { if (j && j < Q.lights.length - 1) { m.box(iron, q[0], q[1] + 0.32, q[2], 0.05, 0.3, 0.05); m.ball('#ffe9b8', q[0], q[1], q[2], 0.32); } });
+      return m;
     }
   };
   // Where the map has no houses: a patch of bare ground round a place, thinning out to the plain, and, where one ran

@@ -1,6 +1,6 @@
 # Plan: the congress and meeting halls, and the walkouts
 
-Status: phases 1 to 5 done (Smolny's great hall: the Second Congress, and the other sessions there, from the Petrograd Soviet of 30 October to the Peasants' Congress coming in on 29 November; the City Duma's Alexander and Nicolai Halls; Fontanka 6; the Mariinsky Palace and the Riding School), but for the Cirque Moderne, whose site is not known. Scope, as asked: the scenes of the congresses and meetings, so that the
+Status: phases 1 to 5 done (Smolny's great hall: the Second Congress, and the other sessions there, from the Petrograd Soviet of 30 October to the Peasants' Congress coming in on 29 November; the City Duma's Alexander and Nicolai Halls; Fontanka 6; the Mariinsky Palace and the Riding School), and the Cirque Moderne, drawn later as an open amphitheatre on a site that is still not known. Scope, as asked: the scenes of the congresses and meetings, so that the
 walkouts can be shown. Not the Winter Palace's rooms, the Military Revolutionary Committee's offices or the
 State Bank.
 
@@ -115,7 +115,7 @@ scene briefly, as now.
 
 ## Left from phase 5
 
-- The Cirque Moderne: not drawn inside, its site unverified (the pin is a guess within 300 m; searches in Russian and English found no address). With a source for the site it would need a circus of its own: a ring, a steep stepped bowl round it with a gap for the entrance, "five tiny lights hanging from a thin wire", and a speaker in the ring (a soldier not in the Faction Map, so a body of one).
+- The Cirque Moderne: at first not drawn, its site being unverified (the pin is a guess within 300 m; searches in Russian and English found no address); now drawn there all the same, and marked as the map's (`CIRQUE` in `src/app.html`, `LAND['cirque-moderne']` in `src/city.js`). It is not a hall of `HALLS`: its people are placed by `staged()`. As planned it is a circus of its own: a ring, a steep stepped bowl round it with a gap for the entrance, "five tiny lights hanging from a thin wire", and a speaker in the ring (a soldier not in the Faction Map, so a body of one).
 - The Council of the Republic: the hall's shape is not in Reed and is drawn in rows; the diplomats are not drawn; "the truculent Left" is drawn as the Left Socialist Revolutionaries alone.
 - The Riding School: only Krylenko speaks (Khanjunov, the soldier from the Rumanian front, the Menshevik and the workman from Vasili Ostrov are not in the Faction Map); the claque and its rout are not drawn; the crossing to the left sets off over three seconds and is over some ten seconds in, where Reed's "faster and faster" was surely longer.
 

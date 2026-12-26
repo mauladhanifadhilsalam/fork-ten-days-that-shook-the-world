@@ -242,6 +242,12 @@ var PEOPLE = (function (THREE) {
       else o[n] = typeof A[n] === 'number' ? mix(A[n], B[n], k) : k < 0.5 ? A[n] : B[n];
     }); return o;
   }
+  function hold(f, a, b, c, d) { return sm(a, b, f) * (1 - sm(c, d, f)); }   // up from a to b, held, down from c to d
+  function flip(p) {   // the same movement, left for right (of one with no rifle)
+    function x(v) { var o = v.slice(); o[0] = -o[0]; return o; }
+    function r(v) { return [v[0], -v[1], -v[2]]; }
+    return { pel: [-p.pel[0], p.pel[1], p.pel[2], p.pel[3], -p.pel[4], -p.pel[5]], tor: r(p.tor), hd: r(p.hd), hL: x(p.hR), hR: x(p.hL), eL: x(p.eR), eR: x(p.eL), fL: x(p.fR), fR: x(p.fL), kL: x(p.kR), kR: x(p.kL), toe: p.toe, gun: null, card: false, kit: false, sk: p.sk };
+  }
   function keyed(keys, f) {   // [[time, pose]...]
     for (var i = 1; i < keys.length; i++) if (f <= keys[i][0]) return tween(keys[i - 1][1], keys[i][1], sm(keys[i - 1][0], keys[i][0], f));
     return keys[keys.length - 1][1];
@@ -278,11 +284,45 @@ var PEOPLE = (function (THREE) {
   }
   function shoot(set, f) {   // the kick of the shot, then the bolt: up, back, forward, down
     var p = pose(set), k = Math.exp(-f * 16) * sm(0, 0.02, f + 0.02), g = p.gun, y = g.p[1];
-    p.tor[0] -= 0.13 * k; p.gun = { p: [g.p[0], y + 0.02 * k, g.p[2] - 0.075 * k], d: [0, 0.10 * k, 1], u: g.u, on: 'r' };
+    p.tor[0] -= 0.13 * k; p.gun = { p: [g.p[0], y + 0.02 * k, g.p[2] - 0.075 * k], d: g.d, u: g.u, on: 'r' };
     var w = sm(0.24, 0.34, f) * (1 - sm(0.80, 0.92, f)), back = sm(0.42, 0.52, f) * (1 - sm(0.60, 0.72, f)), up = sm(0.36, 0.42, f) * (1 - sm(0.72, 0.80, f));
-    p.gun.d = [0.0, 0.10 * k - 0.14 * w, 1]; p.gun.p[1] -= 0.05 * w; p.hL = [p.hL[0], p.hL[1] - 0.12 * w + 0.03 * k, p.hL[2] - 0.05 * k, 'r'];
-    p.hR = [p.hR[0] - 0.055 * w, p.hR[1] + (0.02 + 0.05 * up) * w - 0.05 * w, p.hR[2] + (0.055 - 0.13 * back) * w - 0.075 * k, 'r']; p.hd = [0.10 + 0.10 * w, 0.60, 0.20 * (1 - w)];
+    p.gun.d = [0.0, g.d[1] + 0.10 * k - 0.14 * w, g.d[2]]; p.gun.p[1] -= 0.05 * w; p.hL = [p.hL[0], p.hL[1] - 0.12 * w + 0.03 * k, p.hL[2] - 0.05 * k, 'r'];
+    p.hR = [p.hR[0] - 0.055 * w, p.hR[1] + (0.02 + 0.05 * up) * w - 0.05 * w, p.hR[2] + (0.055 - 0.13 * back) * w - 0.075 * k, 'r']; p.hd = [p.hd[0] + 0.10 * w, p.hd[1], p.hd[2] * (1 - w)];
     return p;
+  }
+  // other ways to fire: crouched, feet apart; up at a window; lying ("who lay behind barricades of barrels, boxes and tin sheets")
+  function crouchAt(p) {
+    aimAt(p); p.pel = [0, -0.17, -0.03, 0.06, 0, 0]; p.fL = [0.13, ANK, 0.32, 'r']; p.fR = [-0.16, ANK, -0.30, 'r']; p.kL = [0.25, 0, 1]; p.kR = [-0.35, 0, 1];
+    p.gun = { p: [p.gun.p[0], p.gun.p[1] - 0.17, p.gun.p[2] + 0.04], d: p.gun.d, u: p.gun.u, on: 'r' }; p.hL = [p.hL[0], p.hL[1] - 0.17, p.hL[2] + 0.04, 'r']; p.hR = [p.hR[0], p.hR[1] - 0.17, p.hR[2] + 0.04, 'r'];
+  }
+  function raised(set, a) {   // the same, aimed a radians higher: rifle, hands and head turned up about the shoulder
+    return function (p) {
+      set(p); var y0 = p.gun.p[1], c = cos(a), n = sin(a); function up(v) { return [v[0], y0 + (v[1] - y0) * c + v[2] * n, v[2] * c - (v[1] - y0) * n].concat(v.slice(3)); }
+      p.gun = { p: up(p.gun.p), d: [0, n, c], u: [0, c, -n], on: 'r' }; p.hL = up(p.hL); p.hR = up(p.hR); p.tor[0] -= a * 0.45; p.hd[0] -= a * 0.45;
+    };
+  }
+  function lieAt(p) {
+    p.pel = [0, -0.80, -0.62, 1.40, 0.10, 0]; p.tor = [-0.24, 0, 0]; p.hd = [-0.92, 0, 0.12]; p.fL = [0.26, 0.12, 0, 'p']; p.fR = [-0.22, 0.10, 0, 'p']; p.kL = [0.6, 0, 1]; p.kR = [-0.6, 0, 1]; p.toe = 0.9; p.kit = false; p.sk = 0.15;
+    p.gun = { p: [-0.075, 0.30, 0.42], d: [0, 0.02, 1], u: [0, 1, 0], on: 'r' }; p.hR = [-0.085, 0.275, 0.40, 'r']; p.hL = [0.0, 0.255, 0.72, 'r']; p.eR = [-1, -0.7, 0]; p.eL = [0.9, -0.8, 0];
+  }
+  function atWaist(p) { p.gun = { p: [-0.10, 1.07, 0.23], d: [0.38, 0.42, 0.82], u: [-0.2, 0.85, -0.45], on: 't' }; p.hL = [0.075, 1.225, 0.465, 't']; p.hR = [-0.11, 1.06, 0.215, 't']; p.eR = [-0.9, -0.5, -0.5]; p.eL = [0.9, -0.8, 0]; }
+  function loads(set, f) {   // a clip of cartridges from the pouch, pressed in, the bolt home: the rifle down from the shoulder, and up again
+    var A = pose(set), low = f < 0.0001 ? A : pose(function (p) {
+      set(p); var lying = p.pel[3] > 1, q = hold(f, 0.20, 0.30, 0.38, 0.48), r = hold(f, 0.50, 0.58, 0.62, 0.70);
+      if (lying) { p.gun = { p: [-0.10, 0.17, 0.34], d: [0.20, 0.10, 1], u: [0, 1, 0], on: 'r' }; p.hd = [-0.55, -0.1, 0.1]; p.hR = mix([-0.12, 0.17, 0.33, 'r'], [-0.24, 0.10, 0.02, 'r'], q); p.hR = mix(p.hR, [-0.13, 0.26, 0.38, 'r'], r); return; }
+      atWaist(p); p.tor = [0.16, -0.25, 0]; p.hd = [0.40, 0.10, 0]; p.hR = mix(p.hR, [-0.13, 0.96, 0.150, 't'], q); p.hR = mix(p.hR, [-0.07, 1.20, 0.30, 't'], r);
+    }), w = hold(f, 0, 0.16, 0.80, 1), o = tween(A, low, w);
+    if (A.gun.on !== low.gun.on) {   // from the ground's space to the trunk's: carried over half-way
+      o.gun = w < 0.5 ? { p: mix(A.gun.p, [A.gun.p[0] - 0.02, A.gun.p[1] - 0.20, A.gun.p[2] - 0.03], w * 2), d: mix(A.gun.d, [0.25, 0.30, 0.9], w * 2), u: A.gun.u, on: 'r' } : low.gun;
+      if (w < 0.5) { o.hL = mix(A.hL, [A.hL[0] + 0.06, A.hL[1] - 0.10, A.hL[2] - 0.10, 'r'], w * 2); o.hR = mix(A.hR, [A.hR[0] - 0.02, A.hR[1] - 0.20, A.hR[2] - 0.03, 'r'], w * 2); } else { o.hL = low.hL; o.hR = low.hR; }
+    }
+    return o;
+  }
+  function ducks(set, f) {   // down behind what there is, the head between the shoulders, and up again
+    var A = pose(set), w = hold(f, 0, 0.16, 0.62, 1), D = pose(function (p) {
+      set(p); if (p.pel[3] > 1) { p.hd = [-0.15, 0.5, 0]; p.tor = [0.02, 0, 0]; p.gun = { p: [-0.12, 0.14, 0.36], d: [0.15, 0.03, 1], u: [0, 1, 0], on: 'r' }; p.hR = [-0.13, 0.13, 0.34, 'r']; p.hL = [0.06, 0.13, 0.62, 'r']; return; }
+      p.pel = [0, -0.50, -0.10, 0.25, 0, 0]; p.tor = [0.62, -0.15, 0]; p.hd = [0.35, 0.1, 0]; p.gun = { p: [-0.13, 0.62, 0.34], d: [0.30, 0.55, 0.78], u: [0, 0.8, -0.6], on: 'r' }; p.hR = [-0.14, 0.61, 0.32, 'r']; p.hL = [0.04, 0.80, 0.52, 'r']; p.eR = [-1, -0.3, -0.4]; p.eL = [1, -0.4, 0];
+    }); return tween(A, D, w);
   }
   function charging(p, f) {
     stride(p, f, 0.36, 0.92, 0.30, 0.055); p.pel[3] = 0.10; p.tor[0] = 0.30; p.hd = [-0.22, -p.tor[1] * 0.7, 0]; p.pel[1] += 0.045 * Math.abs(sin((f + 0.1) * TAU));
@@ -296,9 +336,20 @@ var PEOPLE = (function (THREE) {
     p.pel = [0, -0.795, 0.42, 1.52, 0, 0.05]; p.tor = [0.05, 0.05, 0]; p.hd = [0.0, 1.0, 0]; p.fL = [0.16, 0.10, 0.0, 'p']; p.fR = [-0.10, 0.13, -0.05, 'p']; p.kL = [0.3, 0, 1]; p.kR = [-0.3, 0, 1]; p.toe = 0.5;
     p.hL = [0.36, 1.62, 0.02, 't']; p.hR = [-0.40, 1.25, 0.04, 't']; p.eL = [1, -0.2, -0.1]; p.eR = [-1, -0.4, -0.1]; p.gun = { p: [-0.55, 0.035, 1.05], d: [-0.35, 0, 0.94], u: [1, 0.1, 0], on: 'r' }; p.kit = false; p.sk = 0.15;
   }
-  function curled(p) {   // on the side, drawn up
-    lying(p); p.pel = [0, -0.755, -0.25, -1.45, 0, 1.15]; p.tor = [0.35, 0.1, 0]; p.hd = [0.3, 0.1, 0]; p.fL = [0.08, 0.30, 0.20, 'p']; p.fR = [-0.05, 0.40, 0.28, 'p']; p.kL = p.kR = [0, 0, 1]; p.hL = [0.12, 1.15, 0.30, 't']; p.hR = [-0.02, 1.02, 0.20, 't']; p.eL = [1, -0.6, 0]; p.eR = [-1, -0.6, 0];
+  function curled(p) {   // on the right side, the knees drawn up
+    lying(p); p.pel = [0.05, -0.755, 0.02, 0.06, 0.25, 1.50]; p.tor = [0.42, 0.05, 0]; p.hd = [0.38, 0, 0.12]; p.fL = [0.10, 0.52, 0.12, 'p']; p.fR = [-0.09, 0.44, 0.24, 'p']; p.kL = p.kR = [0, 0.3, 1]; p.hL = [0.02, 1.16, 0.30, 't']; p.hR = [-0.14, 1.30, 0.36, 't']; p.eL = [0.8, -0.8, 0.3]; p.eR = [-0.4, -1, 0.4];
+    p.gun = { p: [-0.20, 0.035, 0.72], d: [0.96, 0, 0.25], u: [0, 0.1, 1], on: 'r' };
   }
+  function sprawled(p) {   // shot running: flat on the face, an arm out ahead, a leg drawn up
+    facedown(p); p.pel = [0.04, -0.795, 0.50, 1.55, 0.25, -0.06]; p.hd = [0, -1.0, 0]; p.hR = [-0.24, 1.86, 0.02, 't']; p.hL = [0.42, 1.12, 0.02, 't']; p.eR = [-1, 0.2, 0]; p.eL = [1, -0.6, 0]; p.fL = [0.40, 0.34, 0.02, 'p']; p.fR = [-0.14, 0.09, 0, 'p']; p.kL = [1, 0, 0.3]; p.gun = { p: [-0.35, 0.035, 1.75], d: [-0.8, 0, 0.6], u: [1, 0.1, 0], on: 'r' };
+  }
+  function onSide(p) {   // on the left side, stretched out, an arm under the head
+    curled(p); p.pel = [-0.05, -0.755, 0.05, 0.10, -0.35, -1.50]; p.tor = [0.12, 0, -0.06]; p.hd = [0.10, 0, 0.10]; p.fL = [0.09, 0.13, 0.06, 'p']; p.fR = [-0.10, 0.30, 0.16, 'p']; p.hL = [0.18, 1.88, 0.08, 't']; p.hR = [-0.06, 1.08, 0.27, 't']; p.eL = [0.6, 0.2, 1]; p.eR = [-0.8, -0.8, 0.2]; p.gun = { p: [0.30, 0.035, 0.85], d: [-0.7, 0, 0.7], u: [0.1, 0.1, 1], on: 'r' };
+  }
+  function spread(p) {   // on the back, the arms flung wide, one leg under the other
+    lying(p); p.pel = [0, -0.775, -0.34, -1.52, 0.2, 0.06]; p.hd = [-0.08, -0.6, 0]; p.hL = [0.66, 1.46, -0.06, 't']; p.hR = [-0.64, 1.60, -0.06, 't']; p.fL = [0.24, 0.10, 0.02, 'p']; p.fR = [0.02, 0.16, 0.08, 'p']; p.kR = [-0.6, 0, 1]; p.gun = { p: [0.62, 0.035, -1.10], d: [0.9, 0, 0.3], u: [0, 0.1, 1], on: 'r' };
+  }
+  function flat(p) { facedown(p); p.hd = [0.05, 0.3, 0]; p.hL = [0.13, 1.66, 0.02, 't']; p.hR = [-0.12, 1.68, 0.03, 't']; p.eL = [1, 0.4, 0]; p.eR = [-1, 0.4, 0]; p.fL = [0.10, 0.11, 0, 'p']; p.fR = [-0.09, 0.12, 0, 'p']; }   // the arms over the head
   function falls(end, fwd) {   // shot: a start, the knees go, and down
     var hit = pose(function (p) { order(p); p.gun = null; p.tor = [fwd ? 0.35 : -0.30, 0.25, 0.1]; p.hd = [fwd ? 0.4 : -0.35, 0, 0]; p.pel = [0.02, -0.10, fwd ? 0.05 : -0.06, 0, 0.1, 0]; p.hL = [0.42, 1.25, 0.12, 't']; p.hR = [-0.10, 1.18, 0.20, 't']; p.eR = [-1, -0.5, 0]; p.fL = [0.13, ANK, 0.12, 'r']; });
     var knees = pose(function (p) { p.tor = [fwd ? 0.5 : -0.45, 0.1, 0]; p.hd = [fwd ? 0.4 : -0.3, 0.2, 0]; p.pel = [0, -0.52, fwd ? 0.12 : -0.14, fwd ? 0.35 : -0.35, 0, 0]; p.fL = [0.14, ANK, 0.05, 'r']; p.fR = [-0.12, 0.12, fwd ? -0.30 : 0.0, 'r']; p.hL = [0.50, 1.05, 0.2, 't']; p.hR = [-0.35, 1.0, 0.25, 't']; p.sk = 0.5; });
@@ -370,8 +421,105 @@ var PEOPLE = (function (THREE) {
       p.hR = g.r.concat('t'); p.hL = g.l.concat('t'); p.tor[0] += g.t; p.tor[1] = 0.16 * sin(f * TAU); p.hd = [-0.10, 0.45 * sin(f * TAU + 0.6), 0]; p.eL = [0.8, -1, -0.2]; p.eR = [-0.8, -1, -0.2]; p.kit = false; }); }],
     embrace: [8, 4, 0, function (f) { return pose(function (p) { breathe(p, f); p.tor[0] = 0.10; p.hd = [0.06, 0.45, 0.2]; p.hL = [0.02, 1.44, 0.46, 't']; p.hR = [-0.02, 1.20, 0.46, 't']; p.eL = [1, 0, 0.2]; p.eR = [-1, -0.3, 0.2]; p.kit = false; }); }],
     // serving a gun: a round passed up; the lanyard
-    serve: [20, 3.4, 0, function (f) { return pose(function (p) { var k = sm(0.15, 0.4, f) * (1 - sm(0.65, 0.9, f)); p.tor[0] = 0.15 + 0.55 * k; p.pel[1] = -0.05 - 0.10 * k; p.hL = mix([0.16, 1.05, 0.28, 't'], [0.13, 0.98, 0.48, 't'], k); p.hR = mix([-0.16, 1.05, 0.28, 't'], [-0.13, 0.98, 0.48, 't'], k); p.fL = [0.13, ANK, 0.14, 'r']; p.fR = [-0.13, ANK, -0.12, 'r']; p.hd[0] = -0.1 - 0.2 * k; p.kit = false; }); }]
+    serve: [20, 3.4, 0, function (f) { return pose(function (p) { var k = sm(0.15, 0.4, f) * (1 - sm(0.65, 0.9, f)); p.tor[0] = 0.15 + 0.55 * k; p.pel[1] = -0.05 - 0.10 * k; p.hL = mix([0.16, 1.05, 0.28, 't'], [0.13, 0.98, 0.48, 't'], k); p.hR = mix([-0.16, 1.05, 0.28, 't'], [-0.13, 0.98, 0.48, 't'], k); p.fL = [0.13, ANK, 0.14, 'r']; p.fR = [-0.13, ANK, -0.12, 'r']; p.hd[0] = -0.1 - 0.2 * k; p.kit = false; }); }],
+    // ---- in a meeting: what a hall does while someone speaks, sitting
+    seatD: [16, 9, 0, function (f) { return pose(function (p) { sitting(p, f); p.tor[0] += 0.36; p.hd = [-0.20 + 0.05 * sin(f * TAU * 2), 0.12 * sin(f * TAU), 0.10]; p.hR = [-0.045, 1.445, 0.165, 't']; p.eR = [-0.35, -1, 0.35]; p.hL = [0.05, 0.99, 0.28, 't']; p.eL = [1, -0.4, -0.2]; }); }],   // chin on the hand, the elbow on the knee
+    seatE: [24, 6.5, 0, function (f) { return pose(function (p) { sitting(p, f); var g = hold(f, 0.06, 0.18, 0.66, 0.82), n = 0.05 * sin(f * TAU * 6) * g; p.tor[1] += 0.34 * g; p.tor[2] -= 0.24 * g; p.hd = [0.06 * g + n, 0.60 * g + 0.10 * (1 - g), -0.12 * g]; p.hR = mix(p.hR, [0.045, 1.50, 0.185, 't'], g); p.eR = mix(p.eR, [-0.9, -0.9, 0.3], g); }); }],   // a word in the next one's ear, behind the hand
+    seatF: [20, 7, 0, function (f) { return pose(function (p) { sitting(p, f); var g = hold(f, 0.12, 0.26, 0.60, 0.76); p.tor[1] += 0.55 * g; p.hd = [-0.04, 0.75 * g, 0.05 * g]; p.hL = mix(p.hL, [0.36, 1.10, -0.10, 't'], g); p.hR = mix(p.hR, [0.02, 1.02, 0.30, 't'], g); }); }],   // round, to see who called out behind
+    seatG: [24, 7, 0, function (f) { return pose(function (p) { sitting(p, f); var up = hold(f, 0.66, 0.74, 0.90, 0.98); p.tor[0] += 0.20; p.hd = [0.40 - 0.46 * up, 0.10 * up, 0]; p.hL = [0.085, 1.035, 0.315, 't']; p.hR = [-0.02 + 0.03 * sin(f * TAU * 5) * (1 - up), 1.075, 0.325, 't']; p.eL = [0.9, -0.7, -0.2]; p.eR = [-0.9, -0.7, -0.2]; }); }],   // writing on the knee, or at a table
+    seatH: [24, 7.5, 0, function (f) { return pose(function (p) { sitting(p, f); var g = hold(f, 0.10, 0.18, 0.28, 0.38) + hold(f, 0.58, 0.66, 0.74, 0.84); p.hR = mix([-0.155, 0.985, 0.335, 't'], [-0.035, 1.525, 0.165, 't'], g); p.eR = mix([-0.9, -0.5, -0.5], [-0.7, -1, 0.2], g); p.hd = [0.05 * g - 0.16 * hold(f, 0.36, 0.42, 0.50, 0.58), 0.20 * sin(f * TAU), 0]; }); }],   // smoking: "thick with cigarette smoke"
+    seatI: [16, 5, 0, function (f) { return pose(function (p) { sitting(p, f); p.tor[0] += 0.12; p.hd = [0.09 * Math.max(0, sin(f * TAU * 3)) * sm(0.1, 0.2, f) * (1 - sm(0.7, 0.8, f)) - 0.05, 0.12, 0]; p.hL = [0.13, 1.0, 0.33, 't']; p.hR = [-0.05, 1.03, 0.31, 't']; }); }],   // nodding: so it is
+    seatclap: [16, 0.95, 0, function (f) { return pose(function (p) { sitting(p); var s = Math.abs(sin(f * TAU * 1)), n = sin(f * TAU); p.tor[0] += 0.10 + 0.02 * n; p.hL = [0.022 + 0.115 * s, 1.25 + 0.02 * n, 0.325, 't']; p.hR = [-0.022 - 0.115 * s, 1.25 + 0.02 * n, 0.325, 't']; p.eL = [1, -0.6, 0]; p.eR = [-1, -0.6, 0]; p.hd = [-0.10, 0.08 * n, 0]; }); }],
+    seatcry: [24, 3.4, 0, function (f) { return pose(function (p) { sitting(p); var g = hold(f, 0.04, 0.18, 0.62, 0.82), a = sin(f * TAU * 5) * g; p.pel[1] = -0.44 + 0.20 * g; p.pel[2] = -0.02 + 0.10 * g; p.tor[0] += 0.34 * g; p.hR = mix([-0.155, 0.985, 0.335, 't'], [-0.20, 1.44 + 0.05 * a, 0.52, 't'], g); p.eR = mix([-0.9, -0.5, -0.5], [-1, -0.5, 0], g); p.hL = mix([0.155, 0.985, 0.335, 't'], [0.24, 0.92, 0.36, 't'], g); p.hd = [-0.24 * g, 0.05, 0.04 * a]; }); }],   // half up from the bench, an arm out at the speaker: "Lie! Shame!"
+    // standing to listen, in an aisle or a crowd
+    standD: [12, 8, 0, function (f) { return pose(function (p) { breathe(p, f); shift(p, f, 0.034); look(p, f, 0.35, 1); p.hL = [0.02, 1.135, 0.200, 't']; p.hR = [-0.02, 1.105, 0.210, 't']; p.eL = [1, -0.6, 0]; p.eR = [-1, -0.6, 0]; p.hd[2] = 0.07; p.fL[2] = 0.09; p.toe = 0.35; p.kit = false; }); }],   // the arms folded
+    standE: [16, 6, 0, function (f) { return pose(function (p) { breathe(p, f); var u = hold(f, 0.08, 0.16, 0.40, 0.48) + hold(f, 0.58, 0.66, 0.86, 0.94), s = f < 0.5 ? 1 : -1; p.pel[1] += 0.055 * u; p.fL[1] = p.fR[1] = ANK + 0.055 * u; p.pel[0] += 0.05 * s * u; p.tor[2] = -0.13 * s * u; p.hd = [-0.12, 0.22 * s * u, 0.08 * s * u]; p.hL = [0.235, 0.93, 0.10, 't']; }); }],   // up on the toes, to see over the heads in front
+    standF: [24, 6, 0, function (f) { return pose(function (p) { breathe(p, f); var g = hold(f, 0.08, 0.20, 0.68, 0.84); p.tor[1] += 0.30 * g; p.tor[2] -= 0.16 * g; p.hd = [0.05 * sin(f * TAU * 6) * g, 0.62 * g, -0.10 * g]; p.hR = mix(p.hR, [0.045, 1.50, 0.185, 't'], g); p.eR = mix(p.eR, [-0.9, -0.9, 0.3], g); p.pel[0] += 0.03 * g; p.kit = false; }); }],
+    standG: [12, 8, 0, function (f) { return pose(function (p) { breathe(p, f); shift(p, f, 0.022); look(p, f, 0.22, 3); p.hd[0] += 0.10; p.hR = [-0.035, 1.435, 0.170, 't']; p.eR = [-0.3, -1, 0.2]; p.hL = [-0.085, 1.150, 0.215, 't']; p.eL = [1, -0.6, 0]; p.kit = false; }); }],   // the chin in the hand
+    clap: [16, 0.9, 0, function (f) { return pose(function (p) { var s = Math.abs(sin(f * TAU)), n = sin(f * TAU); p.tor[0] = 0.05; p.hL = [0.022 + 0.125 * s, 1.30 + 0.02 * n, 0.32, 't']; p.hR = [-0.022 - 0.125 * s, 1.30 + 0.02 * n, 0.32, 't']; p.eL = [1, -0.6, 0]; p.eR = [-1, -0.6, 0]; p.hd = [-0.10, 0.10 * n, 0]; p.kit = false; }); }],
+    clapH: [16, 1.0, 0, function (f) { return pose(function (p) { var s = Math.abs(sin(f * TAU)), n = sin(f * TAU); p.hL = [0.022 + 0.14 * s, 1.72 + 0.03 * n, 0.24, 't']; p.hR = [-0.022 - 0.14 * s, 1.72 + 0.03 * n, 0.24, 't']; p.eL = [1, -0.2, 0.2]; p.eR = [-1, -0.2, 0.2]; p.hd = [-0.20, 0.08 * n, 0]; p.tor[0] = -0.05; p.pel[1] = 0.012 * n; p.kit = false; }); }],   // over the head
+    cheerB: [16, 1.25, 0, function (f) { return pose(function (p) { var q = 0.5 + 0.5 * sin(f * TAU), j = Math.max(0, sin(f * TAU)); p.hR = mix([-0.30, 1.50, 0.16, 't'], [-0.27, 1.93, 0.10, 't'], q); p.eR = [-1, -0.3, 0.1]; p.hL = [0.26, 1.02, 0.06, 't']; p.eL = [1, 0, -0.6]; p.hd = [-0.22, -0.10, 0.05]; p.tor = [-0.05, 0.16 * q, 0.05 * q]; p.pel[1] = 0.03 * j; p.fL[1] = p.fR[1] = ANK + 0.03 * j; p.kit = false; }); }],   // a fist at the roof
+    cheerC: [16, 1.7, 0, function (f) { return pose(function (p) { var a = sin(f * TAU); p.hR = [-0.26 + 0.20 * a, 1.92, 0.08, 't']; p.eR = [-1, 0, 0.2]; p.hL = [0.40, 1.52 + 0.05 * a, 0.20, 't']; p.eL = [1, -0.6, 0]; p.hd = [-0.24, 0.16 * a, 0.06 * a]; p.tor = [-0.08, 0, -0.07 * a]; p.pel[0] = 0.03 * a; p.kit = false; }); }],   // an arm waved from side to side
+    shout: [20, 2.6, 0, function (f) { return pose(function (p) { var g = Math.max(0, sin(f * TAU * 2)); p.tor[0] = 0.06 + 0.12 * g; p.hd = [-0.16 - 0.06 * g, 0.10 * sin(f * TAU), 0]; p.hL = [0.080, 1.515, 0.205, 't']; p.hR = [-0.080, 1.515, 0.205, 't']; p.eL = [1, -0.7, 0.2]; p.eR = [-1, -0.7, 0.2]; p.fL = [0.12, ANK, 0.10, 'r']; p.kit = false; }); }],   // through the hands
+    point: [20, 5, 0, function (f) { return pose(function (p) { breathe(p, f); var g = hold(f, 0.04, 0.14, 0.82, 0.96), t = hold(f, 0.42, 0.50, 0.66, 0.74); p.hR = mix([-0.255, 0.86, 0.05, 't'], [-0.24, 1.47 + 0.012 * sin(f * TAU * 6), 0.52, 't'], g); p.eR = [-1, -0.6, 0]; p.hL = [0.245, 0.99, 0.02, 't']; p.eL = [1, 0, -0.6]; p.hd = [-0.04, -0.12 + 0.85 * t, 0]; p.tor[1] = 0.10 * g; p.fL = [0.12, ANK, 0.08, 'r']; p.kit = false; }); }],   // look there: and a glance at the one beside
+    jeerB: [20, 1.5, 0, function (f) { return pose(function (p) { var q = hold(f, 0.05, 0.30, 0.42, 0.95); p.hR = mix([-0.52, 1.20, 0.30, 't'], [-0.06, 1.55, 0.26, 't'], q); p.eR = [-1, -0.4, 0]; p.hL = [0.30, 1.00, 0.16, 't']; p.tor = [0.16 - 0.10 * q, 0.24 * q - 0.10, 0]; p.hd = [-0.06, 0, 0.06]; p.fL = [0.12, ANK, 0.14, 'r']; p.kit = false; }); }],   // away with him: the arm flung out
+    // arguing
+    talkC: [24, 6, 0, function (f) { return pose(function (p) { breathe(p, f); shift(p, f, 0.018); var g = hold(f, 0.10, 0.18, 0.36, 0.46) + hold(f, 0.62, 0.68, 0.76, 0.86); p.hL = mix([0.16, 1.02, 0.22, 't'], [0.42, 1.18, 0.24, 't'], g); p.hR = mix([-0.16, 1.02, 0.22, 't'], [-0.42, 1.18, 0.24, 't'], g); p.eL = [0.6, -1, -0.3]; p.eR = [-0.6, -1, -0.3]; p.hd = [0.02 - 0.08 * g, 0.12, 0.16 * g]; p.tor[0] -= 0.05 * g; p.kit = false; }); }],   // what can one do
+    talkD: [24, 5, 0, function (f) { return pose(function (p) { breathe(p, f); shift(p, f, 0.018); var b = Math.pow(Math.abs(sin(f * TAU * 2.5)), 3); p.hL = [0.075, 1.175, 0.315, 't']; p.hR = [0.02 - 0.07 * b, 1.215 + 0.10 * b, 0.345, 't']; p.eL = [0.9, -0.8, -0.2]; p.eR = [-0.9, -0.7, 0]; p.tor[0] += 0.10; p.hd = [0.04 + 0.05 * b, 0.16 * sin(f * TAU), 0]; p.kit = false; }); }],   // one, two, three: told off on the fingers
+    talkE: [24, 4.4, 0, function (f) { return pose(function (p) { breathe(p, f); var g = hold(f, 0.05, 0.16, 0.74, 0.92), a = sin(f * TAU * 6); p.tor[0] += 0.18 * g; p.hR = mix([-0.255, 0.86, 0.05, 't'], [-0.17 + 0.045 * a, 1.45, 0.42, 't'], g); p.eR = [-1, -0.7, 0]; p.hL = [0.25, 0.96, -0.02, 't']; p.eL = [1, 0, -0.7]; p.hd = [-0.08 * g, 0.06 * a * g, 0]; p.fL = [0.115, ANK, 0.10, 'r']; p.kit = false; }); }],   // a finger under the other's nose
+    sing: [16, 4.6, 0, function (f) { return pose(function (p) { var b = sin(f * TAU * 2); p.tor[0] = -0.05 - 0.025 * b; p.pel[1] += 0.006 * b; p.pel[0] = 0.022 * sin(f * TAU); p.pel[5] = -0.020 * sin(f * TAU); p.hd = [-0.17 - 0.05 * b, 0.05 * sin(f * TAU), 0]; p.hL = [0.250, 0.845, 0.055, 't']; p.hR = [-0.250, 0.845, 0.055, 't']; p.kit = false; }); }],   // "the smooth lifting unison of the Internationale"
+    weep: [24, 3.6, 0, function (f) { return pose(function (p) { var q = 0.5 + 0.5 * sin(f * TAU * 6) * hold(f, 0.1, 0.2, 0.6, 0.7); p.tor[0] = 0.24 + 0.04 * q; p.hd = [0.42, 0, 0]; p.hL = [0.045, 1.545, 0.170, 't']; p.hR = [-0.045, 1.545, 0.170, 't']; p.eL = [0.7, -1, 0.1]; p.eR = [-0.7, -1, 0.1]; p.pel[1] -= 0.012 * q; p.kit = false; }); }],   // "sobbing like a child"
+    lookup: [12, 8, 0, function (f) { return pose(function (p) { breathe(p, f); shift(p, f, 0.02); p.tor[0] = -0.10; p.hd = [-0.52, 0.16 * sin(f * TAU), 0.04]; p.kit = false; }); }],   // "staring up at the roof of a tall building"
+    lookupB: [12, 9, 0, function (f) { return pose(function (p) { breathe(p, f); shift(p, f, 0.018); p.tor[0] = -0.10; p.hd = [-0.48, 0.20 * sin(f * TAU + 2), 0]; p.hR = [-0.055, 1.640, 0.215, 't']; p.eR = [-1, -0.3, 0.3]; p.kit = false; }); }],   // the hand over the eyes
+    pointup: [20, 5.5, 0, function (f) { return pose(function (p) { breathe(p, f); var g = hold(f, 0.04, 0.16, 0.84, 0.97), t = hold(f, 0.44, 0.52, 0.66, 0.74); p.hR = mix([-0.255, 0.86, 0.05, 't'], [-0.25, 1.80 + 0.012 * sin(f * TAU * 6), 0.40, 't'], g); p.eR = [-1, -0.4, 0]; p.tor[0] = -0.08; p.hd = [-0.44 + 0.38 * t, -0.08 + 0.80 * t, 0]; p.kit = false; }); }],   // "'See!' said a tall peasant, pointing to it"
+    blow: [20, 5, 0, function (f) { return pose(function (p) { breathe(p, f); shift(p, f, 0.02); var r = sin(f * TAU * 8) * hold(f, 0.45, 0.5, 0.85, 0.95); p.hL = [0.035, 1.455 - 0.20 * sm(0.38, 0.48, f) * (1 - sm(0.90, 1, f)), 0.200 + 0.02 * r, 't']; p.hR = [-0.035, p.hL[1], 0.200 - 0.02 * r, 't']; p.eL = [0.9, -0.9, 0]; p.eR = [-0.9, -0.9, 0]; p.hd = [0.16 - 0.08 * sm(0.4, 0.5, f), 0.12 * sin(f * TAU), 0]; p.kit = false; }); }],   // breath on the fingers, and the hands rubbed
+    // ---- at the tribune, as Reed has them (MANNER, src/app.html)
+    speakGrip: [32, 11, 0, function (f) { return pose(function (p) { breathe(p, f, 0.6); var e = hold(f, 0.16, 0.21, 0.25, 0.33) + hold(f, 0.46, 0.51, 0.55, 0.63) + hold(f, 0.76, 0.81, 0.85, 0.93); p.tor[0] += 0.10 + 0.17 * e; p.hL = [0.235, 1.10, 0.40, 't']; p.hR = [-0.235, 1.10, 0.40, 't']; p.eL = [0.8, -0.9, -0.3]; p.eR = [-0.8, -0.9, -0.3]; p.hd = [-0.12 - 0.05 * e, 0.42 * sin(f * TAU), 0]; p.kit = false; }); }],   // "gripping the edge of the reading stand"; "For emphasis he bent forward slightly. No gestures."
+    speakRead: [32, 9, 0, function (f) { return pose(function (p) { breathe(p, f); var up = hold(f, 0.26, 0.31, 0.38, 0.44) + hold(f, 0.72, 0.77, 0.86, 0.92); p.card = true; p.hR = [-0.095, 1.275, 0.345, 't']; p.hL = [0.115, 1.255, 0.345, 't']; p.eR = [-0.8, -1, -0.1]; p.eL = [0.8, -1, -0.1]; p.tor[0] += 0.05; p.hd = [0.30 - 0.36 * up, 0.35 * sin(f * TAU) * up, 0]; p.kit = false; }); }],   // from a paper
+    speakRage: [36, 5, 0, function (f) { return pose(function (p) { var i = Math.round(f * 36) % 2 ? 1 : -1, w = keyed([[0, { r: [-0.22, 1.12, 0.42], t: 0.16 }], [0.10, { r: [-0.25, 1.88, 0.14], t: -0.02 }], [0.38, { r: [-0.27, 1.90, 0.16], t: 0.0 }], [0.46, { r: [-0.18, 1.42, 0.56], t: 0.24 }], [0.72, { r: [-0.20, 1.46, 0.56], t: 0.20 }], [0.82, { r: [-0.22, 1.10, 0.44], t: 0.28 }], [1, { r: [-0.22, 1.12, 0.42], t: 0.16 }]], f); p.hR = [w.r[0] + 0.010 * i, w.r[1] + 0.014 * i, w.r[2], 't']; p.eR = [-1, -0.4, 0]; p.hL = [0.22 + 0.006 * i, 1.10, 0.42, 't']; p.eL = [0.8, -0.9, -0.2]; p.tor = [w.t, 0.10 * sin(f * TAU), 0]; p.hd = [-0.08 + 0.012 * i, 0.30 * sin(f * TAU + 0.8), 0.014 * i]; p.kit = false; }); }],   // "trembling with rage"; "He raised his voice and hand"
+    speakPlead: [32, 6.5, 0, function (f) { return pose(function (p) { breathe(p, f); var w = keyed([[0, { r: [-0.08, 1.24, 0.20], l: [0.08, 1.24, 0.20], t: 0.08 }], [0.16, { r: [-0.58, 1.50, 0.34], l: [0.58, 1.50, 0.34], t: -0.06 }], [0.34, { r: [-0.40, 1.12, 0.46], l: [0.40, 1.12, 0.46], t: 0.26 }], [0.50, { r: [-0.08, 1.30, 0.20], l: [0.08, 1.24, 0.20], t: 0.10 }], [0.62, { r: [-0.30, 1.86, 0.20], l: [0.30, 1.86, 0.20], t: -0.10 }], [0.78, { r: [-0.46, 1.16, 0.44], l: [0.46, 1.16, 0.44], t: 0.28 }], [1, { r: [-0.08, 1.24, 0.20], l: [0.08, 1.24, 0.20], t: 0.08 }]], f); p.hR = w.r.concat('t'); p.hL = w.l.concat('t'); p.eR = [-0.9, -0.8, 0]; p.eL = [0.9, -0.8, 0]; p.tor = [w.t, 0.18 * sin(f * TAU), 0]; p.hd = [-0.12, 0.35 * sin(f * TAU + 1), 0.08 * sin(f * TAU * 3)]; p.kit = false; }); }],   // "real anguish in his drawn face and despairing gestures"
+    speakChop: [24, 3.8, 0, function (f) { return pose(function (p) { var a = Math.pow(0.5 + 0.5 * sin(f * TAU * 3), 2) * (1 - hold(f, 0.70, 0.76, 0.92, 1)); p.hR = mix([-0.20, 1.18, 0.50, 't'], [-0.24, 1.62, 0.36, 't'], a); p.eR = [-1, -0.6, 0]; p.hL = [0.22, 1.10, 0.42, 't']; p.eL = [0.8, -0.9, -0.2]; p.tor = [0.24 - 0.12 * a, 0.10 * sin(f * TAU), 0]; p.hd = [-0.12, 0.35 * sin(f * TAU), 0]; p.kit = false; }); }],   // "shouting harshly"
+    speakCalm: [32, 10, 0, function (f) { return pose(function (p) { breathe(p, f); shift(p, f, 0.02); var g = hold(f, 0.10, 0.24, 0.40, 0.54) + 0.8 * hold(f, 0.64, 0.74, 0.82, 0.94); p.hL = [0.085, 1.285, 0.165, 't']; p.eL = [1, -0.7, -0.2]; p.hR = mix([-0.21, 1.10, 0.40, 't'], [-0.46, 1.28, 0.38, 't'], g); p.eR = [-0.8, -1, -0.2]; p.tor[1] = 0.16 * sin(f * TAU); p.hd = [-0.08, 0.40 * sin(f * TAU + 0.5), 0]; p.kit = false; }); }],   // a hand at the lapel
+    speakCold: [32, 9, 0, function (f) { return pose(function (p) { breathe(p, f); var g = hold(f, 0.34, 0.42, 0.88, 1), j = hold(f, 0.44, 0.48, 0.50, 0.55) + hold(f, 0.57, 0.61, 0.63, 0.68), w = hold(f, 0.72, 0.77, 0.80, 0.88); p.hL = [0.02, 1.135, 0.200, 't']; p.eL = [1, -0.6, 0]; p.hR = mix([-0.02, 1.105, 0.210, 't'], [-0.20, 1.42, 0.44, 't'], g); p.hR = mix(p.hR, [-0.20, 1.34, 0.56, 't'], j); p.hR = mix(p.hR, [-0.62, 1.22, 0.24, 't'], w); p.eR = [-1, -0.6, 0]; p.tor = [0.02 + 0.10 * j, 0.14 * sin(f * TAU) - 0.22 * w, 0]; p.hd = [-0.14, 0.30 * sin(f * TAU + 2), -0.05]; p.kit = false; }); }],   // the arms folded; a finger; "let them go!"
+    speakTired: [32, 9, 0, function (f) { return pose(function (p) { var s = sin(f * TAU), d = hold(f, 0.60, 0.70, 0.78, 0.90), g = hold(f, 0.14, 0.24, 0.40, 0.54); p.pel[0] = 0.050 * s; p.pel[5] = -0.065 * s; p.tor = [0.16 + 0.14 * d, 0, 0.05 * s]; p.hd = [0.06 + 0.32 * d - 0.16 * g, 0.18 * s, 0.08 * s]; p.hR = mix([-0.255, 0.86, 0.07, 't'], [-0.30, 1.26, 0.44, 't'], g); p.eR = [-0.8, -0.9, -0.2]; p.hL = [0.24, 0.95, 0.08, 't']; p.pel[1] -= 0.03 + 0.03 * d; p.fL = [0.14, ANK, 0.06, 'r']; p.fR = [-0.14, ANK, -0.04, 'r']; p.kit = false; }); }],   // "he kept himself up by sheer evident effort of will"
+    bell: [16, 0.8, 0, function (f) { return pose(function (p) { var a = sin(f * TAU * 2); p.tor[0] = 0.05; p.hR = [-0.30 + 0.07 * a, 1.47, 0.32, 't']; p.eR = [-1, -0.8, 0]; p.hL = [0.21, 1.10, 0.40, 't']; p.eL = [0.8, -0.9, -0.2]; p.hd = [-0.10, 0.22 * sin(f * TAU), 0]; p.kit = false; }); }],   // "was ringing the bell"
+    // ---- armed, and arguing or waiting
+    talkS: [20, 5.5, 0, function (f) { return pose(function (p) { slung(p); breathe(p, f); shift(p, f, 0.02); var g = hold(f, 0.08, 0.20, 0.72, 0.90), a = sin(f * TAU * 4); p.hL = mix([0.255, 0.86, 0.05, 't'], [0.24, 1.22 + 0.06 * a, 0.40, 't'], g); p.eL = [0.8, -0.8, -0.3]; p.hd = [0.03 * a, 0.22 * sin(f * TAU), 0]; p.tor[0] += 0.06 * g; }); }],
+    talkT: [24, 6.5, 0, function (f) { return pose(function (p) { slung(p); breathe(p, f); shift(p, f, 0.024); var g = hold(f, 0.16, 0.26, 0.42, 0.54), h = hold(f, 0.64, 0.70, 0.82, 0.90); p.hL = mix([0.255, 0.86, 0.05, 't'], [0.44, 1.12, 0.22, 't'], g); p.hL = mix(p.hL, [0.09, 1.60, 0.10, 't'], h); p.eL = [0.9, -0.7, -0.2]; p.hd = [0.08 * h, 0.15, 0.14 * g - 0.08 * h]; }); }],   // a shrug, a scratch at the head: "He scratched his head with an enormous hand"
+    smokeS: [24, 7, 0, function (f) { return pose(function (p) { slung(p); breathe(p, f); shift(p, f, 0.022); var g = hold(f, 0.10, 0.18, 0.28, 0.38) + hold(f, 0.58, 0.66, 0.74, 0.84); p.hL = mix([0.24, 0.98, 0.16, 't'], [0.035, 1.525, 0.170, 't'], g); p.eL = [0.8, -1, 0.1]; p.hd = [0.05 * g - 0.12 * hold(f, 0.36, 0.42, 0.50, 0.58), 0.24 * sin(f * TAU), 0]; }); }],
+    spot: [20, 4.2, 0, function (f) { return pose(function (p) { var g = hold(f, 0.05, 0.16, 0.80, 0.96), t = hold(f, 0.40, 0.48, 0.62, 0.70); p.gun = TRAIL; p.hR = [-0.29, 0.875, 0.09, 't']; p.hL = mix([0.255, 0.86, 0.05, 't'], [0.22, 1.47, 0.52, 't'], g); p.eL = [1, -0.6, 0]; p.tor = [0.10, -0.10 * g, 0]; p.hd = [-0.04, 0.10 - 0.85 * t, 0]; p.pel[1] = -0.05; p.fL = [0.12, ANK, 0.16, 'r']; p.fR = [-0.13, ANK, -0.12, 'r']; }); }],   // there, that window
+    waveon: [24, 2.4, 0, function (f) { return pose(function (p) { p.gun = TRAIL; p.hR = [-0.29, 0.875, 0.09, 't']; var w = keyed([[0, { l: [0.32, 1.12, -0.10], t: 0.02 }], [0.30, { l: [0.34, 1.88, -0.04], t: -0.06 }], [0.52, { l: [0.24, 1.60, 0.48], t: 0.18 }], [0.72, { l: [0.30, 1.10, 0.30], t: 0.12 }], [1, { l: [0.32, 1.12, -0.10], t: 0.02 }]], f); p.hL = w.l.concat('t'); p.eL = [1, -0.3, 0]; p.tor = [w.t, 0.30 - 0.5 * sm(0.3, 0.55, f) + 0.2 * sm(0.7, 1, f), 0]; p.hd = [-0.08, 0.55 * hold(f, 0.7, 0.82, 0.9, 1), 0]; p.pel[1] = -0.06; p.fL = [0.12, ANK, 0.24, 'r']; p.fR = [-0.14, ANK, -0.18, 'r']; }); }],   // come on
+    scan: [16, 5, 0, function (f) { return pose(function (p) { breathe(p, f, 0.8); atWaist(p); p.pel[1] = -0.12; p.tor = [0.18, -0.12, 0]; p.hd = [-0.10, 0.62 * sin(f * TAU), 0]; p.fL = [0.13, ANK, 0.22, 'r']; p.fR = [-0.14, ANK, -0.20, 'r']; }); }],   // the rifle down, watching the windows
+    scanK: [16, 5, 0, function (f) { return pose(function (p) { kneelAt(p); breathe(p, f, 0.8); atWaist(p); p.tor = [0.14, -0.12, 0]; p.hd = [-0.10, 0.62 * sin(f * TAU + 1), 0]; }); }],
+    // ---- firing
+    aimC: [8, 4, 0, function (f) { return pose(function (p) { crouchAt(p); breathe(p, f, 0.5); }); }],
+    fireC: [28, 1.9, 1, function (f) { return shoot(crouchAt, f); }],
+    aimU: [8, 4, 0, function (f) { return pose(function (p) { raised(aimAt, 0.30)(p); breathe(p, f, 0.5); }); }],
+    fireU: [28, 1.9, 1, function (f) { return shoot(raised(aimAt, 0.30), f); }],
+    kneelU: [8, 4, 0, function (f) { return pose(function (p) { raised(kneelAt, 0.30)(p); breathe(p, f, 0.5); }); }],
+    fireKU: [28, 1.9, 1, function (f) { return shoot(raised(kneelAt, 0.30), f); }],
+    lie: [8, 5, 0, function (f) { return pose(function (p) { lieAt(p); p.hd[1] += 0.05 * sin(f * TAU); }); }],
+    fireL: [28, 1.9, 1, function (f) { return shoot(lieAt, f); }],
+    load: [30, 3.0, 1, function (f) { return loads(aimAt, f); }],
+    loadK: [30, 3.0, 1, function (f) { return loads(kneelAt, f); }],
+    loadL: [30, 3.0, 1, function (f) { return loads(lieAt, f); }],
+    duck: [18, 1.5, 1, function (f) { return ducks(aimAt, f); }],
+    duckK: [18, 1.5, 1, function (f) { return ducks(kneelAt, f); }],
+    duckL: [18, 1.5, 1, function (f) { return ducks(lieAt, f); }],
+    thrust: [20, 1.15, 0, function (f) { return pose(function (p) { var w = hold(f, 0.10, 0.34, 0.42, 0.72); p.tor = [0.16 + 0.20 * w, -0.40 + 0.15 * w, 0]; p.hd = [-0.12, 0.34, 0]; p.pel = [0, -0.10 - 0.05 * w, 0.02 + 0.12 * w, 0, 0, 0]; p.fL = [0.12, ANK, 0.34, 'r']; p.fR = [-0.14, ANK, -0.28, 'r']; p.gun = { p: [-0.165, 1.08 + 0.10 * w, 0.06 + 0.34 * w], d: [0.06, 0.16, 0.98], u: [0, 0.98, -0.16], on: 'r' }; p.hR = [-0.170, 1.07 + 0.10 * w, 0.045 + 0.34 * w, 'r']; p.hL = [-0.10, 1.14 + 0.11 * w, 0.42 + 0.32 * w, 'r']; p.eR = [-0.9, 0, -1]; p.eL = [0.8, -0.9, 0]; }); }],   // "they thrust their bayonets into the loop-holes, again and again, yelling"
+    // running: the rifle held up in one hand, "shouting waves"; at the trail; with the arms over the head, out of the way of it
+    runS: [16, 0, 0, function (f) { return pose(function (p) { stride(p, f, 0.36, 0.92, 0.30, 0.055); p.pel[3] = 0.08; p.tor[0] = 0.12; p.hd = [-0.24, 0, 0]; p.pel[1] += 0.045 * Math.abs(sin((f + 0.1) * TAU)); var c = cos(f * TAU), b = 0.03 * sin(f * TAU * 2); p.gun = { p: [-0.30, 1.80 + b, 0.10], d: [0.10, 0.55, 0.83], u: [0, 0.83, -0.55], on: 't' }; p.hR = [-0.30, 1.785 + b, 0.085, 't']; p.eR = [-1, -0.2, 0]; p.hL = [0.235, 1.06, 0.14 - 0.25 * c, 't']; }); }],
+    runT: [16, 0, 0, function (f) { return pose(function (p) { stride(p, f, 0.36, 0.92, 0.30, 0.055); p.pel[3] = 0.10; p.tor[0] = 0.34; p.hd = [-0.30, 0, 0]; p.pel[1] += 0.045 * Math.abs(sin((f + 0.1) * TAU)); var c = cos(f * TAU); p.gun = TRAIL; p.hR = [-0.29, 0.875, 0.09, 't']; p.hL = [0.225, 1.06, 0.16 - 0.27 * c, 't']; }); }],
+    runF: [16, 0, 0, function (f) { return pose(function (p) { stride(p, f, 0.38, 0.88, 0.26, 0.09); p.pel[3] = 0.12; p.tor[0] = 0.42; p.hd = [0.02, 0.12 * sin(f * TAU), 0]; p.pel[1] += 0.04 * Math.abs(sin((f + 0.1) * TAU)); var c = 0.03 * cos(f * TAU); p.hL = [0.095, 1.66 + c, 0.07, 't']; p.hR = [-0.095, 1.66 - c, 0.07, 't']; p.eL = [1, 0, 0.5]; p.eR = [-1, 0, 0.5]; p.kit = false; }); }],
+    hurt: [16, 0, 0, function (f) { return pose(function (p) { stride(p, f, 0.62, 0.46, 0.05, 0.08); p.tor = [0.30, 0.18, 0.12]; p.hd = [0.12, 0.10, 0.14]; p.pel[1] -= 0.05 * Math.max(0, sin(f * TAU)); p.hL = [-0.12, 1.26, 0.20, 't']; p.eL = [1, -0.6, 0.2]; p.hR = [-0.27, 1.02, 0.14, 't']; p.eR = [-1, -0.2, -0.3]; p.kit = false; }); }],   // back, a hand to the shoulder that was hit
+    // ---- shot, and lying in other ways
+    fallD: [22, 0.85, 1, falls(sprawled, true)], fallE: [22, 1.0, 1, falls(onSide, true)], fallF: [22, 1.15, 1, falls(spread, false)],
+    // flat in the street, the arms over the head; or low in a heap, "piled in the gutters, heaped up behind telephone-poles"
+    proneB: [2, 9, 0, function () { return pose(function (p) { flat(p); p.gun = null; }); }],
+    proneC: [2, 9, 0, function () { return pose(function (p) { curled(p); p.gun = null; p.hL = [0.12, 1.60, 0.10, 't']; p.hR = [-0.10, 1.64, 0.10, 't']; p.eL = [0.5, -0.2, 1]; p.eR = [-0.5, -0.2, 1]; p.hd = [0.50, 0, 0]; }); }],
+    cower: [16, 6, 0, function (f) { return pose(function (p) { breathe(p, f, 1.5); p.pel = [0, -0.62, -0.10, 0.22, 0, 0.04]; p.tor[0] += 0.80; p.hd = [0.30 - 0.42 * hold(f, 0.42, 0.50, 0.62, 0.72), 0.45 * hold(f, 0.44, 0.52, 0.60, 0.70), 0]; p.fL = [0.13, ANK, 0.12, 'r']; p.fR = [-0.13, 0.12, -0.16, 'r']; p.kL = [0.2, 0.3, 1]; p.kR = [-0.2, -0.2, 1]; p.hL = [0.105, 1.64, 0.06, 't']; p.hR = [-0.105, 1.64, 0.06, 't']; p.eL = [1, 0, 0.6]; p.eR = [-1, 0, 0.6]; p.kit = false; }); }],
+    // ---- round a fire
+    squatB: [16, 5, 0, function (f) { return pose(function (p) { var r = sin(f * TAU * 6) * hold(f, 0.05, 0.12, 0.55, 0.65); p.pel = [0, -0.60, -0.10, 0.10, 0, 0]; p.tor = [0.26, 0.10, 0]; p.hd = [0.02, 0.30 * sin(f * TAU), 0]; p.fL = [0.14, ANK, 0.10, 'r']; p.fR = [-0.14, ANK, 0.06, 'r']; p.kL = [0.25, 0.3, 1]; p.kR = [-0.25, 0.3, 1]; p.hL = [0.030, 0.70, 0.44 + 0.02 * r, 'r']; p.hR = [-0.030, 0.70, 0.44 - 0.02 * r, 'r']; p.kit = false; }); }],
+    squatC: [20, 7, 0, function (f) { return pose(function (p) { var g = hold(f, 0.10, 0.18, 0.28, 0.38) + hold(f, 0.60, 0.68, 0.76, 0.86); p.pel = [0, -0.62, -0.08, 0.06, 0, 0]; p.tor = [0.30, -0.10, 0]; p.hd = [0.05 * g, -0.35 + 0.30 * sin(f * TAU), 0]; p.fL = [0.15, ANK, 0.08, 'r']; p.fR = [-0.14, ANK, 0.10, 'r']; p.kL = [0.3, 0.3, 1]; p.kR = [-0.3, 0.3, 1]; p.hR = mix([-0.16, 1.02, 0.34, 't'], [-0.035, 1.525, 0.170, 't'], g); p.eR = [-0.6, -1, 0.1]; p.hL = [0.16, 1.00, 0.34, 't']; p.eL = [0.6, -1, 0]; p.kit = false; }); }],
+    // in the street: a hand out for the papers, "tearing at each other like animals"; up again and "to dust their clothes"; the rifle over the head
+    grab: [16, 1.5, 0, function (f) { return pose(function (p) { var a = sin(f * TAU), b = sin(f * TAU + 2.2); p.tor = [0.28, 0.14 * a, 0.05 * b]; p.hd = [-0.22, 0.10 * b, 0]; p.hR = [-0.15, 1.56 + 0.10 * a, 0.50 + 0.07 * b, 't']; p.hL = [0.17, 1.44 + 0.10 * b, 0.46 + 0.09 * a, 't']; p.eR = [-1, -0.5, 0]; p.eL = [1, -0.5, 0]; p.fL = [0.12, ANK, 0.20, 'r']; p.fR = [-0.13, ANK + 0.02, -0.16, 'r']; p.pel[1] = -0.03; p.pel[0] = 0.02 * b; p.kit = false; }); }],
+    dust: [24, 4.8, 0, function (f) { return pose(function (p) { var k = hold(f, 0.44, 0.54, 0.86, 0.98), a = sin(f * TAU * 7); p.tor = [0.14 + 0.62 * k, 0.10, 0]; p.hd = [0.34, 0.16 * (1 - k), 0]; p.pel = [0, -0.05 * k, -0.10 * k, 0.10 * k, 0, 0]; p.hL = mix([0.17, 1.16, 0.32, 't'], [0.15, 0.92, 0.30, 't'], k); p.eL = [0.9, -0.8, 0]; p.hR = mix([0.10, 1.26 + 0.07 * a, 0.34, 't'], [-0.12, 0.90 + 0.09 * a, 0.36, 't'], k); p.eR = [-0.9, -0.7, 0]; p.fL = [0.12, ANK, 0.06, 'r']; p.kit = false; }); }],
+    dive: [24, 0.9, 1, falls(flat, true)], getup: [24, 1.9, 1, function (f) { return falls(flat, true)(1 - f); }],
+    cheerR: [16, 1.3, 0, function (f) { return pose(function (p) { var q = 0.5 + 0.5 * sin(f * TAU), b = 0.10 * q; p.gun = { p: [-0.27, 1.76 + b, 0.08], d: [0.22, 0.86, 0.46], u: [0, 0.46, -0.86], on: 't' }; p.hR = [-0.27, 1.745 + b, 0.065, 't']; p.eR = [-1, -0.2, 0]; p.hL = [0.27, 1.02, 0.06, 't']; p.eL = [1, 0, -0.6]; p.hd = [-0.20, -0.08, 0.05]; p.tor = [-0.05, 0.12 * q, 0.04 * q]; p.pel[1] = 0.02 * q; }); }],
+    seatbell: [16, 0.8, 0, function (f) { return pose(function (p) { sitting(p); var a = sin(f * TAU * 2); p.tor[0] += 0.10; p.hR = [-0.30 + 0.07 * a, 1.47, 0.32, 't']; p.eR = [-1, -0.8, 0]; p.hd = [-0.10, 0.22 * sin(f * TAU), 0]; }); }],   // "Kameniev jangled the bell"
+    // ---- serving a gun: at the sight; a round carried up; the arm for "fire"; the ears as it goes. A machine gun: at the grips, and the belt
+    gunlay: [16, 4, 0, function (f) { return pose(function (p) { p.pel = [0, -0.30, 0, 0.12, 0, 0]; p.tor = [0.42, 0.04 * sin(f * TAU), 0]; p.hd = [-0.30, 0.06, 0.08 * sin(f * TAU)]; p.fL = [0.14, ANK, 0.22, 'r']; p.fR = [-0.15, ANK, -0.18, 'r']; p.kL = [0.3, 0, 1]; p.kR = [-0.3, 0, 1]; p.hL = [0.18, 1.18 + 0.05 * sin(f * TAU), 0.46, 't']; p.hR = [-0.10, 1.10 + 0.05 * cos(f * TAU * 2), 0.46, 't']; p.eL = [1, -0.4, 0]; p.eR = [-1, -0.4, 0]; p.kit = false; }); }],
+    guncmd: [16, 3, 0, function (f) { return pose(function (p) { breathe(p, f); p.hR = [-0.24, 1.92 + 0.008 * sin(f * TAU * 4), 0.04, 't']; p.eR = [-1, 0, 0.2]; p.hL = [0.245, 0.99, 0.02, 't']; p.eL = [1, 0, -0.6]; p.hd = [-0.06, -0.10, 0]; p.fL = [0.14, ANK, 0.08, 'r']; p.kit = false; }); }],
+    gunears: [12, 2, 0, function (f) { return pose(function (p) { p.pel = [0, -0.14, -0.03, 0.05, 0.3, 0]; p.tor = [0.26, 0.25, 0]; p.hd = [0.24, 0.15 + 0.02 * sin(f * TAU), 0]; p.fL = [0.14, ANK, 0.12, 'r']; p.fR = [-0.14, ANK, -0.12, 'r']; p.hL = [0.115, 1.575, 0.03, 't']; p.hR = [-0.115, 1.575, 0.03, 't']; p.eL = [1, -0.1, 0.3]; p.eR = [-1, -0.1, 0.3]; p.kit = false; }); }],
+    mgfire: [12, 0.36, 0, function (f) { return pose(function (p) { var i = sin(f * TAU * 3), k = 0.006 * i; p.pel = [0, -0.44, -0.10, 0.05, 0, 0]; p.fL = [0.17, ANK, 0.26, 'r']; p.fR = [-0.14, 0.125, -0.40, 'r']; p.kR = [-0.3, -1, 0.35]; p.kL = [0.3, 0.5, 1]; p.tor = [0.34 + k, 0, 0]; p.hd = [-0.26, 0, 0.02]; p.hL = [0.085, 0.72 + k, 0.36 + k, 'r']; p.hR = [-0.085, 0.72 + k, 0.36 + k, 'r']; p.eL = [1, -0.3, 0]; p.eR = [-1, -0.3, 0]; p.kit = false; }); }],
+    mgscan: [16, 5, 0, function (f) { return pose(function (p) { breathe(p, f); p.pel = [0, -0.44, -0.10, 0.05, 0, 0]; p.fL = [0.17, ANK, 0.26, 'r']; p.fR = [-0.14, 0.125, -0.40, 'r']; p.kR = [-0.3, -1, 0.35]; p.kL = [0.3, 0.5, 1]; p.tor[0] += 0.18; p.hd = [-0.20, 0.55 * sin(f * TAU), 0]; p.hL = [0.085, 0.72, 0.36, 'r']; p.hR = [-0.085, 0.72, 0.36, 'r']; p.eL = [1, -0.3, 0]; p.eR = [-1, -0.3, 0]; p.kit = false; }); }],
+    mgfeed: [16, 1.6, 0, function (f) { return pose(function (p) { kneelAt(p); p.gun = null; var a = sin(f * TAU); p.tor = [0.30, 0.30, 0]; p.hd = [-0.05, 0.10 + 0.10 * a, 0]; p.hL = [0.20, 0.66 + 0.03 * a, 0.48, 'r']; p.hR = [0.02, 0.56 - 0.03 * a, 0.44, 'r']; p.eL = [0.9, -0.5, 0]; p.eR = [-0.9, -0.5, 0]; p.kit = false; }); }]
   };
+
+  // those seen both ways round, so that two neighbours at the same thing are not each other's copies: name + 'M'
+  ['standD', 'standE', 'standF', 'standG', 'talkA', 'talkB', 'talkC', 'talkD', 'talkE', 'point', 'cheerB', 'jeer', 'jeerB', 'seatC', 'seatD', 'seatE', 'seatF', 'seatcry', 'cower', 'grab', 'dust'].forEach(function (k) {
+    var c = CLIPS[k]; CLIPS[k + 'M'] = [c[0], c[1], c[2], function (f) { return flip(c[3](f)); }];
+  });
 
   // ---------- solving them ----------
   function mat(p, r) { return new THREE.Matrix4().compose(new V3(p[0], p[1], p[2]), new THREE.Quaternion().setFromEuler(new THREE.Euler(r[0], r[1], r[2], 'YXZ')), new V3(1, 1, 1)); }
@@ -419,6 +567,7 @@ var PEOPLE = (function (THREE) {
     } else B[K.gun] = ZERO;
     return B;
   }
+  var FOLD = 1024;   // the table's rows, in columns of so many: no taller than any device takes
   var ROWS = {}, TABLE = null, NROW = 0;   // name: {at: its first row, n, sec, once}
   function poseTable() {
     if (TABLE) return TABLE;
@@ -427,14 +576,14 @@ var PEOPLE = (function (THREE) {
       var c = CLIPS[k], n = c[0]; ROWS[k] = { at: row, n: n, sec: c[1], once: !!c[2], gait: !c[1] };
       for (var i = 0; i < n; i++) { seen.push(solve(c[3](c[2] ? i / (n - 1) : i / n))); row++; }
     });
-    NROW = row; data = new Float32Array(NB * 3 * NROW * 4);
-    seen.forEach(function (B, r) { B.forEach(function (M, b) { var e = M.elements, o = (r * NB * 3 + b * 3) * 4; for (var k = 0; k < 3; k++) { data[o + k * 4] = e[k]; data[o + k * 4 + 1] = e[4 + k]; data[o + k * 4 + 2] = e[8 + k]; data[o + k * 4 + 3] = e[12 + k]; } }); });
-    TABLE = new THREE.DataTexture(data, NB * 3, NROW, THREE.RGBAFormat, THREE.FloatType); TABLE.needsUpdate = true;
+    NROW = row; var wide = NB * 3 * Math.ceil(NROW / FOLD); data = new Float32Array(wide * FOLD * 4);
+    seen.forEach(function (B, r) { B.forEach(function (M, b) { var e = M.elements, o = ((r % FOLD) * wide + Math.floor(r / FOLD) * NB * 3 + b * 3) * 4; for (var k = 0; k < 3; k++) { data[o + k * 4] = e[k]; data[o + k * 4 + 1] = e[4 + k]; data[o + k * 4 + 2] = e[8 + k]; data[o + k * 4 + 3] = e[12 + k]; } }); });
+    TABLE = new THREE.DataTexture(data, wide, FOLD, THREE.RGBAFormat, THREE.FloatType); TABLE.needsUpdate = true;
     return TABLE;
   }
   // where a rifle's muzzle is in each firing pose (model metres, facing +z)
   var MUZZLE = (function () {
-    var o = {}; [['aim', pose(aimAt)], ['kneel', pose(kneelAt)], ['charge', pose(function (p) { charging(p, 0); })]].forEach(function (q) { var v = new V3(0, 0.95, 0.036).applyMatrix4(solve(q[1])[BONE.gun]); o[q[0]] = [v.x, v.y, v.z]; }); return o;
+    var o = {}; [['aim', pose(aimAt)], ['kneel', pose(kneelAt)], ['aimC', pose(crouchAt)], ['aimU', pose(raised(aimAt, 0.30))], ['kneelU', pose(raised(kneelAt, 0.30))], ['lie', pose(lieAt)], ['charge', pose(function (p) { charging(p, 0); })]].forEach(function (q) { var v = new V3(0, 0.95, 0.036).applyMatrix4(solve(q[1])[BONE.gun]); o[q[0]] = [v.x, v.y, v.z]; }); return o;
   })();
 
   var FIG_OPTS = {
@@ -800,6 +949,9 @@ var PEOPLE = (function (THREE) {
   }
   // ---------- a meeting-hall ----------
   // a bench for three, seen facing +z: its seat under the hips of a seated figure, its back behind
+  function handbell() {   // as it hangs from the hand, its grip at the origin
+    var m = new Model(), brass = '#c8a346'; m.cyl(C.wood, 0, 0, 0, 0.035, 0.13, 7); m.frustum(brass, 0, -0.21, 0, 0.17, 0.10, 0.13, 10); m.ball(brass, 0, -0.08, 0, 0.10); m.ball('#6d5a26', 0, -0.215, 0, 0.045); return m;
+  }
   function bench() {
     var m = new Model(), w = C.wood, dk = '#3a2a1e';
     m.box(w, 0, 0.36, 0.06, 1.8, 0.06, 0.44); m.box(w, 0, 0.74, -0.2, 1.8, 0.46, 0.05);
@@ -889,7 +1041,7 @@ var PEOPLE = (function (THREE) {
       bicycle: bicycle().geometry(), barricade: barricade(1).geometry(), barricade2: barricade(2).geometry(),
       logs: fireLogs().geometry(), rifles: rifleHeap().geometry(), whiteflag: flag('#efece3', 1.0, 0.65, 2.6).geometry(), redcross: crossFlag(1.0, 0.65, 2.6).geometry(), horn: horn().geometry(), trench: trench().geometry(), flag: flag('#b3261e', 1.0, 0.65, 2.6).geometry(), banner: banner('#a8241c').geometry(),
       torch: torch().geometry(), horse: horse('#5a3f2a', { harness: true }).geometry(),
-      bench: bench().geometry(), table: table().geometry(), tribune: tribune().geometry(), chandelier: chandelier().geometry(),
+      bell: handbell().geometry(), bench: bench().geometry(), table: table().geometry(), tribune: tribune().geometry(), chandelier: chandelier().geometry(),
       frame: emptyFrame().geometry(), portrait: portrait().geometry(), hungbannerL: hungBanner(0.22).geometry(), hungbannerR: hungBanner(-0.22).geometry(), horse2: horse('#3a2c22', { harness: true }).geometry(),
       cavalry: horse('#4e3826', { rider: CREW.cossack }).geometry(), cavalry2: horse('#33261d', { rider: CREW.cossack }).geometry(),
       woodpile: woodpile(1).geometry(), woodpile2: woodpile(4).geometry(),
@@ -929,7 +1081,7 @@ var PEOPLE = (function (THREE) {
   var SKIN = [
     'attribute float aPart; attribute vec4 aA; attribute vec4 aB; uniform highp sampler2D uPose; uniform vec2 uPoseSize;',
     'vec4 sk0, sk1, sk2;',
-    'vec4 poseAt(float k, float r) { return texture2D(uPose, vec2((aPart * 3.0 + k + 0.5) / uPoseSize.x, (r + 0.5) / uPoseSize.y)); }',
+    'vec4 poseAt(float k, float r) { float c = floor((r + 0.5) / ' + FOLD + '.0); return texture2D(uPose, vec2((c * ' + NB * 3 + '.0 + aPart * 3.0 + k + 0.5) / uPoseSize.x, (r - c * ' + FOLD + '.0 + 0.5) / uPoseSize.y)); }',
     'void figPose() {',
     '  sk0 = mix(poseAt(0.0, aA.x), poseAt(0.0, aA.y), aA.z); sk1 = mix(poseAt(1.0, aA.x), poseAt(1.0, aA.y), aA.z); sk2 = mix(poseAt(2.0, aA.x), poseAt(2.0, aA.y), aA.z);',
     '  if (aB.w < 0.999) {',
@@ -938,7 +1090,7 @@ var PEOPLE = (function (THREE) {
     '}'
   ].join('\n');
   var SKIN_AT = 'vec3 transformed = vec3(dot(sk0, vec4(position, 1.0)), dot(sk1, vec4(position, 1.0)), dot(sk2, vec4(position, 1.0)));';
-  function skinned(sh) { sh.uniforms.uPose = { value: poseTable() }; sh.uniforms.uPoseSize = { value: new THREE.Vector2(NB * 3, NROW) }; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + SKIN); }
+  function skinned(sh) { sh.uniforms.uPose = { value: poseTable() }; sh.uniforms.uPoseSize = { value: new THREE.Vector2(TABLE.image.width, FOLD) }; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + SKIN); }
   function figureMaterial(uniforms) {   // uRim: a cold edge of light after dark, so that a dark coat stands off a dark street
     var mat = new THREE.MeshLambertMaterial({ vertexColors: true });
     mat.onBeforeCompile = function (sh) {
@@ -958,5 +1110,5 @@ var PEOPLE = (function (THREE) {
   }
 
   poseTable();
-  return { build: build, material: material, kitShadow: kitShadow, figureMaterial: figureMaterial, figureShadow: figureShadow, clips: ROWS, Model: Model };
+  return { build: build, material: material, kitShadow: kitShadow, figureMaterial: figureMaterial, figureShadow: figureShadow, clips: ROWS, table: function () { return TABLE; }, Model: Model };
 })(THREE);

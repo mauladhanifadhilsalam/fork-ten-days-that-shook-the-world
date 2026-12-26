@@ -86,6 +86,7 @@ const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k);
         const kind = s.kind; if (kind === 'outside' || s.go) return;   // the scene's own outside the hall: frames.js measures that; and a shot that goes with those who walk: events.js
         const folk = []; gs.forEach(g => g.members.forEach(m => { if (!m.enter) folk.push([m.x, m.y, m.hy || 0]); }));
         const pts = kind === 'over' ? (H.floor ? folk : [at(-H.L / 2, H.W / 2), at(-H.L / 2, -H.W / 2), at(H.L / 2, H.W / 2), at(H.L / 2, -H.W / 2)])   // a floor: the people, not its far ends
+          : kind === 'faces' ? [at(H.uf - 1, H.view * H.W * 0.4), at(H.uf - 1, 0), at(H.uf - 6, H.view * H.W * 0.2)]   // the front benches
           : kind === 'walk' ? walkers.filter((p, k) => k % 2 === 0) : speaker ? [[speaker.members[0].x, speaker.members[0].y]] : [];
         let off = 0;
         pts.forEach(p => { const v = new td.camera.position.constructor(p[0], (p[2] || 0) + 1.5, -p[1]).project(cam), x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * Hh; if (v.z > 1 || x < box[0] || x > box[1] || y < box[2] || y > box[3]) off++; });

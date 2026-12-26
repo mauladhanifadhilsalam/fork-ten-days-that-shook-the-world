@@ -53,6 +53,7 @@ jobs:
           - hand.js --phone
           - hall.js
           - hall.js --phone
+          - lively.js
     name: page (${{ matrix.audit }})
     steps:
       - uses: actions/checkout@v4
