@@ -3187,15 +3187,18 @@ function layoutPlace(id, groups, t, loc, scene) {
     var wcol = isCrowd(g) ? watched.filter(function (h) { return h.spine && h.march; })[0] : null;
     if (wcol) {
       var WP = wcol.spine.p, wx0 = 1e9, wy0 = 1e9, wx1 = -1e9, wy1 = -1e9, band = [];
-      var WQ = {};   // every other point of the way by squares of 16 m: only those in the nine round a cell can be within 16 m of it
-      WP.forEach(function (q, qi) { wx0 = Math.min(wx0, q[0]); wy0 = Math.min(wy0, q[1]); wx1 = Math.max(wx1, q[0]); wy1 = Math.max(wy1, q[1]); if (qi % 2 === 0) { var kq = Math.floor(q[0] / 16) + ',' + Math.floor(q[1] / 16); (WQ[kq] = WQ[kq] || []).push(q); } });
+      var WQ = new Map(), W9 = new Map(), wkey = null, wpt = null;   // every other point of the way by squares of 16 m: only those in the nine round a cell can be within 16 m of it
+      WP.forEach(function (q, qi) { wx0 = Math.min(wx0, q[0]); wy0 = Math.min(wy0, q[1]); wx1 = Math.max(wx1, q[0]); wy1 = Math.max(wy1, q[1]); if (qi % 2 === 0) { var kq = Math.floor(q[0] / 16) * 100000 + Math.floor(q[1] / 16); if (WQ.has(kq)) WQ.get(kq).push(q); else WQ.set(kq, [q]); } });
+      var nine = function (key) {   // the points of the nine squares round this one, x and y in a row, its own first
+        var o = []; [0, -1, 1].forEach(function (wj) { [0, -1, 1].forEach(function (wi) { (WQ.get(key + wi * 100000 + wj) || []).forEach(function (q) { o.push(q[0], q[1]); }); }); });
+        W9.set(key, o); return o;
+      };
       for (var kw = 0; kw < W * G.R.h; kw++) {
         if (!G.ok[kw] || used[kw]) continue;
         var bx2 = cellX(G, kw), by2 = cellY(G, kw), dw = 1e9;
         if (bx2 < wx0 - 16 || bx2 > wx1 + 16 || by2 < wy0 - 16 || by2 > wy1 + 16) continue;
-        for (var wj = -1, wx = Math.floor(bx2 / 16), wy2 = Math.floor(by2 / 16); wj <= 1; wj++) for (var wi = -1; wi <= 1; wi++) {
-          var Lw = WQ[(wx + wi) + ',' + (wy2 + wj)]; if (Lw) for (var pw = 0; pw < Lw.length; pw++) dw = Math.min(dw, Math.hypot(Lw[pw][0] - bx2, Lw[pw][1] - by2));
-        }
+        var wk = Math.floor(bx2 / 16) * 100000 + Math.floor(by2 / 16); if (wk !== wkey) { wkey = wk; wpt = W9.get(wk) || nine(wk); }
+        for (var pw = 0; pw < wpt.length && dw >= 4; pw += 2) if (within(wpt[pw] - bx2, wpt[pw + 1] - by2, dw)) dw = Math.hypot(wpt[pw] - bx2, wpt[pw + 1] - by2);
         if (dw >= 4 && dw <= 16) band.push([kw, dw]);
       }
       if (band.length) aord = band.sort(function (a, b) { return b[1] - a[1]; }).map(function (q) { return q[0]; });
@@ -6231,7 +6234,7 @@ var GEND = DAYS.map(function (d, i) { return i + 1 < DAYS.length ? GSTART[i + 1]
 function groupOf(e) { var t = ms(e.t), g = 0; for (var i = 0; i < DAYS.length; i++) if (t >= GSTART[i]) g = i; return g; }
 // how many of the points (map x, y) a camera at pos looking at target would put outside the clear part of the
 // screen (on a phone, none: the sheet moves)
-var _fitCam = null, _fitM = null, fitBox = null, fitIs = null;   // fitBox: that part, read from the page once for the whole of a search
+var _fitCam = null, _fitM = new THREE.Matrix4(), _fitQ = new THREE.Quaternion(), fitAt = [NaN, 0, 0, 0, 0, 0], fitBox = null, fitIs = null;   // fitBox: that part, read from the page once for the whole of a search
 // the clear part of the screen, [left, right, top, bottom]: left of the card and between the title and the
 // timeline; on a phone, the full width between the title and the sheet the card sits in
 function clearBox(W, H) {
@@ -6247,12 +6250,15 @@ function clearBox(W, H) {
 }
 function offClear(pos, target, pts, offs, inset) {   // the score: ten for each of the scene's own left out, one for each other
   _fitCam = _fitCam || camera.clone();
-  if (!fitBox || fitIs !== fitBox) { _fitCam.copy(camera); _fitCam.updateProjectionMatrix(); fitIs = fitBox; }
-  _fitCam.position.copy(pos); _fitCam.lookAt(target); _fitCam.updateMatrixWorld();
+  var C = _fitCam, A = fitAt; if (!fitBox || fitIs !== fitBox) { C.copy(camera); C.updateProjectionMatrix(); fitIs = fitBox; A[0] = NaN; }
+  if (A[0] !== pos.x || A[1] !== pos.y || A[2] !== pos.z || A[3] !== target.x || A[4] !== target.y || A[5] !== target.z) {   // as lookAt and updateMatrixWorld would, without the angles nobody reads here
+    A[0] = pos.x; A[1] = pos.y; A[2] = pos.z; A[3] = target.x; A[4] = target.y; A[5] = target.z;
+    C.position.copy(pos); C.matrixWorld.compose(pos, _fitQ.setFromRotationMatrix(_fitM.lookAt(pos, target, C.up)), C.scale); C.matrixWorldInverse.copy(C.matrixWorld).invert();
+    _fitM.multiplyMatrices(C.projectionMatrix, C.matrixWorldInverse);   // to the screen in one step: a search for a view asks this thousands of times
+  }
   if (!pts.length) return 0;
   var W = fitBox ? fitBox.W : canvas.clientWidth, H = fitBox ? fitBox.H : canvas.clientHeight, cb = clearBox(W, H), n = 0, k = inset || 0;
-  var E = (_fitM = _fitM || new THREE.Matrix4()).multiplyMatrices(_fitCam.projectionMatrix, _fitCam.matrixWorldInverse).elements;   // to the screen in one step: a search for a view asks this thousands of times
-  for (var i = 0; i < pts.length; i++) {
+  for (var E = _fitM.elements, i = 0; i < pts.length; i++) {
     var q = pts[i], gx = q[0], gz = -q[1], w = E[3] * gx + E[11] * gz + E[15], x = ((E[0] * gx + E[8] * gz + E[12]) / w + 1) / 2 * W, y = (1 - (E[1] * gx + E[9] * gz + E[13]) / w) / 2 * H;
     if ((E[2] * gx + E[10] * gz + E[14]) / w > 1 || x < cb[0] + k || x > cb[1] - k || y < cb[2] + k || y > cb[3] - k) { n += q[3] ? 10 : 1; if (offs) offs.push(q); }
   }
@@ -6267,7 +6273,7 @@ function groundAt(cam, sx, sy, W, H) {
 function centreShift(pos, target, pts) {
   if (!pts.length) return null;
   offClear(pos, target, []);   // sets the fitting camera
-  var W = canvas.clientWidth, H = canvas.clientHeight, cb = clearBox(W, H), v = new THREE.Vector3(), x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  var W = fitBox ? fitBox.W : canvas.clientWidth, H = fitBox ? fitBox.H : canvas.clientHeight, cb = clearBox(W, H), v = new THREE.Vector3(), x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
   pts.forEach(function (q) { v.set(q[0], 0, -q[1]).project(_fitCam); if (v.z > 1) return; var x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); });
   if (x0 > x1) return null;
   var a = groundAt(_fitCam, (x0 + x1) / 2, (y0 + y1) / 2, W, H), b = groundAt(_fitCam, (cb[0] + cb[1]) / 2, (cb[2] + cb[3]) / 2, W, H);
@@ -6701,17 +6707,17 @@ function closeFrame1(e) {
     for (var i = 0; i < m.length; i += st) q.push(m[i].esort ? [m[i].esort.gx, m[i].esort.gy, 1.3] : [m[i].x, m[i].y, 1.3, 0, 0, m[i].ox == null ? m[i].room : 0]);
     (g.props || []).forEach(function (pr) { if (!pr.ship) q.push([pr.x, pr.y, 1.0]); });
     var b = own && q.length ? nOwn++ : -1;
-    q.forEach(function (p) { p[3] = (own ? 2 : off ? 0.4 : 1) / q.length; p[4] = b; pts.push(p); });
+    q.forEach(function (p) { pts.push([p[0], p[1], p[2], (own ? 2 : off ? 0.4 : 1) / q.length, b, p[5] || 0, false, null]); });
   });
-  ends.forEach(function (q) { pts.push([q[0], q[1], 1.3, 0.5, -1]); });
+  ends.forEach(function (q) { pts.push([q[0], q[1], 1.3, 0.5, -1, 0, false, null]); });   // (last: hidden or not from the view just asked about, and by which house)
   pts.forEach(function (q) { wSum += q[3]; });
   // the share of the people seen from (cx, cy, hh), and how many of the scene's own bodies are more than half hidden
   // (need: a view that cannot come to that share is given up. Those found hidden go to the front, to be asked about first from the next)
   var turnsOf = null;
   function seenFrom(cx, cy, hh, F, need) {
     for (var L = turnsOf || (turnsOf = pts.slice()), lost = 0, k = 0, n = 0; k < L.length; k++) {
-      var p = L[k]; p[6] = hiddenBy(cx, cy, hh, p[0], p[1], p[2] * (p[5] ? Math.min(F, Math.max(2, p[5] / 0.8)) : F)); if (!p[6]) continue;
-      L[k] = L[n]; L[n++] = p; lost += p[3]; if (need && lost > (1 - need + 1e-6) * wSum) return null;
+      var p = L[k]; p[6] = hiddenBy(cx, cy, hh, p[0], p[1], p[2] * (p[5] ? Math.min(F, Math.max(2, p[5] / 0.8)) : F), p[7]); if (!p[6]) continue;
+      p[7] = HIDER; L[k] = L[n]; L[n++] = p; lost += p[3]; if (need && lost > (1 - need + 1e-6) * wSum) return null;
     }
     var s = 0, ob = [], bad = 0; for (var i = 0; i < nOwn; i++) ob.push([0, 0]);
     pts.forEach(function (q) { if (!q[6]) s += q[3]; if (q[4] >= 0) { ob[q[4]][1]++; if (!q[6]) ob[q[4]][0]++; } });
@@ -6739,6 +6745,7 @@ function closeFrame1(e) {
   // arrive) are in view and in the middle, and the bodies still standing from before come in as far as the
   // limit allows, round them:
   var fitCap = Math.max(capD * 1.15, PHONE ? 900 : 620), fitSteps = 0, own = must.filter(function (q) { return q[3]; }), target0 = target.clone(), dist0 = dist, pos, out0;
+  var turnedAt = {};   // what 1b below has found out, by the point it turns toward and the angle: the same for every heading the search comes from
   function camAt(t, d) { var p = t.clone().add(dir.clone().multiplyScalar(Math.sin(pol) * d)); p.y = Math.cos(pol) * d; return p; }
   function fitNow() {
     target = target0.clone(); dist = dist0; fitSteps = 0; pos = camAt(target, dist);
@@ -6764,12 +6771,15 @@ function closeFrame1(e) {
         var dir1 = dir.clone(), pol1 = pol, tb = null;
         dir.copy(turned.normalize());
         [pol, 0.95, 1.05].forEach(function (pp) {
-          pol = pp;
-          for (var f = 0; f <= 0.5001; f += 0.05) for (var d = d0; ; d = Math.min(fitCap, d * 1.1)) {
+          pol = pp; var kt = lx + ',' + ly + ',' + pp, T1 = turnedAt[kt] || (turnedAt[kt] = []);
+          for (var f = 0, fi = 0; f <= 0.5001; f += 0.05, fi += 100) for (var d = d0, di = fi; ; d = Math.min(fitCap, d * 1.1), di++) {
             if (tb && !tb.n && !tb.n2 && d >= tb.d - 1) break;   // nobody left out, nor near the edge: from further off is no better
-            var t = new THREE.Vector3(t0.x + (lx - t0.x) * f, 0, t0.z + (-ly - t0.z) * f), p = camAt(t, d);
-            var n = offClear(p, t, own), n2 = tb && n > tb.n ? 1e9 : offClear(p, t, own, null, 30);
-            if (!tb || n < tb.n || (n === tb.n && (n2 < tb.n2 || (n2 === tb.n2 && d < tb.d - 1)))) tb = { n: n, n2: n2, t: t, d: d, pol: pp };
+            var q1 = T1[di] || (T1[di] = [-1, -1]), n = q1[0], n2 = tb && n > tb.n ? 1e9 : q1[1], t = null;
+            if (n < 0 || n2 < 0) {
+              t = new THREE.Vector3(t0.x + (lx - t0.x) * f, 0, t0.z + (-ly - t0.z) * f); var p = camAt(t, d);
+              n = q1[0] = offClear(p, t, own); n2 = tb && n > tb.n ? 1e9 : (q1[1] = offClear(p, t, own, null, 30));
+            }
+            if (!tb || n < tb.n || (n === tb.n && (n2 < tb.n2 || (n2 === tb.n2 && d < tb.d - 1)))) tb = { n: n, n2: n2, t: t || new THREE.Vector3(t0.x + (lx - t0.x) * f, 0, t0.z + (-ly - t0.z) * f), d: d, pol: pp };
             if (d >= fitCap) break;
           }
         });
@@ -6840,8 +6850,8 @@ function closeFrame1(e) {
       }
       fine.sort(function (a, b) { return worth(b.s, b.bad, b.pen, 0) - worth(a.s, a.bad, a.pen, 0); });
       var tryNow = function (c3) {
-        var v4 = seenAt(pos, target.distanceTo(pos)), o4 = offClear(pos, target, own), w4 = worth(v4.s, v4.bad, c3.pen + back(pos, dist), o4);
-        if (o4 > o3 || w4 <= best3 || offClear(pos, target, own, null, 24) > m3) return false;
+        var o4 = offClear(pos, target, own); if (o4 > o3 || offClear(pos, target, own, null, 24) > m3) return false;
+        var v4 = seenAt(pos, target.distanceTo(pos)), w4 = worth(v4.s, v4.bad, c3.pen + back(pos, dist), o4); if (w4 <= best3) return false;
         best3 = w4; pick = { c: c3, s1: v4.s, bad: v4.bad, t: target.clone(), d: dist, steps: fitSteps, dir: dir.clone(), pol: pol }; return true;
       };
       for (var f3 = 0; f3 < 12 && worth(fine[f3].s, fine[f3].bad, fine[f3].pen, 0) > best3; f3++) {   // turned on the spot
@@ -6868,21 +6878,25 @@ function closeFrame1(e) {
 // before. Null if hardly anyone is hidden, or no such view shows more
 function lastFew(target, pos, own, turn) {
   var every = [], dist = target.distanceTo(pos), FE = Math.max(2, Math.min(7, dist / 85)), P = polar(pos, target);
-  GROUPS.forEach(function (g) { if (g.cx == null || g.inside || g.ship || !g.members || Math.hypot(g.cx - target.x, g.cy + target.z) > 320) return; g.members.forEach(function (m) { if (!m.gone && !m.away) every.push([m.x, m.y, 1.5 * (m.room ? figScale(m, FE) : FE)]); }); });
+  GROUPS.forEach(function (g) { if (g.cx == null || g.inside || g.ship || !g.members || Math.hypot(g.cx - target.x, g.cy + target.z) > 320) return; g.members.forEach(function (m) { if (!m.gone && !m.away) every.push([m.x, m.y, 1.5 * (m.room ? figScale(m, FE) : FE), null]); }); });
   // how many are hidden from p, counted no further than one past `stop`. Those found hidden go to the front, to be asked about first
   // from the next view: from close by it hides much the same ones, and a view no better is given up after a few
-  function shutOut(p, stop) { var n = 0; for (var i = 0; i < every.length && n <= stop; i++) { var q = every[i]; if (hiddenBy(p.x, -p.z, p.y, q[0], q[1], q[2])) { every[i] = every[n]; every[n++] = q; } } return n; }
+  function shutOut(p, stop) { var n = 0; for (var i = 0; i < every.length && n <= stop; i++) { var q = every[i]; if (hiddenBy(p.x, -p.z, p.y, q[0], q[1], q[2], q[3])) { q[3] = HIDER; every[i] = every[n]; every[n++] = q; } } return n; }
   var N = every.length, hid = shutOut(pos, 1e9); if (hid < 3 || hid < 0.01 * N) return null;
   var roofT = null, roofR = 0, roofV = 0;   // the last one asked for: the same for most angles of a heading
   function roof(th, pp) { var r = Math.min(100, Math.sin(pp) * dist); if (th !== roofT || r !== roofR) { roofT = th; roofR = r; roofV = builtFrac(target.x, -target.z, Math.sin(th), -Math.cos(th), r); } return 0.05 * N * roofV; }
   var o0 = offClear(pos, target, own), m0 = offClear(pos, target, own, null, 24), best = { w: hid + roof(P.az, P.pol) };
+  // a view, and up to three more from it with its own in the middle, and a little further back: the first with its own on the
+  // screen, if it and those before it hide fewer. Whom they hide takes the longest to find out, and is asked last
   function view(th, pp, w) {
-    var t = target.clone(), d = dist, p, h;
-    for (var k = 0; k < 4; k++) {
+    var t = target.clone(), d = dist, p, h, before = [];
+    for (var k = 0; k < 4 && w < best.w; k++) {
       p = new THREE.Vector3(t.x + Math.sin(th) * Math.sin(pp) * d, Math.cos(pp) * d, t.z + Math.cos(th) * Math.sin(pp) * d);
-      h = shutOut(p, best.w - w); if (w + h >= best.w) return;
-      if (offClear(p, t, own) <= o0 && offClear(p, t, own, null, 24) <= m0) { best = { w: w + h, t: t, p: p, pol: pp }; return; }
-      var sh = centreShift(p, t, own); if (sh) t.add(sh); if (k) { d *= 1.07; w += 0.01 * N; }   // its own in the middle, and a little further back
+      if (offClear(p, t, own) <= o0 && offClear(p, t, own, null, 24) <= m0) {
+        h = shutOut(p, best.w - w); if (w + h >= best.w || before.some(function (q) { return q.w + shutOut(q.p, best.w - q.w) >= best.w; })) return;
+        best = { w: w + h, t: t, p: p, pol: pp }; return;
+      }
+      before.push({ p: p, w: w }); var sh = centreShift(p, t, own); if (sh) t.add(sh); if (k) { d *= 1.07; w += 0.01 * N; }
     }
   }
   for (var a = 0; a <= turn; a += 0.1) [1, -1].forEach(function (sg) {
@@ -6909,27 +6923,54 @@ function builtFrac(x, y, dx, dy, r) {
 // The line is tried at points 1.5 m apart near the figure, where it climbs past the corner of the block beside it, and 3 m further
 // out. Each house of the squares it crosses is first held against the whole of it: only where it passes over the house's box,
 // below its roof, are the points tried
-function hiddenBy(cx, cy, ch, x, y, h) {
+// (first: a house to try before the others, the one that hid the figure last time: from one view to the next it is mostly the same.
+// HIDER is the one that did, when the answer is yes)
+var HIDER = null;
+function hiddenBy(cx, cy, ch, x, y, h, first) {
   var dx = cx - x, dy = cy - y, L = Math.hypot(dx, dy); if (L < 4) return false;
   var up = (ch - h) / L, end = L < 260 ? L : 260; if (up > 0 && h + up * end > BTOP) end = (BTOP - h) / up + 1e-6;   // over every roof from there on
   if (end < 1.5) return false;
   var ux = dx / L, uy = dy / L, flatX = Math.abs(ux) < 1e-9, flatY = Math.abs(uy) < 1e-9, vx = flatX ? 0 : 1 / ux, vy = flatY ? 0 : 1 / uy, ex = x + ux * end, ey = y + uy * end;
   var gx0 = Math.floor((x < ex ? x : ex) / 100 - 1e-8), gx1 = Math.floor((x < ex ? ex : x) / 100 + 1e-8), gy0 = Math.floor((y < ey ? y : ey) / 100 - 1e-8), gy1 = Math.floor((y < ey ? ey : y) / 100 + 1e-8);
-  for (var gx = gx0; gx <= gx1; gx++) for (var gy = gy0; gy <= gy1; gy++) {
-    var cell = houses(gx, gy); if (!cell) continue;
+  for (var gx = first ? gx0 - 1 : gx0; gx <= gx1; gx++) for (var gy = gx < gx0 ? gy1 : gy0; gy <= gy1; gy++) {
+    var cell = gx < gx0 ? first : houses(gx, gy); if (!cell) continue;
     for (var N = cell.num, j = 0, k = 0; j < N.length; j += 5, k++) {   // the tallest first: how high, and its box
       var H = N[j], a = 1.499999, b = end, t1, t2, t; if (H <= h && up >= 0) break;
       if (up > 0) { t = (H - h) / up + 1e-6; if (t < b) b = t; }
       if (b < a) break;   // nor any after it
       if (flatX) { if (x < N[j + 1] || x > N[j + 3]) continue; } else { t1 = (N[j + 1] - x) * vx; t2 = (N[j + 3] - x) * vx; if (t1 > t2) { t = t1; t1 = t2; t2 = t; } if (t1 > a) a = t1; if (t2 < b) b = t2; if (a > b) continue; }
       if (flatY) { if (y < N[j + 2] || y > N[j + 4]) continue; } else { t1 = (N[j + 2] - y) * vy; t2 = (N[j + 4] - y) * vy; if (t1 > t2) { t = t1; t1 = t2; t2 = t; } if (t1 > a) a = t1; if (t2 < b) b = t2; if (a > b) continue; }
-      for (var rec = cell.recs[k], q = rec.b, d = a <= 30 ? Math.ceil(a / 1.5 - 1e-6) * 1.5 : 30 + Math.ceil((a - 30) / 3 - 1e-6) * 3; d <= b + 1e-6 && d < L && d < 260; d += d < 30 ? 1.5 : 3) {
-        var f = 1 - d / L, px = cx + (x - cx) * f, py = cy + (y - cy) * f, ph = ch + (h - ch) * f, rh = hallOn && rec.id === hallOn.bid && hallOn.inStrip(px, py) ? hallOn.Hlow : H;   // cut away over a hall
-        if (H > ph && rh > ph && px >= q[0] && px <= q[2] && py >= q[1] && py <= q[3] && inRing(rec.r, px, py) && !(rec.holes.length && rec.holes.some(function (o) { return inRing(o, px, py); }))) return true;
+      var rec = cell.recs[k]; if (first && gx >= gx0 && rec === first.recs[0]) continue;   // asked already
+      var q = rec.b, d = stepAt(a), nx = b - d < 3 || rec.r.length > 40 ? -1 : crossings(rec.r, x, y, ux, uy);   // a long way over its box: only the stretches inside its walls
+      if (!nx) continue;
+      for (var xi = 0; d <= b + 1e-6 && d < L && d < 260; d += d < 30 ? 1.5 : 3) {
+        if (nx > 0) { while (xi < nx && d > CROSS[xi + 1] + 1e-6) xi += 2; if (xi >= nx) break; if (d < CROSS[xi] - 1e-6) { d = Math.max(d, stepAt(CROSS[xi] - 1e-6)); if (d > b + 1e-6 || d >= L || d >= 260) break; } }
+        var f = 1 - d / L, px = cx + (x - cx) * f, py = cy + (y - cy) * f, ph = ch + (h - ch) * f;
+        if (H > ph && px >= q[0] && px <= q[2] && py >= q[1] && py <= q[3] && inRing(rec.r, px, py) && !(rec.holes.length && rec.holes.some(function (o) { return inRing(o, px, py); }))
+          && !(hallOn && rec.id === hallOn.bid && hallOn.Hlow <= ph && hallOn.inStrip(px, py))) {   // cut away over a hall
+          HIDER = rec.alone || (rec.alone = { recs: [rec], num: N.slice(j, j + 5) }); return true;
+        }
       }
     }
   }
   return false;
+}
+function stepAt(d) { return d <= 30 ? Math.ceil(d / 1.5 - 1e-6) * 1.5 : 30 + Math.ceil((d - 30) / 3 - 1e-6) * 3; }   // the first of those points at d or after
+// how far from (x, y) along (ux, uy) the line crosses the sides of a ring, in order, two by two: in and out. How many; -1 if it
+// runs so nearly along a side that only the points themselves can tell
+var CROSS = new Float64Array(24);
+function crossings(r, x, y, ux, uy) {
+  var n = r.length, m = 0, ax = r[n - 2] - x, ay = r[n - 1] - y, sa = ax * uy - ay * ux, pa = ax * ux + ay * uy;
+  for (var i = 0; i < n; i += 2) {
+    var bx = r[i] - x, by = r[i + 1] - y, sb = bx * uy - by * ux, pb = bx * ux + by * uy;
+    if ((sa > 0) !== (sb > 0)) {
+      if (Math.abs(sa - sb) < 1e-3) return -1;
+      for (var c = pa + (pb - pa) * sa / (sa - sb), k = m++; k > 0 && CROSS[k - 1] > c; k--) CROSS[k] = CROSS[k - 1];
+      CROSS[k] = c;
+    } else if (Math.abs(sa) < 1e-6 && Math.abs(sb) < 1e-6) return -1;
+    sa = sb; pa = pb;
+  }
+  return m;
 }
 // the houses of one 100 m square of the map, the tallest first: the records, and in one row of numbers each one's height and box (a millionth of a metre wider)
 var HOUSES = null;

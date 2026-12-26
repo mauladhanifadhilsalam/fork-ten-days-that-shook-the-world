@@ -291,6 +291,21 @@ was 73 ms and is 27, on a phone's screen 62 and now 44 (`zagorodny-homecoming`).
 same: 34,045 figures in 132 scenes to the last digit, the opening view of every scene from 16 sides on a desktop and a phone to
 the centimetre, and 5.2 million random lines of sight, most of them with a hall open.
 
+Then `zagorodny-homecoming`, slow in two places that have nothing to do with each other. When the button goes down, the crowd that
+watches the march is placed: the page measured from every spot of open ground to every point of the way near it, and now measures
+only where the answer matters. That held the page a median 23 ms, now 11 (`peace-land-flag` and `road-to-the-front`, which have such
+a crowd too, gain a third or less). At the click, on a phone's narrow screen, the search for the last few hidden people asked who
+is hidden in hundreds of views it then threw out for putting the scene's own people off the screen; it asks the second first,
+and a line of sight is tried first against the house that blocked it last time (27,887 lines of sight, now about 5,700). A median
+39 ms and 65 at worst, now 19 and 32; on a desktop, where the search was short, 8 and still 8 or 9. Six loads from 16 sides, the old
+build, a copy of it and the new one in turn: the two old ones differ by up to 2.5 ms, so a smaller gain or loss says
+nothing. The slowest click of the tour is now `up-the-morskaya-nov5`, 28 to 39 ms coming from the scene before.
+
+The results are again the same, and this time the people are compared walking too: with the page's clock set to the same second
+at every load, every figure at 0, 2 and 6 s into each of the 132 scenes, to the last digit; the 4,224 opening views, to the centimetre;
+and 5.6 million lines of sight, 870,000 of them aimed at corners and along walls. (Without the clock set, the old build
+differs from itself: a comparison needs that control first.)
+
 `shot.js --film ID` takes a scene as it plays (at 2, 6, 10, 14 and 18 s): the way to look at a fight.
 
 These numbers say where to look, not that a scene is right: a body can pass every test and still stand
