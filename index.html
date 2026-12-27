@@ -5656,7 +5656,7 @@ function siteFrame(site) {
     (site.low ? [1.33, 1.24, 1.12, 1.0, 0.86] : [1.24, 1.12, 1.0, 0.86, 0.70]).forEach(function (pp, pj) {   // low enough to see the people from the side, if the houses allow
       var hh = Math.cos(pp) * d, rr = Math.sin(pp) * d, cx = site.x + Math.sin(th) * rr, cy = site.y - Math.cos(th) * rr, seen = 0, all = 0;
       for (var i = 0; i < n; i += step) { all++; if (!hiddenBy(cx, cy, hh, site.pts[i][0], site.pts[i][1], tall)) seen++; }
-      var sc = seen / Math.max(1, all) - pj * 0.03 - roofs * 0.35 * Math.sin(pp) - Math.abs(wrapAngle(th - base0)) * 0.02;
+      var sc = seen / Math.max(1, all) * (site.live ? 1.6 : 1) - pj * 0.03 - roofs * 0.35 * Math.sin(pp) - Math.abs(wrapAngle(th - base0)) * 0.02;
       if (pf) sc += pf.w * (1 - Math.abs(Math.abs(wrapAngle(th - pf.th)) - pf.off) / Math.PI);
       if (site.not != null && Math.abs(wrapAngle(th - site.not)) < 0.6) sc -= 0.2;   // the second look at a place is from another side
       if (hiddenBy(cx, cy, hh, cx + 0.5, cy, hh)) sc -= 1;
@@ -5778,10 +5778,13 @@ function firedAt(st) {
 }
 // those of a place still on the move, wherever they have got to when the shot starts
 function comingOf(st) {
-  return { x: st.x, y: st.y, r: st.r, pts: st.pts, dur: 0, own: true, tight: st.pts.length < 40, of: st, gs: [], live: function (now1) {   // now1: only where they are, not where they are going
+  var o = { x: st.x, y: st.y, r: st.r, pts: st.pts, dur: 0, own: true, tight: st.pts.length < 40, of: st, gs: [], live: function (now1) {   // now1: only where they are, not where they are going
     var pts = []; st.gs.forEach(function (g) { (g.members || []).concat(g.props || []).forEach(function (m) { if ((moving(m) || justFell(m)) && !m.gone) pts.push([m.x, m.y]); if (!now1 && moving(m) && m.ein) pts.push([m.ein.hx != null ? m.ein.hx : m.ax, m.ein.hy != null ? m.ein.hy : m.ay]); }); });
+    // some of them are to fall ("shooting down two of the Soviet delegates"): seen down to the ground from the start
+    o.flat = st.gs.some(function (g) { return (g.members || []).some(function (m) { return !m.gone && (m.pose === 'fallen' || m.apose === 'fallen') && (m.ein || justFell(m)); }); });
     return pts.length ? pts : null;
   } };
+  return o;
 }
 function justFell(m) { return m.fellAt != null && performance.now() - m.fellAt < 1800; }
 function moving(m) { return !!((m.ein || m.eout || m.env || m.esort) && !m.away); }
@@ -5848,11 +5851,11 @@ function liveStep(st, t, dt) {
   controls.target.x += dx; controls.target.z -= dy; if (!st.halt) { camera.position.x += dx; camera.position.z -= dy; } if (drift) { drift.target.x += dx; drift.target.z -= dy; }
   if (t - (st.lookT || 0) < 0.4) return; st.lookT = t;
   pts = st.live(true); if (!pts) return;
-  n = veiled(camera.position, pts, 1.5);
+  var tall = st.flat ? 0.6 : 1.5; n = veiled(camera.position, pts, tall);
   // where it will be in a second and a half, going on as it does: if a house comes between there, it stays, and only looks after them
   var c0 = camera.position, go = st.was && !st.halt ? c0.clone().sub(st.was).multiplyScalar(1.5 / Math.max(0.1, t - st.wasT)).add(c0) : null; st.was = c0.clone(); st.wasT = t;
-  if (go && go.distanceTo(c0) < 30 && veiled(go, pts, 1.5) > Math.max(n, pts.length * 0.2)) { st.halt = true; drift = null; }
-  st.shut = n > pts.length * 0.6 ? (st.shut || 0) + 1 : 0;
+  if (go && go.distanceTo(c0) < 30 && veiled(go, pts, tall) > Math.max(n, pts.length * 0.2)) { st.halt = true; drift = null; }
+  st.shut = n > pts.length * (st.halt ? 0.4 : 0.6) ? (st.shut || 0) + 1 : 0;
   if (st.shut >= 3 && t - (st.turned || 0) > 4) { st.turned = t; st.shut = 0; st.pts = pts; st.not = null; st.lx = null; frameLive(st); st.halt = false; st.was = null; flyTo(siteFrame(st), 1300); }
 }
 // how many of these a house hides from a camera there
@@ -7484,12 +7487,15 @@ function flyTo(fr, dur) {
     F.r0 = Math.log(Math.sqrt(b0 * b0 + 1) - b0); F.S = (Math.log(Math.sqrt(b1 * b1 + 1) - b1) - F.r0); F.R2 = R2;
     if (dur >= 1700) F.dur = Math.max(dur, Math.min(3000, 520 * F.S / Math.sqrt(R2)));   // a long way takes longer
   }
-  // between two close looks: where a roof would come between on the way, over it
+  // between two close looks: where a roof would come between on the way, over it; or round the other way; or up first, round
+  // above the roofs, and straight down on the side that is known to be clear
   if (fr.pts && !hallOn && A.d < 400) {
-    var least = null; [0, 0.5, 0.9].forEach(function (up) {
-      if (least && !least.n) return; F.lift = up; var n = 0; [0.25, 0.4, 0.55, 0.7, 0.85].forEach(function (k) { n += veiled(flightAt(F, k).pos, fr.pts, fr.tall); });
-      if (!least || n < least.n * 0.7) least = { n: n, up: up };
-    }); F.lift = least.up;
+    var least = null, turn = F.turn, back = turn > 0 ? turn - 2 * Math.PI : turn + 2 * Math.PI, look = fr.pts.filter(function (q, i, l) { return i % Math.ceil(l.length / 10) === 0; });
+    [[0, turn], [0.6, turn], [1, turn], [0.6, back], [1, back]].forEach(function (w) {
+      if (least && !least.n || w[1] === back && Math.abs(back) > 4.2) return; F.lift = w[0]; F.turn = w[1];
+      var n = 0; for (var k = 0.2; k < 0.95; k += 0.1) n += veiled(flightAt(F, k).pos, look, fr.tall);
+      if (!least || n < least.n * 0.75) least = { n: n, w: w };
+    }); F.lift = least.w[0]; F.turn = least.w[1];
   }
   flight = F;
 }
@@ -7500,8 +7506,10 @@ function flightAt(F, k) {   // k: how far along
     q = Math.max(0, Math.min(1, F.A.d / (F.R2 * F.u) * (c * Math.tanh(x) - Math.sinh(F.r0))));
   } else { q = k; d = F.A.d * Math.pow(F.B.d / F.A.d, k); }
   var over = Math.max(0, d / Math.max(F.A.d, F.B.d) - 1), pol = F.A.pol + (F.B.pol - F.A.pol) * k; pol += (0.62 - pol) * Math.min(0.85, over * 0.6);   // high over the roofs while it crosses
-  if (F.lift && pol > 0.45) pol += (0.45 - pol) * F.lift * Math.sin(Math.PI * k);
-  var az = F.A.az + F.turn * k; d *= Math.pow(userZoom / F.z, 1 - k) * Math.pow(userZoom, k);   // closer or further off, as the reader's wheel has asked
+  var ka = k;
+  if (F.lift === 1) { var w = k < 0.3 ? k / 0.3 : k < 0.62 ? 1 : (1 - k) / 0.38; pol += (0.32 - pol) * w * w * (3 - 2 * w); ka = Math.min(1, k / 0.68); ka = ka * ka * (3 - 2 * ka); }
+  else if (F.lift && pol > 0.45) pol += (0.45 - pol) * F.lift * Math.sin(Math.PI * k);
+  var az = F.A.az + F.turn * ka; d *= Math.pow(userZoom / F.z, 1 - k) * Math.pow(userZoom, k);   // closer or further off, as the reader's wheel has asked
   var tg = new THREE.Vector3().lerpVectors(F.fromT, F.toT, q);
   return { target: tg, pos: new THREE.Vector3(tg.x + Math.sin(az) * Math.sin(pol) * d, tg.y + Math.cos(pol) * d, tg.z + Math.cos(az) * Math.sin(pol) * d) };
 }

@@ -317,9 +317,9 @@ wall; `events.js` 106 things, none missed on either; `camera.js` 2 of 969 close-
 costs what it did (a median 5 ms, 19 at worst), and so does a frame (under a millisecond without the drawing).
 
 The film of `relief-fired-on` then showed what no audit asked: a roof slid before the camera as the relief was shot down. A shot was tried for houses
-only as it began, not as it went along with people, drifted, was moved clear of the card, or flew to the next. All four are tried now, and `camera.js`
-measures it: most of a shot's people behind a house in 33 of 1,247 samples before, 11 of 1,239 now, 12 of 1,251 on a phone (envoys going round a corner,
-men going indoors).
+only as it began, not as it went along with people, drifted, was moved clear of the card, or flew to the next. All four are tried now; where a roof
+is in the way of a flight the camera goes up first, turns above it, and comes straight down. `camera.js` measures it: most of a shot's people
+behind a house in 28 of 1,227 samples before, 4 of 1,229 now, and 4 of 1,228 on a phone (envoys going round a corner, men going indoors, a moment of a flight).
 
 `shot.js --film ID` takes a scene as it plays (at 2, 6, 10, 14 and 18 s): the way to look at a fight.
 
