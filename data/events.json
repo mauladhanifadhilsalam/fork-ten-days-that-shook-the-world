@@ -600,7 +600,7 @@
   {"sec": "IV", "q": "The yunkers were disarmed."},
   {"sec": "IV", "q": "Whereupon they were allowed to go free."}],
  "present": [
-  {"who": "yunkers", "place": "winter-palace", "size": "in bunches of three or four", "brief": true, "ref": {"sec": "IV", "q": "Yunkers came out, in bunches of three or four."}}]},
+  {"who": "yunkers", "place": "winter-palace", "size": "in bunches of three or four", "n": 7, "brief": true, "ref": {"sec": "IV", "q": "Yunkers came out, in bunches of three or four."}}]},
 {"id": "ministers-to-peter-paul", "t": "1917-11-08T02:40", "tq": "inferred", "tr": ["1917-11-08T01:30", "1917-11-08T03:30"], "cal": "none", "sec": "IV", "p": 116, "loc": "winter-palace", "witness": "reported", "actors": ["provisional-government", "sailors"], "tags": ["shooting"],
  "title": "The ministers taken to Peter-Paul",
  "why": "“It was only later that we learned…”",

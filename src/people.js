@@ -255,7 +255,8 @@ var PEOPLE = (function (THREE) {
   function pose(fn) { var p = P0(); fn(p); return p; }
   // carrying the rifle
   var SLUNG = { p: [-0.165, 1.02, -0.165], d: [0.05, 1, -0.10], u: [0.2, 0, -1], on: 't' }, ORDER = { p: [-0.29, 0.40, 0.12], d: [0.02, 1, 0.03], u: [0, 0, 1], on: 'r' },
-    SLOPE = { p: [0.150, 1.28, 0.105], d: [-0.03, 0.80, -0.60], u: [0, 0.6, 0.8], on: 't' }, TRAIL = { p: [-0.29, 0.86, 0.10], d: [0.0, 0.16, 1], u: [0, 1, 0], on: 't' };
+    SLOPE = { p: [0.150, 1.28, 0.105], d: [-0.03, 0.80, -0.60], u: [0, 0.6, 0.8], on: 't' }, TRAIL = { p: [-0.29, 0.86, 0.10], d: [0.0, 0.16, 1], u: [0, 1, 0], on: 't' },
+    HELD = { p: [-0.45, 1.14, 0.44], d: [1, 0.0, 0.0], u: [0, 1, 0], on: 't' };   // held out across both hands
   function slung(p) { p.gun = SLUNG; p.hR = [-0.150, 1.20, 0.150, 't']; p.eR = [-0.8, -0.8, -0.2]; }
   function order(p) { p.gun = ORDER; p.hR = [-0.285, 0.98, 0.135, 'r']; p.eR = [-0.6, -0.2, -0.9]; }
   function breathe(p, f, k) { p.tor[0] += 0.018 * sin(f * TAU * 2) * (k || 1); p.pel[1] += 0.004 * sin(f * TAU * 2); }
@@ -384,6 +385,7 @@ var PEOPLE = (function (THREE) {
     // walking: a citizen; a man with his rifle slung; in the ranks, at the slope; stooping under fire; hurt, held up
     walk: [16, 0, 0, function (f) { return pose(function (p) { stride(p, f, 0.60, 0.66, 0.075, 0.035); swing(p, f, 0.20); p.tor[0] = 0.05; }); }],
     walkW: [16, 0, 0, function (f) { return pose(function (p) { stride(p, f, 0.62, 0.42, 0.05, 0.018); swing(p, f, 0.15); p.tor[0] = 0.04; }); }],   // in a long skirt
+    walkA: [16, 0, 0, function (f) { return pose(function (p) { stride(p, f, 0.60, 0.62, 0.09, 0.03); slung(p); p.hR = [-0.22, 1.10, 0.42, 't']; p.hL = [0.22, 1.10, 0.42, 't']; p.eL = [0.8, -0.9, -0.1]; }); }],   // with the rifles in his arms
     walkS: [16, 0, 0, function (f) { return pose(function (p) { slung(p); stride(p, f, 0.60, 0.66, 0.075, 0.035); swing(p, f, 0.20, 'L'); p.tor[0] = 0.07; p.hd[0] = -0.03; }); }],
     march: [16, 0, 0, function (f) { return pose(function (p) { stride(p, f, 0.58, 0.70, 0.10, 0.032); swing(p, f, 0.30, 'R'); p.gun = SLOPE; p.hL = [0.185, 1.030, 0.215, 't']; p.eL = [0.5, -0.4, -1]; p.tor[0] = 0.0; }); }],
     stoop: [16, 0, 0, function (f) { return pose(function (p) { stride(p, f, 0.42, 0.84, 0.22, 0.15); p.pel[3] = 0.16; p.tor[0] = 0.52; p.hd[0] = -0.42; swing(p, f, 0.22, 'L'); p.gun = TRAIL; p.hR = [-0.29, 0.875, 0.09, 't']; }); }],
@@ -471,6 +473,17 @@ var PEOPLE = (function (THREE) {
     waveon: [24, 2.4, 0, function (f) { return pose(function (p) { p.gun = TRAIL; p.hR = [-0.29, 0.875, 0.09, 't']; var w = keyed([[0, { l: [0.32, 1.12, -0.10], t: 0.02 }], [0.30, { l: [0.34, 1.88, -0.04], t: -0.06 }], [0.52, { l: [0.24, 1.60, 0.48], t: 0.18 }], [0.72, { l: [0.30, 1.10, 0.30], t: 0.12 }], [1, { l: [0.32, 1.12, -0.10], t: 0.02 }]], f); p.hL = w.l.concat('t'); p.eL = [1, -0.3, 0]; p.tor = [w.t, 0.30 - 0.5 * sm(0.3, 0.55, f) + 0.2 * sm(0.7, 1, f), 0]; p.hd = [-0.08, 0.55 * hold(f, 0.7, 0.82, 0.9, 1), 0]; p.pel[1] = -0.06; p.fL = [0.12, ANK, 0.24, 'r']; p.fR = [-0.14, ANK, -0.18, 'r']; }); }],   // come on
     scan: [16, 5, 0, function (f) { return pose(function (p) { breathe(p, f, 0.8); atWaist(p); p.pel[1] = -0.12; p.tor = [0.18, -0.12, 0]; p.hd = [-0.10, 0.62 * sin(f * TAU), 0]; p.fL = [0.13, ANK, 0.22, 'r']; p.fR = [-0.14, ANK, -0.20, 'r']; }); }],   // the rifle down, watching the windows
     scanK: [16, 5, 0, function (f) { return pose(function (p) { kneelAt(p); breathe(p, f, 0.8); atWaist(p); p.tor = [0.14, -0.12, 0]; p.hd = [-0.10, 0.62 * sin(f * TAU + 1), 0]; }); }],
+    // ---- disarmed at the palace door: "seized" and searched, the rifle handed over, "No"; and those who do it, their own slung
+    searched: [16, 2.4, 0, function (f) { return pose(function (p) { slung(p); var i = 0.010 * sin(f * TAU * 6); p.hL = [0.60, 1.31 + i, 0.12, 't']; p.hR = [-0.60, 1.31 - i, 0.12, 't']; p.eL = [0.2, -1, -0.4]; p.eR = [-0.2, -1, -0.4]; p.tor[0] = -0.03; p.hd = [-0.06, 0.30 * sin(f * TAU), 0]; }); }],   // the arms held out
+    giveR: [20, 0.8, 1, function (f) { return pose(function (p) { slung(p); var g = sm(0.02, 0.75, f); p.gun = { p: mix(SLUNG.p, HELD.p, g), d: mix(SLUNG.d, HELD.d, g), u: mix(SLUNG.u, HELD.u, g), on: 't' }; p.gun.p[0] -= 0.20 * sin(Math.PI * g); p.hR = mix(p.hR, [-0.24, 1.11, 0.43, 't'], g); p.hL = mix(p.hL, [0.20, 1.11, 0.43, 't'], g); p.eL = [0.8, -0.9, -0.1]; p.tor[0] += 0.10 * g; p.hd = [0.16 * g, 0, 0]; }); }],
+    nay: [20, 1.2, 0, function (f) { return pose(function (p) { breathe(p, f); p.hd = [0.06, 0.44 * sin(f * TAU * 2), 0]; p.hL = [0.37, 1.04, 0.21, 't']; p.hR = [-0.37, 1.04, 0.21, 't']; p.eL = [0.6, -0.9, -0.4]; p.eR = [-0.6, -0.9, -0.4]; p.kit = false; }); }],
+    frisk: [18, 1.4, 0, function (f) { return pose(function (p) { slung(p); var a = sin(f * TAU), b = cos(f * TAU); p.tor = [0.22 + 0.06 * b, 0.10 * a, 0]; p.hd = [0.02, 0.10 * a, 0]; p.hR = [-0.18, 1.30 + 0.15 * a, 0.50, 't']; p.hL = [0.18, 1.22 - 0.15 * a, 0.50, 't']; p.eR = [-0.9, -0.8, 0]; p.eL = [0.9, -0.8, 0]; p.fL = [0.12, ANK, 0.12, 'r']; }); }],   // "went through his pockets and looked under his coat"
+    takeR: [12, 0.5, 1, function (f) { return pose(function (p) { slung(p); var g = sm(0, 0.8, f); p.hR = mix(p.hR, [-0.22, 1.10, 0.44, 't'], g); p.hL = mix(p.hL, [0.22, 1.10, 0.44, 't'], g); p.eL = [0.8, -0.9, -0.1]; p.tor[0] += 0.08 * g; }); }],
+    armful: [12, 7, 0, function (f) { return pose(function (p) { slung(p); breathe(p, f); shift(p, f, 0.018); look(p, f, 0.5); p.hR = [-0.22, 1.10, 0.42, 't']; p.hL = [0.22, 1.10, 0.42, 't']; p.eL = [0.8, -0.9, -0.1]; }); }],   // "One Red Guard carried three rifles, two of which he had taken away from yunkers"
+    layR: [22, 1.0, 1, function (f) { return pose(function (p) { slung(p); var w = hold(f, 0.08, 0.50, 0.62, 1), h = 1.10 - 0.86 * w; p.pel = [0, -0.34 * w, -0.12 * w, 0.18 * w, 0, 0]; p.tor[0] = 0.10 + 0.72 * w; p.hd = [0.05, 0, 0]; p.hR = [-0.22, h, 0.45 + 0.08 * w, 'r']; p.hL = [0.22, h, 0.45 + 0.08 * w, 'r']; p.eL = [0.8, -0.6, -0.1]; p.fL = [0.12, ANK, 0.10, 'r']; p.fR = [-0.13, ANK, -0.10, 'r']; }); }],   // and down on the ground with it
+    cover: [14, 5, 0, function (f) { return pose(function (p) { slung(p); breathe(p, f); p.hR = [-0.15, 1.33, 0.50, 't']; p.eR = [-0.8, -1, 0]; p.tor[1] = -0.10; p.hd = [0, 0.10 + 0.22 * sin(f * TAU), 0]; p.fL = [0.12, ANK, 0.10, 'r']; p.fR = [-0.13, ANK, -0.08, 'r']; }); }],   // "stood with revolvers in their hands"
+    accuse: [24, 2.2, 0, function (f) { return pose(function (p) { slung(p); var j = Math.pow(0.5 + 0.5 * sin(f * TAU * 3), 2); p.hL = mix([0.24, 1.18, 0.34, 't'], [0.18, 1.48, 0.55, 't'], j); p.eL = [1, -0.6, 0]; p.tor = [0.10 + 0.07 * j, -0.14, 0]; p.hd = [-0.06 - 0.05 * j, 0.12, 0]; p.fL = [0.12, ANK, 0.12, 'r']; }); }],   // "Provocators! Kornilovists! Counter-revolutionists!"
+    fistS: [16, 1.2, 0, function (f) { return pose(function (p) { slung(p); var a = sin(f * TAU); p.tor = [0.12 + 0.05 * a, -0.16, 0]; p.hL = [0.26, 1.62 + 0.09 * a, 0.34 + 0.06 * a, 't']; p.eL = [1, -0.4, 0.2]; p.hd = [-0.08, 0.10, 0]; p.fL = [0.12, ANK, 0.12, 'r']; }); }],
     // ---- firing
     aimC: [8, 4, 0, function (f) { return pose(function (p) { crouchAt(p); breathe(p, f, 0.5); }); }],
     fireC: [28, 1.9, 1, function (f) { return shoot(crouchAt, f); }],
@@ -591,6 +604,7 @@ var PEOPLE = (function (THREE) {
     soldier2: ({ coat: C.shinel, len: 'long', hat: 'furazhka', hatCol: C.khaki, rifle: true, skatka: '#5c5747' }),
     soldier3: ({ coat: C.shinel, len: 'long', hat: 'papakha', hatCol: '#8a8580', rifle: true }),
     yunker: ({ coat: C.yunker, len: 'long', hat: 'furazhka', hatCol: '#5a5a55', band: C.red, rifle: true, boards: C.red }),
+    yunker0: ({ coat: C.yunker, len: 'long', hat: 'furazhka', hatCol: '#5a5a55', band: C.red, boards: C.red }),   // disarmed
     officer: ({ coat: C.officer, len: 'long', hat: 'furazhka', hatCol: '#62604f', band: C.red, boards: C.gold, sabre: true, beltCol: '#5a3d26' }),
     sailor: ({ coat: C.navy, len: 'short', hat: 'sailor', hatCol: '#141518', rifle: true, beltCol: C.black, collar: '#dcdde2' }),   // the striped vest at the neck
     sailor2: ({ coat: C.navy, len: 'mid', hat: 'sailor', hatCol: C.navy, rifle: true, belts: C.brass, beltCol: C.black }),
@@ -906,6 +920,20 @@ var PEOPLE = (function (THREE) {
     }
     return m;
   }
+  function rifleLaid() {     // one rifle lying on its side of the hand: its grip at the origin, the muzzle toward +x
+    var t = new Model(), m = new Model(), i; rifle(t, 0);
+    for (i = 0; i < t.p.length; i += 3) { m.p.push(t.p[i + 1], t.p[i + 2], t.p[i]); m.n.push(t.n[i + 1], t.n[i + 2], t.n[i]); }
+    m.c = t.c.slice(); m.a = t.a.slice(); return m;
+  }
+  function revolver() {      // in the hand, pointing ahead
+    var m = new Model(), k = '#26282a'; m.box(k, 0, 0.035, 0.12, 0.022, 0.026, 0.15); m.cyl('#33363a', 0, 0.028, 0.035, 0.044, 0.05, 7, Math.PI / 2, 0, 0); m.box(C.wood, 0, -0.03, -0.01, 0.026, 0.10, 0.04, 0.3, 0, 0); return m;
+  }
+  function desk() {          // the clerk's table, with his paper and ink ("sat at a table behind them, with pen and paper")
+    var m = new Model(); m.box('#5b4632', 0, 0.72, 0, 1.30, 0.04, 0.66);
+    [[-0.58, -0.27], [0.58, -0.27], [-0.58, 0.27], [0.58, 0.27]].forEach(function (q) { m.box('#4a3826', q[0], 0.35, q[1], 0.06, 0.70, 0.06); });
+    m.box(C.white, -0.02, 0.745, -0.08, 0.24, 0.008, 0.32); m.box(C.white, -0.34, 0.745, 0.04, 0.22, 0.008, 0.30, 0, 0.4, 0); m.cyl('#1c2230', 0.26, 0.765, -0.10, 0.05, 0.05, 7); return m;
+  }
+  function stool() { var m = new Model(); m.box('#5b4632', 0, 0.38, 0, 0.36, 0.04, 0.34); [[-0.14, -0.13], [0.14, -0.13], [-0.14, 0.13], [0.14, 0.13]].forEach(function (q) { m.box('#4a3826', q[0], 0.18, q[1], 0.04, 0.36, 0.04); }); return m; }
   function fireLogs() {
     var m = new Model();
     for (var i = 0; i < 5; i++) m.cyl('#3a2a1c', 0, 0.12, 0, 0.12, 1.1, 6, Math.PI / 2, i * 1.26, 0.18);
@@ -1039,7 +1067,7 @@ var PEOPLE = (function (THREE) {
       armoured: armoured('#77746a').geometry(), truck: truck('#5d5b47').geometry(), car: car('#1d1d1f').geometry(),
       gun: fieldGun('#4d5242').geometry(), mg: maxim('#3c3f36').geometry(), cab: cab().geometry(), tram: tram().geometry(), loco: loco().geometry(), wagon: wagon().geometry(),
       bicycle: bicycle().geometry(), barricade: barricade(1).geometry(), barricade2: barricade(2).geometry(),
-      logs: fireLogs().geometry(), rifles: rifleHeap().geometry(), whiteflag: flag('#efece3', 1.0, 0.65, 2.6).geometry(), redcross: crossFlag(1.0, 0.65, 2.6).geometry(), horn: horn().geometry(), trench: trench().geometry(), flag: flag('#b3261e', 1.0, 0.65, 2.6).geometry(), banner: banner('#a8241c').geometry(),
+      logs: fireLogs().geometry(), rifles: rifleHeap().geometry(), rifle1: rifleLaid().geometry(), revolver: revolver().geometry(), desk: desk().geometry(), stool: stool().geometry(), whiteflag: flag('#efece3', 1.0, 0.65, 2.6).geometry(), redcross: crossFlag(1.0, 0.65, 2.6).geometry(), horn: horn().geometry(), trench: trench().geometry(), flag: flag('#b3261e', 1.0, 0.65, 2.6).geometry(), banner: banner('#a8241c').geometry(),
       torch: torch().geometry(), horse: horse('#5a3f2a', { harness: true }).geometry(),
       bell: handbell().geometry(), bench: bench().geometry(), table: table().geometry(), tribune: tribune().geometry(), chandelier: chandelier().geometry(),
       frame: emptyFrame().geometry(), portrait: portrait().geometry(), hungbannerL: hungBanner(0.22).geometry(), hungbannerR: hungBanner(-0.22).geometry(), horse2: horse('#3a2c22', { harness: true }).geometry(),

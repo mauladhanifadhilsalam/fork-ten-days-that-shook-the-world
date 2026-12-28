@@ -321,6 +321,12 @@ only as it began, not as it went along with people, drifted, was moved clear of 
 is in the way of a flight the camera goes up first, turns above it, and comes straight down. `camera.js` measures it: most of a shot's people
 behind a house in 28 of 1,227 samples before, 4 of 1,229 now, and 4 of 1,228 on a phone (envoys going round a corner, men going indoors, a moment of a flight).
 
+Then two scenes by hand. On a phone's narrow screen 40 of the 120 people of `road-to-the-front` were off the clear part of the screen in one
+shot. The fault was not the camera's: the women with spades had been set as onlookers along 240 m of pavement, where Reed has them on the road
+with the rest ("all these, coming and going, trudged through the whitened mud"). In the throng, none of the 120 is off. No audit
+said so: `frames.js` looks at one frame of each scene, its close one, and this was a shot after it. And in `looting-stopped` the yunkers, who stood about armed among the Red Guards, are disarmed and
+let go. The wide shot of that scene on a phone had the Alexander Column down the middle of it: a side with the column between counts for less now.
+
 `shot.js --film ID` takes a scene as it plays (at 2, 6, 10, 14 and 18 s): the way to look at a fight.
 
 These numbers say where to look, not that a scene is right: a body can pass every test and still stand
